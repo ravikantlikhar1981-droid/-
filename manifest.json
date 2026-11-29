@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "कोस्टा समाज झांसी",
-  "short_name": "कोस्टा समाज",
+  "name": "युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)",
+  "short_name": "YKSS झाँसी",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "नव युवक कोस्टा समाज समिति झांसी - संगठन प्रबंधन एवं डिजिटल पोर्टल",
+  "description": "युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) - संगठन प्रबंधन एवं डिजिटल पोर्टल",
   "icons": [
     {
       "src": "/icon-192.png?v=6",
