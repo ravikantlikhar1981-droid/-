@@ -1,0 +1,275 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Google-authenticated portal user profile and role binding",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["member", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Delegated committee administrator registry document",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "grantedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "grantedBy", "createdAt"]
+    },
+    "PortalConfig": {
+      "title": "PortalConfig",
+      "description": "Shared committee settings, office address, payment bank info, opening balances, S.N. config, and registration windows",
+      "type": "object",
+      "properties": {
+        "configId": { "type": "string" },
+        "officeAddress": { "type": "string" },
+        "nextMemberSeq": { "type": "integer" },
+        "nextMatrimonySeq": { "type": "integer" },
+        "matrimonyOpen": { "type": "boolean" },
+        "membershipOpen": { "type": "boolean" },
+        "studentOpen": { "type": "boolean" },
+        "studentSession": { "type": "string" },
+        "studentDeadline": { "type": "string" },
+        "studentNote": { "type": "string" },
+        "lastOfflineSn": { "type": "integer" },
+        "allowOldMemberSn": { "type": "boolean" },
+        "paymentInfo": { "type": "object" },
+        "openingBalances": { "type": "object" },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "configId",
+        "officeAddress",
+        "nextMemberSeq",
+        "nextMatrimonySeq",
+        "matrimonyOpen",
+        "membershipOpen",
+        "studentOpen",
+        "studentSession",
+        "studentDeadline",
+        "studentNote",
+        "lastOfflineSn",
+        "allowOldMemberSn",
+        "paymentInfo",
+        "openingBalances",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Community notice or event announcement",
+      "type": "object",
+      "properties": {
+        "visibility": { "type": "string", "enum": ["community"] },
+        "title": { "type": "string" },
+        "tag": { "type": "string" },
+        "date": { "type": "string" },
+        "venue": { "type": "string" },
+        "body": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["visibility", "title", "tag", "date", "venue", "body", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CommitteeMember": {
+      "title": "CommitteeMember",
+      "description": "Committee office bearer entry",
+      "type": "object",
+      "properties": {
+        "visibility": { "type": "string", "enum": ["community"] },
+        "name": { "type": "string" },
+        "post": { "type": "string" },
+        "mobile": { "type": "string" },
+        "area": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["visibility", "name", "post", "mobile", "area", "sortOrder", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CustomTab": {
+      "title": "CustomTab",
+      "description": "Custom community information tab",
+      "type": "object",
+      "properties": {
+        "visibility": { "type": "string", "enum": ["community"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "color": { "type": "string" },
+        "description": { "type": "string" },
+        "entries": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["visibility", "title", "subtitle", "color", "description", "entries", "createdBy", "createdAt", "updatedAt"]
+    },
+    "MemberRecord": {
+      "title": "MemberRecord",
+      "description": "Society member record with S.N. and role metadata",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "loginId": { "type": "string" },
+        "sn": { "type": "string" },
+        "name": { "type": "string" },
+        "mobile": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "role": { "type": "string", "enum": ["member", "subadmin", "admin", "president", "master"] },
+        "joined": { "type": "string" },
+        "extra": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "loginId", "sn", "name", "mobile", "email", "address", "role", "joined", "extra", "createdAt", "updatedAt"]
+    },
+    "TransactionRecord": {
+      "title": "TransactionRecord",
+      "description": "Income or expense ledger entry with receipt number",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "receiptNo": { "type": "string" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "txCategory": { "type": "string", "enum": ["membership", "other", "expense"] },
+        "amount": { "type": "number" },
+        "person": { "type": "string" },
+        "purpose": { "type": "string" },
+        "mode": { "type": "string" },
+        "utr": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "date": { "type": "string" },
+        "memberRefId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "receiptNo", "type", "txCategory", "amount", "person", "purpose", "mode", "utr", "verified", "date", "memberRefId", "createdAt", "updatedAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Registered student talent/scholarship application",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "regNo": { "type": "string" },
+        "session": { "type": "string" },
+        "name": { "type": "string" },
+        "father": { "type": "string" },
+        "mother": { "type": "string" },
+        "dob": { "type": "string" },
+        "gender": { "type": "string" },
+        "studentClass": { "type": "string" },
+        "percent": { "type": "string" },
+        "school": { "type": "string" },
+        "mobile": { "type": "string" },
+        "address": { "type": "string" },
+        "date": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "regNo", "session", "name", "father", "mother", "dob", "gender", "studentClass", "percent", "school", "mobile", "address", "date", "createdAt", "updatedAt"]
+    },
+    "BiodataRecord": {
+      "title": "BiodataRecord",
+      "description": "Matrimonial profile record scoped to owner and admins",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "profileCode": { "type": "string" },
+        "type": { "type": "string", "enum": ["वर", "वधू"] },
+        "maritalStatus": { "type": "string" },
+        "name": { "type": "string" },
+        "dob": { "type": "string" },
+        "age": { "type": "string" },
+        "gotra": { "type": "string" },
+        "mamaGotra": { "type": "string" },
+        "education": { "type": "string" },
+        "job": { "type": "string" },
+        "income": { "type": "string" },
+        "city": { "type": "string" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified"] },
+        "details": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "profileCode",
+        "type",
+        "maritalStatus",
+        "name",
+        "dob",
+        "age",
+        "gotra",
+        "mamaGotra",
+        "education",
+        "job",
+        "income",
+        "city",
+        "verificationStatus",
+        "details",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private Google-authenticated user profile documents"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Delegated committee admin registry documents"
+    },
+    "/portal_config/{configId}": {
+      "schema": { "$ref": "#/entities/PortalConfig" },
+      "description": "Shared committee portal configuration document (id: main)"
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Community announcements and notices"
+    },
+    "/committee/{memberId}": {
+      "schema": { "$ref": "#/entities/CommitteeMember" },
+      "description": "Committee office bearers directory"
+    },
+    "/custom_tabs/{tabId}": {
+      "schema": { "$ref": "#/entities/CustomTab" },
+      "description": "Custom portal information tabs"
+    },
+    "/members/{memberId}": {
+      "schema": { "$ref": "#/entities/MemberRecord" },
+      "description": "Society members scoped to owner and admins"
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/TransactionRecord" },
+      "description": "Society financial ledger entries scoped to owner and admins"
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Student registrations scoped to owner and admins"
+    },
+    "/biodata/{profileId}": {
+      "schema": { "$ref": "#/entities/BiodataRecord" },
+      "description": "Matrimonial biodata records scoped to owner and admins"
+    }
+  }
+}

@@ -768,6 +768,7 @@
             <div class="text-center pb-4 space-y-1 shrink-0">
                 <p class="text-[11.5px] font-semibold text-slate-600">युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) • सुरक्षित डिजिटल पोर्टल</p>
                 <p id="auth-sync-status" class="text-[11px] text-slate-400">प्रणाली तैयार हो रही है...</p>
+                <button id="btn-google-cloud-signout" type="button" onclick="signOutGoogleCloud()" class="hidden text-[11px] font-bold text-orange-700 underline underline-offset-2 pt-0.5">Google खाता बदलें / साइन-आउट</button>
                 <p class="text-[11px] text-slate-500 font-medium pt-1">Developed by Ravikant Likhar (Asst. Teacher)</p>
             </div>
         </section>
@@ -946,6 +947,15 @@
                     </button>
 
                     <div class="border-t border-slate-100 my-1"></div>
+
+                    <!-- Google Cloud Account Sign-Out (Android Firebase App Only) -->
+                    <button id="pm-btn-google-signout" type="button" onclick="closeProfileMenu(); signOutGoogleCloud()"
+                        class="hidden w-full px-3 py-2.5 rounded-xl hover:bg-orange-50 text-orange-800 flex items-center gap-2.5 text-left transition">
+                        <svg class="w-4 h-4 text-orange-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                        </svg>
+                        <span>Google क्लाउड साइन-आउट</span>
+                    </button>
 
                     <!-- Logout -->
                     <button type="button" onclick="closeProfileMenu(); logoutUser()"
@@ -3615,11 +3625,32 @@
             } catch (e) {
                 appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
             }
-            document.getElementById('auth-sync-status').textContent = 'सुरक्षित स्थानीय स्टोरेज सक्रिय • सभी डेटा सहेजा जाएगा';
+            const syncEl = document.getElementById('auth-sync-status');
+            if (syncEl) {
+                syncEl.textContent = (window.AndroidFirestore)
+                    ? 'Firebase क्लाउड डेटाबेस से जुड़ रहा है…'
+                    : 'सुरक्षित स्थानीय स्टोरेज सक्रिय • सभी डेटा सहेजा जाएगा';
+            }
             if (!appData.officeAddress) appData.officeAddress = 'कोस्टा समाज धर्मशाला, बड़ा बाज़ार, झांसी - 284002 (उ.प्र.)';
             updatePublicLandingBadges();
             renderOrgPaymentDetails();
             renderOfficeAddress();
+        }
+
+        let isApplyingCloudUpdate = false;
+        let cloudSyncDebounceTimer = null;
+        let hasSeededEmptyCloud = false;
+
+        function pushDataToAndroidFirestore() {
+            if (!window.AndroidFirestore || typeof window.AndroidFirestore.syncPortalState !== 'function') return;
+            clearTimeout(cloudSyncDebounceTimer);
+            cloudSyncDebounceTimer = setTimeout(() => {
+                try {
+                    window.AndroidFirestore.syncPortalState(JSON.stringify(appData));
+                } catch (e) {
+                    console.error('Firestore bridge sync failed:', e);
+                }
+            }, 350);
         }
 
         function saveData() {
@@ -3628,7 +3659,141 @@
             } catch (e) {
                 showToast('स्टोरेज सीमा के कारण डेटा सहेजने में समस्या आई');
             }
+            if (!isApplyingCloudUpdate) {
+                pushDataToAndroidFirestore();
+            }
         }
+
+        function signOutGoogleCloud() {
+            if (window.AndroidFirestore && typeof window.AndroidFirestore.signOutGoogle === 'function') {
+                window.AndroidFirestore.signOutGoogle();
+            }
+        }
+
+        function refreshActivePortalUi() {
+            updatePublicLandingBadges();
+            renderOrgPaymentDetails();
+            renderOfficeAddress();
+            const mainScreen = document.getElementById('screen-main');
+            if (!mainScreen || mainScreen.classList.contains('hidden')) return;
+            if (currentView === 'dashboard') {
+                renderDashboard();
+            } else if (currentView === 'accounts') {
+                renderAccounts();
+            } else if (currentView === 'students') {
+                renderStudentsView();
+            } else if (currentView === 'members') {
+                renderMembers();
+            } else if (currentView === 'matrimony') {
+                renderMatrimony();
+            } else if (currentView === 'notices') {
+                renderNotices();
+            } else if (currentView === 'committee') {
+                renderCommittee();
+            } else if (currentView === 'membership') {
+                renderMembershipView();
+            } else if (currentView === 'custom-tab' && activeCustomTabId) {
+                const tab = (appData.customTabs || []).find(t => t.id === activeCustomTabId);
+                if (tab) renderCustomTabView(tab);
+            }
+        }
+
+        window.__onFirestoreConnecting = function (email) {
+            const el = document.getElementById('auth-sync-status');
+            if (el) {
+                el.textContent = email
+                    ? `Firebase क्लाउड से सिंक हो रहा है (${email})…`
+                    : 'Firebase क्लाउड से सिंक हो रहा है…';
+            }
+        };
+
+        window.__onFirestoreCloudError = function () {
+            const el = document.getElementById('auth-sync-status');
+            if (el) {
+                el.textContent = 'ऑफ़लाइन कैश सक्रिय • Firebase क्लाउड पुनः कनेक्ट होगा';
+            }
+        };
+
+        window.__onFirestoreCloudUpdate = function (cloud) {
+            if (!cloud || !appData) return;
+            const landingSignOut = document.getElementById('btn-google-cloud-signout');
+            const menuSignOut = document.getElementById('pm-btn-google-signout');
+            if (landingSignOut) landingSignOut.classList.remove('hidden');
+            if (menuSignOut) menuSignOut.classList.remove('hidden');
+
+            const syncEl = document.getElementById('auth-sync-status');
+            if (syncEl) {
+                const emailSuffix = cloud.googleEmail ? ` • ${cloud.googleEmail}` : '';
+                syncEl.textContent = `ऑनलाइन Firebase क्लाउड सिंक सक्रिय ✓${emailSuffix}`;
+                syncEl.className = 'text-[11px] font-semibold text-emerald-700';
+            }
+
+            if (!cloud.hasRemoteData) {
+                if (cloud.isCloudAdmin && !hasSeededEmptyCloud) {
+                    hasSeededEmptyCloud = true;
+                    pushDataToAndroidFirestore();
+                }
+                return;
+            }
+
+            isApplyingCloudUpdate = true;
+            try {
+                if (cloud.config) {
+                    if (typeof cloud.config.officeAddress === 'string' && cloud.config.officeAddress) {
+                        appData.officeAddress = cloud.config.officeAddress;
+                    }
+                    if (cloud.config.nextMemberSeq) appData.nextMemberSeq = cloud.config.nextMemberSeq;
+                    if (cloud.config.nextMatrimonySeq) appData.nextMatrimonySeq = cloud.config.nextMatrimonySeq;
+                    if (cloud.config.matrimonyWindow) appData.matrimonyWindow = cloud.config.matrimonyWindow;
+                    if (cloud.config.membershipWindow) appData.membershipWindow = cloud.config.membershipWindow;
+                    if (cloud.config.studentWindow) appData.studentWindow = cloud.config.studentWindow;
+                    if (cloud.config.snConfig) appData.snConfig = cloud.config.snConfig;
+                    if (cloud.config.paymentInfo && Object.keys(cloud.config.paymentInfo).length > 0) {
+                        appData.paymentInfo = Object.assign({}, appData.paymentInfo, cloud.config.paymentInfo);
+                    }
+                    if (cloud.config.openingBalances && Object.keys(cloud.config.openingBalances).length > 0) {
+                        appData.openingBalances = cloud.config.openingBalances;
+                    }
+                }
+                if (Array.isArray(cloud.notices) && cloud.notices.length > 0) {
+                    appData.notices = cloud.notices;
+                }
+                if (Array.isArray(cloud.committee) && cloud.committee.length > 0) {
+                    appData.committee = cloud.committee;
+                }
+                if (Array.isArray(cloud.customTabs) && cloud.customTabs.length > 0) {
+                    appData.customTabs = cloud.customTabs;
+                }
+                if (Array.isArray(cloud.users) && cloud.users.length > 0) {
+                    const prevById = {};
+                    (appData.users || []).forEach(u => { prevById[u.id] = u; });
+                    const mergedUsers = cloud.users.map(cu => {
+                        const prev = prevById[cu.id];
+                        return Object.assign({}, prev || {}, cu);
+                    });
+                    if (!mergedUsers.some(u => u.role === 'master')) {
+                        const localMaster = (appData.users || []).find(u => u.role === 'master') || DEFAULT_DATA.users[0];
+                        mergedUsers.unshift(localMaster);
+                    }
+                    appData.users = mergedUsers;
+                }
+                if (Array.isArray(cloud.transactions) && (cloud.isCloudAdmin || cloud.transactions.length > 0)) {
+                    appData.transactions = cloud.transactions;
+                }
+                if (Array.isArray(cloud.students) && (cloud.isCloudAdmin || cloud.students.length > 0)) {
+                    appData.students = cloud.students;
+                }
+                if (Array.isArray(cloud.biodata) && (cloud.isCloudAdmin || cloud.biodata.length > 0)) {
+                    appData.biodata = cloud.biodata;
+                }
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.error('Error merging Firestore cloud update:', e);
+            } finally {
+                isApplyingCloudUpdate = false;
+            }
+            refreshActivePortalUi();
+        };
 
         function isMasterAdmin() {
             return !isGuestMode && currentUser && currentUser.role === 'master';
@@ -7562,6 +7727,11 @@
                     currentUser = existing;
                     enterMainPortal();
                 }
+            }
+            if (window.AndroidFirestore && typeof window.AndroidFirestore.requestCloudState === 'function') {
+                try {
+                    window.AndroidFirestore.requestCloudState();
+                } catch (e) {}
             }
         })();
     </script>

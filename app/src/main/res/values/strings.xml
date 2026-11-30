@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">YKSS झाँसी</string>
+    <string name="samiti_full_name">युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</string>
+    <string name="samiti_reg_no">रजि. सं. JHA/04043/2025-26</string>
+    <string name="samiti_motto">।। शिक्षित बनो ।। • ।। संघर्ष करो ।। • ।। संगठित रहो ।।</string>
+    <string name="auth_cloud_title">ऑनलाइन क्लाउड पोर्टल</string>
+    <string name="auth_cloud_subtitle">सभी डिवाइस पर लाइव डेटा सिंक के लिए अपने Google खाते से सुरक्षित साइन-इन करें।</string>
+    <string name="auth_sign_in_google">Google से साइन-इन करें</string>
+    <string name="auth_signing_in">साइन-इन हो रहा है…</string>
+    <string name="auth_logo_desc">युवा कोष्टा समाज समिति झांसी आधिकारिक लोगो</string>
+    <string name="auth_cloud_badge">Firebase Firestore लाइव क्लाउड डेटाबेस</string>
+    <string name="auth_developer_credit">Developed by Ravikant Likhar (Asst. Teacher)</string>
 </resources>

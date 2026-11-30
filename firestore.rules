@@ -1,0 +1,458 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all (fail-closed zero-trust posture)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== CORE SECURITY HELPERS ====================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Token-only admin check (safe for allow list — zero get()/exists() cost)
+    function isBootstrappedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'ravikant.likhar1981@gmail.com';
+    }
+
+    // Full admin check (for get/create/update/delete ONLY — never inside allow list)
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9._-]+$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // ==================== ENTITY VALIDATORS ====================
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.userId, 1, 128)
+        && isBoundedString(data.email, 0, 160)
+        && isBoundedString(data.displayName, 0, 120)
+        && data.role in ['member', 'admin']
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['userId', 'email', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'email', 'grantedBy', 'createdAt'])
+        && isBoundedString(data.userId, 1, 128)
+        && isBoundedString(data.email, 1, 160)
+        && isBoundedString(data.grantedBy, 1, 128)
+        && isValidTimestamp(data.createdAt);
+    }
+
+    function isValidPaymentInfoMap(m) {
+      return m is map
+        && m.keys().hasOnly(['accountHolder', 'upiId', 'bankName', 'accountNo', 'ifsc', 'branch', 'qrImage'])
+        && (!('accountHolder' in m) || isBoundedString(m.accountHolder, 0, 200))
+        && (!('upiId' in m) || isBoundedString(m.upiId, 0, 120))
+        && (!('bankName' in m) || isBoundedString(m.bankName, 0, 160))
+        && (!('accountNo' in m) || isBoundedString(m.accountNo, 0, 60))
+        && (!('ifsc' in m) || isBoundedString(m.ifsc, 0, 30))
+        && (!('branch' in m) || isBoundedString(m.branch, 0, 160))
+        && (!('qrImage' in m) || isBoundedString(m.qrImage, 0, 200000));
+    }
+
+    function isValidPortalConfig(data) {
+      return data.keys().hasAll([
+          'configId', 'officeAddress', 'nextMemberSeq', 'nextMatrimonySeq',
+          'matrimonyOpen', 'membershipOpen', 'studentOpen',
+          'studentSession', 'studentDeadline', 'studentNote',
+          'lastOfflineSn', 'allowOldMemberSn', 'paymentInfo', 'openingBalances',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'configId', 'officeAddress', 'nextMemberSeq', 'nextMatrimonySeq',
+          'matrimonyOpen', 'membershipOpen', 'studentOpen',
+          'studentSession', 'studentDeadline', 'studentNote',
+          'lastOfflineSn', 'allowOldMemberSn', 'paymentInfo', 'openingBalances',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.configId == 'main'
+        && isBoundedString(data.officeAddress, 0, 500)
+        && data.nextMemberSeq is int && data.nextMemberSeq >= 1 && data.nextMemberSeq <= 9999999
+        && data.nextMatrimonySeq is int && data.nextMatrimonySeq >= 1 && data.nextMatrimonySeq <= 9999999
+        && data.matrimonyOpen is bool
+        && data.membershipOpen is bool
+        && data.studentOpen is bool
+        && isBoundedString(data.studentSession, 0, 40)
+        && isBoundedString(data.studentDeadline, 0, 40)
+        && isBoundedString(data.studentNote, 0, 1000)
+        && data.lastOfflineSn is int && data.lastOfflineSn >= 0 && data.lastOfflineSn <= 999999
+        && data.allowOldMemberSn is bool
+        && isValidPaymentInfoMap(data.paymentInfo)
+        && data.openingBalances is map && data.openingBalances.size() <= 30
+        && isBoundedString(data.updatedBy, 1, 128)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNotice(data) {
+      return data.keys().hasAll(['visibility', 'title', 'tag', 'date', 'venue', 'body', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['visibility', 'title', 'tag', 'date', 'venue', 'body', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.visibility == 'community'
+        && isBoundedString(data.title, 1, 240)
+        && isBoundedString(data.tag, 0, 60)
+        && isBoundedString(data.date, 0, 40)
+        && isBoundedString(data.venue, 0, 300)
+        && isBoundedString(data.body, 0, 4000)
+        && isBoundedString(data.createdBy, 1, 128)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCommitteeMember(data) {
+      return data.keys().hasAll(['visibility', 'name', 'post', 'mobile', 'area', 'sortOrder', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['visibility', 'name', 'post', 'mobile', 'area', 'sortOrder', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.visibility == 'community'
+        && isBoundedString(data.name, 1, 160)
+        && isBoundedString(data.post, 1, 120)
+        && isBoundedString(data.mobile, 0, 30)
+        && isBoundedString(data.area, 0, 240)
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && isBoundedString(data.createdBy, 1, 128)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCustomTab(data) {
+      return data.keys().hasAll(['visibility', 'title', 'subtitle', 'color', 'description', 'entries', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['visibility', 'title', 'subtitle', 'color', 'description', 'entries', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.visibility == 'community'
+        && isBoundedString(data.title, 1, 160)
+        && isBoundedString(data.subtitle, 0, 240)
+        && isBoundedString(data.color, 0, 40)
+        && isBoundedString(data.description, 0, 2000)
+        && data.entries is list && data.entries.size() <= 50
+        && isBoundedString(data.createdBy, 1, 128)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMember(data) {
+      return data.keys().hasAll(['userId', 'loginId', 'sn', 'name', 'mobile', 'email', 'address', 'role', 'joined', 'extra', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'loginId', 'sn', 'name', 'mobile', 'email', 'address', 'role', 'joined', 'extra', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.userId, 1, 128)
+        && isBoundedString(data.loginId, 1, 60)
+        && isBoundedString(data.sn, 0, 40)
+        && isBoundedString(data.name, 1, 160)
+        && isBoundedString(data.mobile, 0, 30)
+        && isBoundedString(data.email, 0, 160)
+        && isBoundedString(data.address, 0, 400)
+        && data.role in ['member', 'subadmin', 'admin', 'president', 'master']
+        && isBoundedString(data.joined, 0, 40)
+        && data.extra is map && data.extra.size() <= 20
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['userId', 'receiptNo', 'type', 'txCategory', 'amount', 'person', 'purpose', 'mode', 'utr', 'verified', 'date', 'memberRefId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'receiptNo', 'type', 'txCategory', 'amount', 'person', 'purpose', 'mode', 'utr', 'verified', 'date', 'memberRefId', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.userId, 1, 128)
+        && isBoundedString(data.receiptNo, 1, 60)
+        && data.type in ['income', 'expense']
+        && data.txCategory in ['membership', 'other', 'expense']
+        && data.amount is number && data.amount >= 0 && data.amount <= 100000000
+        && isBoundedString(data.person, 1, 160)
+        && isBoundedString(data.purpose, 1, 400)
+        && isBoundedString(data.mode, 1, 60)
+        && isBoundedString(data.utr, 0, 120)
+        && data.verified is bool
+        && isBoundedString(data.date, 0, 40)
+        && isBoundedString(data.memberRefId, 0, 80)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['userId', 'regNo', 'session', 'name', 'father', 'mother', 'dob', 'gender', 'studentClass', 'percent', 'school', 'mobile', 'address', 'date', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'regNo', 'session', 'name', 'father', 'mother', 'dob', 'gender', 'studentClass', 'percent', 'school', 'mobile', 'address', 'date', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.userId, 1, 128)
+        && isBoundedString(data.regNo, 1, 60)
+        && isBoundedString(data.session, 1, 40)
+        && isBoundedString(data.name, 1, 160)
+        && isBoundedString(data.father, 0, 160)
+        && isBoundedString(data.mother, 0, 160)
+        && isBoundedString(data.dob, 0, 40)
+        && isBoundedString(data.gender, 0, 40)
+        && isBoundedString(data.studentClass, 0, 120)
+        && isBoundedString(data.percent, 0, 40)
+        && isBoundedString(data.school, 0, 240)
+        && isBoundedString(data.mobile, 0, 30)
+        && isBoundedString(data.address, 0, 400)
+        && isBoundedString(data.date, 0, 40)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBiodata(data) {
+      return data.keys().hasAll([
+          'userId', 'profileCode', 'type', 'maritalStatus', 'name', 'dob', 'age',
+          'gotra', 'mamaGotra', 'education', 'job', 'income', 'city',
+          'verificationStatus', 'details', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'profileCode', 'type', 'maritalStatus', 'name', 'dob', 'age',
+          'gotra', 'mamaGotra', 'education', 'job', 'income', 'city',
+          'verificationStatus', 'details', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.userId, 1, 128)
+        && isBoundedString(data.profileCode, 1, 40)
+        && data.type in ['वर', 'वधू']
+        && isBoundedString(data.maritalStatus, 0, 60)
+        && isBoundedString(data.name, 1, 160)
+        && isBoundedString(data.dob, 0, 40)
+        && isBoundedString(data.age, 0, 40)
+        && isBoundedString(data.gotra, 0, 80)
+        && isBoundedString(data.mamaGotra, 0, 80)
+        && isBoundedString(data.education, 0, 200)
+        && isBoundedString(data.job, 0, 200)
+        && isBoundedString(data.income, 0, 100)
+        && isBoundedString(data.city, 0, 200)
+        && data.verificationStatus in ['pending', 'verified']
+        && data.details is map && data.details.size() <= 25
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // ==================== COLLECTION RULES ====================
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (isBootstrappedAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().role == 'member';
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && (
+          (isOwner(userId)
+            && incoming().role == existing().role
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']))
+          || (isBootstrappedAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'email', 'role', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isBootstrappedAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(adminUid)
+        && isBootstrappedAdmin()
+        && isValidAdminDoc(incoming())
+        && incoming().userId == adminUid;
+      allow update: if isValidId(adminUid)
+        && isBootstrappedAdmin()
+        && isValidAdminDoc(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'grantedBy']);
+      allow delete: if isValidId(adminUid) && isBootstrappedAdmin();
+    }
+
+    match /portal_config/{configId} {
+      allow get: if isSignedIn() && configId == 'main';
+      allow list: if false;
+      allow create: if isAdmin()
+        && configId == 'main'
+        && isValidPortalConfig(incoming())
+        && incoming().updatedBy == request.auth.uid;
+      allow update: if isAdmin()
+        && configId == 'main'
+        && isValidPortalConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == existing().createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'officeAddress', 'nextMemberSeq', 'nextMatrimonySeq',
+          'matrimonyOpen', 'membershipOpen', 'studentOpen',
+          'studentSession', 'studentDeadline', 'studentNote',
+          'lastOfflineSn', 'allowOldMemberSn', 'paymentInfo', 'openingBalances',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isBootstrappedAdmin() && configId == 'main';
+    }
+
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId) && isSignedIn() && (resource.data.visibility == 'community' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.visibility == 'community' || isBootstrappedAdmin());
+      allow create: if isValidId(noticeId)
+        && isAdmin()
+        && isValidNotice(incoming())
+        && incoming().createdBy == request.auth.uid;
+      allow update: if isValidId(noticeId)
+        && isAdmin()
+        && isValidNotice(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'tag', 'date', 'venue', 'body', 'visibility', 'updatedAt'
+        ]);
+      allow delete: if isValidId(noticeId) && isAdmin();
+    }
+
+    match /committee/{memberId} {
+      allow get: if isValidId(memberId) && isSignedIn() && (resource.data.visibility == 'community' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.visibility == 'community' || isBootstrappedAdmin());
+      allow create: if isValidId(memberId)
+        && isAdmin()
+        && isValidCommitteeMember(incoming())
+        && incoming().createdBy == request.auth.uid;
+      allow update: if isValidId(memberId)
+        && isAdmin()
+        && isValidCommitteeMember(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'post', 'mobile', 'area', 'sortOrder', 'visibility', 'updatedAt'
+        ]);
+      allow delete: if isValidId(memberId) && isAdmin();
+    }
+
+    match /custom_tabs/{tabId} {
+      allow get: if isValidId(tabId) && isSignedIn() && (resource.data.visibility == 'community' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.visibility == 'community' || isBootstrappedAdmin());
+      allow create: if isValidId(tabId)
+        && isAdmin()
+        && isValidCustomTab(incoming())
+        && incoming().createdBy == request.auth.uid;
+      allow update: if isValidId(tabId)
+        && isAdmin()
+        && isValidCustomTab(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'subtitle', 'color', 'description', 'entries', 'visibility', 'updatedAt'
+        ]);
+      allow delete: if isValidId(tabId) && isAdmin();
+    }
+
+    match /members/{memberId} {
+      allow get: if isValidId(memberId) && isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(memberId)
+        && isSignedIn()
+        && isValidMember(incoming())
+        && ((incoming().userId == request.auth.uid && incoming().role == 'member') || isAdmin());
+      allow update: if isValidId(memberId)
+        && isSignedIn()
+        && isValidMember(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && (
+          (existing().userId == request.auth.uid
+            && incoming().role == existing().role
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'mobile', 'email', 'address', 'extra', 'updatedAt']))
+          || (isAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['loginId', 'sn', 'name', 'mobile', 'email', 'address', 'role', 'joined', 'extra', 'updatedAt']))
+        );
+      allow delete: if isValidId(memberId) && isAdmin();
+    }
+
+    match /transactions/{txId} {
+      allow get: if isValidId(txId) && isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(txId)
+        && isSignedIn()
+        && isValidTransaction(incoming())
+        && ((incoming().userId == request.auth.uid && incoming().verified == false && incoming().type == 'income') || isAdmin());
+      allow update: if isValidId(txId)
+        && isAdmin()
+        && isValidTransaction(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'receiptNo', 'type', 'txCategory', 'amount', 'person', 'purpose',
+          'mode', 'utr', 'verified', 'date', 'memberRefId', 'updatedAt'
+        ]);
+      allow delete: if isValidId(txId) && isAdmin();
+    }
+
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(studentId)
+        && isSignedIn()
+        && isValidStudent(incoming())
+        && (incoming().userId == request.auth.uid || isAdmin());
+      allow update: if isValidId(studentId)
+        && isSignedIn()
+        && isValidStudent(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && (existing().userId == request.auth.uid || isAdmin())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'regNo', 'session', 'name', 'father', 'mother', 'dob', 'gender',
+          'studentClass', 'percent', 'school', 'mobile', 'address', 'date', 'updatedAt'
+        ]);
+      allow delete: if isValidId(studentId)
+        && isSignedIn()
+        && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /biodata/{profileId} {
+      allow get: if isValidId(profileId) && isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(profileId)
+        && isSignedIn()
+        && isValidBiodata(incoming())
+        && ((incoming().userId == request.auth.uid && incoming().verificationStatus == 'pending') || isAdmin());
+      allow update: if isValidId(profileId)
+        && isSignedIn()
+        && isValidBiodata(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && (
+          (existing().userId == request.auth.uid
+            && incoming().verificationStatus == existing().verificationStatus
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'type', 'maritalStatus', 'name', 'dob', 'age', 'gotra', 'mamaGotra',
+              'education', 'job', 'income', 'city', 'details', 'updatedAt'
+            ]))
+          || (isAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'profileCode', 'type', 'maritalStatus', 'name', 'dob', 'age', 'gotra', 'mamaGotra',
+              'education', 'job', 'income', 'city', 'verificationStatus', 'details', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(profileId)
+        && isSignedIn()
+        && (existing().userId == request.auth.uid || isAdmin());
+    }
+  }
+}
