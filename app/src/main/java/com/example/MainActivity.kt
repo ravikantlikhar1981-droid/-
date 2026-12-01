@@ -24,13 +24,13 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.firebase.FirebaseAuthScreen
 import com.example.firebase.GoogleAuthHelper
 import com.example.firebase.GoogleAuthOutcome
 import com.example.firebase.PortalCloudState
@@ -60,9 +60,57 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AppContent() {
     val context = LocalContext.current
+    val activity = context as? Activity
     val scope = rememberCoroutineScope()
     val currentUser by Firebase.auth.authStateFlow()
         .collectAsStateWithLifecycle(initialValue = Firebase.auth.currentUser)
+
+    val databaseId = remember(context) {
+        context.getString(R.string.firestore_database_id)
+    }
+    val webClientId = remember(context) {
+        val resId = context.resources.getIdentifier(
+            "default_web_client_id",
+            "string",
+            context.packageName
+        )
+        if (resId != 0) context.getString(resId) else ""
+    }
+
+    // Attempt non-blocking silent Google Sign-In once on launch so returning users
+    // sync automatically without showing a blocking sign-in wall.
+    LaunchedEffect(activity, webClientId) {
+        if (Firebase.auth.currentUser == null && activity != null && webClientId.isNotBlank()) {
+            GoogleAuthHelper.attemptSilentSignIn(activity, webClientId)
+        }
+    }
+
+    var activeViewModel by remember { mutableStateOf<PortalViewModel?>(null) }
+    var cloudUiState by remember { mutableStateOf<UiState<PortalCloudState>?>(null) }
+
+    val user = currentUser
+    if (user != null) {
+        val uid = user.uid
+        key(uid) {
+            val vm: PortalViewModel = viewModel(
+                key = uid,
+                factory = PortalViewModel.factory(
+                    databaseId = databaseId,
+                    currentUser = user
+                )
+            )
+            val vmState by vm.uiState.collectAsStateWithLifecycle()
+            LaunchedEffect(vm, vmState) {
+                activeViewModel = vm
+                cloudUiState = vmState
+            }
+        }
+    } else {
+        LaunchedEffect(Unit) {
+            activeViewModel = null
+            cloudUiState = null
+        }
+    }
 
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Box(
@@ -70,48 +118,46 @@ private fun AppContent() {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            val user = currentUser
-            if (user == null) {
-                FirebaseAuthScreen()
-            } else {
-                val uid = user.uid
-                val databaseId = remember(context) {
-                    context.getString(R.string.firestore_database_id)
-                }
-                key(uid) {
-                    val viewModel: PortalViewModel = viewModel(
-                        key = uid,
-                        factory = PortalViewModel.factory(
-                            databaseId = databaseId,
-                            currentUser = user
-                        )
-                    )
-                    PortalWebScreen(
-                        currentUser = user,
-                        viewModel = viewModel,
-                        onSignOut = {
-                            scope.launch {
-                                GoogleAuthHelper.signOut(context)
-                            }
+            PortalWebScreen(
+                currentUser = user,
+                viewModel = activeViewModel,
+                cloudUiState = cloudUiState,
+                webClientId = webClientId,
+                onSignIn = {
+                    if (activity != null && webClientId.isNotBlank()) {
+                        scope.launch {
+                            GoogleAuthHelper.signInWithGoogle(activity, webClientId)
                         }
-                    )
+                    }
+                },
+                onSignOut = {
+                    scope.launch {
+                        GoogleAuthHelper.signOut(context)
+                    }
                 }
-            }
+            )
         }
     }
 }
 
 private class AndroidFirestoreJsBridge(
     private val onSyncRequested: (String) -> Unit,
+    private val onSignInRequested: () -> Unit,
     private val onSignOutRequested: () -> Unit,
     private val onReadyRequested: () -> Unit,
     private val onSubmitResetRequest: (String) -> Unit,
     private val onResolveResetRequest: (String, String, String) -> Unit,
-    private val onVerifyMasterAdminGoogle: () -> Unit
+    private val onVerifyMasterAdminGoogle: () -> Unit,
+    private val onExitAppRequested: () -> Unit
 ) {
     @JavascriptInterface
     fun syncPortalState(jsonPayload: String) {
         onSyncRequested(jsonPayload)
+    }
+
+    @JavascriptInterface
+    fun signInGoogle() {
+        onSignInRequested()
     }
 
     @JavascriptInterface
@@ -138,32 +184,44 @@ private class AndroidFirestoreJsBridge(
     fun verifyMasterAdminGoogle() {
         onVerifyMasterAdminGoogle()
     }
+
+    @JavascriptInterface
+    fun exitApp() {
+        onExitAppRequested()
+    }
 }
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun PortalWebScreen(
-    currentUser: FirebaseUser,
-    viewModel: PortalViewModel,
+    currentUser: FirebaseUser?,
+    viewModel: PortalViewModel?,
+    cloudUiState: UiState<PortalCloudState>?,
+    webClientId: String,
+    onSignIn: () -> Unit,
     onSignOut: () -> Unit
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
-    val webClientId = remember(context) {
-        val resId = context.resources.getIdentifier(
-            "default_web_client_id",
-            "string",
-            context.packageName
-        )
-        if (resId != 0) context.getString(resId) else ""
-    }
 
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val latestUser by rememberUpdatedState(currentUser)
+    val latestViewModel by rememberUpdatedState(viewModel)
+    val latestUiState by rememberUpdatedState(cloudUiState)
+    val latestOnSignIn by rememberUpdatedState(onSignIn)
+    val latestOnSignOut by rememberUpdatedState(onSignOut)
+
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var isPageFinished by remember { mutableStateOf(false) }
 
-    fun pushStateToWeb(webView: WebView, state: UiState<PortalCloudState>) {
+    fun pushStateToWeb(webView: WebView, user: FirebaseUser?, state: UiState<PortalCloudState>?) {
+        if (user == null || state == null) {
+            webView.evaluateJavascript(
+                "window.__onFirestoreSignedOut && window.__onFirestoreSignedOut();",
+                null
+            )
+            return
+        }
         when (state) {
             is UiState.Success -> {
                 val json = state.data.toWebBridgeJson()
@@ -181,7 +239,7 @@ private fun PortalWebScreen(
                 )
             }
             is UiState.Loading -> {
-                val emailLiteral = JSONObject.quote(currentUser.email ?: "")
+                val emailLiteral = JSONObject.quote(user.email ?: "")
                 webView.evaluateJavascript(
                     "window.__onFirestoreConnecting && window.__onFirestoreConnecting($emailLiteral);",
                     null
@@ -200,14 +258,22 @@ private fun PortalWebScreen(
         )
     }
 
-    LaunchedEffect(uiState, isPageFinished, webViewRef) {
+    LaunchedEffect(currentUser, cloudUiState, isPageFinished, webViewRef) {
         val wv = webViewRef ?: return@LaunchedEffect
         if (!isPageFinished) return@LaunchedEffect
-        pushStateToWeb(wv, uiState)
+        pushStateToWeb(wv, currentUser, cloudUiState)
     }
 
-    BackHandler(enabled = webViewRef?.canGoBack() == true) {
-        webViewRef?.goBack()
+    BackHandler(enabled = true) {
+        val wv = webViewRef
+        if (wv != null && isPageFinished) {
+            wv.evaluateJavascript(
+                "window.__handleSmartBack && window.__handleSmartBack();",
+                null
+            )
+        } else {
+            activity?.finish()
+        }
     }
 
     AndroidView(
@@ -218,6 +284,7 @@ private fun PortalWebScreen(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
+                overScrollMode = WebView.OVER_SCROLL_NEVER
                 settings.apply {
                     javaScriptEnabled = true
                     domStorageEnabled = true
@@ -231,19 +298,22 @@ private fun PortalWebScreen(
                 addJavascriptInterface(
                     AndroidFirestoreJsBridge(
                         onSyncRequested = { payload ->
-                            post { viewModel.syncFromWebJson(payload) }
+                            post { latestViewModel?.syncFromWebJson(payload) }
+                        },
+                        onSignInRequested = {
+                            post { latestOnSignIn() }
                         },
                         onSignOutRequested = {
-                            post { onSignOut() }
+                            post { latestOnSignOut() }
                         },
                         onReadyRequested = {
-                            post { pushStateToWeb(this, viewModel.uiState.value) }
+                            post { pushStateToWeb(this, latestUser, latestUiState) }
                         },
                         onSubmitResetRequest = { payload ->
-                            post { viewModel.submitPasswordResetRequest(payload) }
+                            post { latestViewModel?.submitPasswordResetRequest(payload) }
                         },
                         onResolveResetRequest = { reqId, resolvedBy, resolvedAt ->
-                            post { viewModel.resolvePasswordResetRequest(reqId, resolvedBy, resolvedAt) }
+                            post { latestViewModel?.resolvePasswordResetRequest(reqId, resolvedBy, resolvedAt) }
                         },
                         onVerifyMasterAdminGoogle = {
                             post {
@@ -280,6 +350,9 @@ private fun PortalWebScreen(
                                     }
                                 }
                             }
+                        },
+                        onExitAppRequested = {
+                            post { activity?.finish() }
                         }
                     ),
                     "AndroidFirestore"
