@@ -228,6 +228,43 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "PasswordResetRequest": {
+      "title": "PasswordResetRequest",
+      "description": "User password reset request awaiting admin verification and 1-click temporary password reset",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetMemberId": { "type": "string" },
+        "identifier": { "type": "string" },
+        "name": { "type": "string" },
+        "loginId": { "type": "string" },
+        "role": { "type": "string", "enum": ["member", "subadmin", "admin", "president", "master"] },
+        "mobile": { "type": "string" },
+        "email": { "type": "string" },
+        "requestedAt": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "resolved"] },
+        "resolvedBy": { "type": "string" },
+        "resolvedAt": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "targetMemberId",
+        "identifier",
+        "name",
+        "loginId",
+        "role",
+        "mobile",
+        "email",
+        "requestedAt",
+        "status",
+        "resolvedBy",
+        "resolvedAt",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -270,6 +307,10 @@
     "/biodata/{profileId}": {
       "schema": { "$ref": "#/entities/BiodataRecord" },
       "description": "Matrimonial biodata records scoped to owner and admins"
+    },
+    "/passwordResetRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/PasswordResetRequest" },
+      "description": "Password reset requests submitted by members/office bearers and resolved by admins"
     }
   }
 }

@@ -27,7 +27,8 @@ private data class ScopedRecordsBundle(
     val members: List<MemberRecordDoc>,
     val transactions: List<TransactionRecordDoc>,
     val students: List<StudentRecordDoc>,
-    val biodata: List<BiodataRecordDoc>
+    val biodata: List<BiodataRecordDoc>,
+    val passwordResetRequests: List<PasswordResetRequestDoc>
 )
 
 class PortalViewModel(
@@ -61,9 +62,10 @@ class PortalViewModel(
         repository.observeMembers(uid, isBootstrappedAdmin),
         repository.observeTransactions(uid, isBootstrappedAdmin),
         repository.observeStudents(uid, isBootstrappedAdmin),
-        repository.observeBiodata(uid, isBootstrappedAdmin)
-    ) { members, transactions, students, biodata ->
-        ScopedRecordsBundle(members, transactions, students, biodata)
+        repository.observeBiodata(uid, isBootstrappedAdmin),
+        repository.observePasswordResetRequests(uid, isBootstrappedAdmin)
+    ) { members, transactions, students, biodata, resetRequests ->
+        ScopedRecordsBundle(members, transactions, students, biodata, resetRequests)
     }
 
     val uiState: StateFlow<UiState<PortalCloudState>> =
@@ -75,7 +77,8 @@ class PortalViewModel(
                 scoped.members.isNotEmpty() ||
                 scoped.transactions.isNotEmpty() ||
                 scoped.students.isNotEmpty() ||
-                scoped.biodata.isNotEmpty()
+                scoped.biodata.isNotEmpty() ||
+                scoped.passwordResetRequests.isNotEmpty()
 
             UiState.Success(
                 PortalCloudState(
@@ -87,6 +90,7 @@ class PortalViewModel(
                     transactions = scoped.transactions,
                     students = scoped.students,
                     biodata = scoped.biodata,
+                    passwordResetRequests = scoped.passwordResetRequests,
                     googleUid = uid,
                     googleEmail = currentUser.email ?: "",
                     googleDisplayName = currentUser.displayName ?: "समिति सदस्य",
@@ -141,6 +145,18 @@ class PortalViewModel(
             }.onFailure { err ->
                 _syncMessage.value = err.localizedMessage ?: "सिंक त्रुटि"
             }
+        }
+    }
+
+    fun submitPasswordResetRequest(jsonPayload: String) {
+        viewModelScope.launch {
+            repository.createPasswordResetRequest(jsonPayload)
+        }
+    }
+
+    fun resolvePasswordResetRequest(requestId: String, resolvedBy: String, resolvedAt: String) {
+        viewModelScope.launch {
+            repository.resolvePasswordResetRequest(requestId, resolvedBy, resolvedAt)
         }
     }
 

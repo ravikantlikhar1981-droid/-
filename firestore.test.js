@@ -472,3 +472,93 @@ test("Future timestamp spoofing is rejected", async () => {
     })
   );
 });
+
+function validPasswordResetRequestPayload(uid, overrides = {}) {
+  const ts = pastDate(5000);
+  return {
+    userId: uid,
+    targetMemberId: "u_101",
+    identifier: "NYKSS-1005",
+    name: "श्री सुमित कोस्टा",
+    loginId: "NYKSS-1005",
+    role: "member",
+    mobile: "9876500000",
+    email: "sumit@example.com",
+    requestedAt: "2026-11-30T10:00:00.000Z",
+    status: "pending",
+    resolvedBy: "",
+    resolvedAt: "",
+    createdAt: ts,
+    updatedAt: ts,
+    ...overrides,
+  };
+}
+
+test("PasswordResetRequests enforce pending-only member create, strict isolation, and admin-only resolution", async () => {
+  const unauth = unauthDb();
+  const alice = userDb("alice");
+  const bob = userDb("bob");
+  const admin = adminDb();
+
+  // Unauthenticated denied
+  await assertFails(unauth.collection("passwordResetRequests").doc("pr1").set(validPasswordResetRequestPayload("alice")));
+  await assertFails(unauth.collection("passwordResetRequests").get());
+
+  // Member creates valid pending request
+  await assertSucceeds(alice.collection("passwordResetRequests").doc("pr1").set(validPasswordResetRequestPayload("alice")));
+
+  // Member cannot create pre-resolved request or spoof another userId or add ghost fields
+  await assertFails(
+    alice.collection("passwordResetRequests").doc("pr2").set(
+      validPasswordResetRequestPayload("alice", { status: "resolved" })
+    )
+  );
+  await assertFails(
+    alice.collection("passwordResetRequests").doc("pr3").set(
+      validPasswordResetRequestPayload("bob")
+    )
+  );
+  await assertFails(
+    alice.collection("passwordResetRequests").doc("pr4").set(
+      validPasswordResetRequestPayload("alice", { extraHack: true })
+    )
+  );
+
+  // Member can list own requests via Kotlin-aligned query; unfiltered list fails
+  await assertSucceeds(alice.collection("passwordResetRequests").where("userId", "==", "alice").get());
+  await assertFails(alice.collection("passwordResetRequests").get());
+
+  // Cross-user read and member self-resolve are denied
+  await assertFails(bob.collection("passwordResetRequests").doc("pr1").get());
+  await assertFails(
+    alice.collection("passwordResetRequests").doc("pr1").update({
+      status: "resolved",
+      resolvedBy: "alice",
+      resolvedAt: "2026-11-30T10:05:00.000Z",
+      updatedAt: pastDate(1000),
+    })
+  );
+
+  // Bootstrapped admin can list all requests and resolve status
+  await assertSucceeds(admin.collection("passwordResetRequests").get());
+  await assertSucceeds(
+    admin.collection("passwordResetRequests").doc("pr1").update({
+      status: "resolved",
+      resolvedBy: "मास्टर एडमिन",
+      resolvedAt: "2026-11-30T10:05:00.000Z",
+      updatedAt: pastDate(1000),
+    })
+  );
+
+  // Admin cannot tamper with immutable fields (loginId, userId, createdAt) on resolve
+  await assertFails(
+    admin.collection("passwordResetRequests").doc("pr1").update({
+      loginId: "TAMPERED",
+      status: "resolved",
+      resolvedBy: "मास्टर एडमिन",
+      resolvedAt: "2026-11-30T10:05:00.000Z",
+      updatedAt: pastDate(500),
+    })
+  );
+});
+

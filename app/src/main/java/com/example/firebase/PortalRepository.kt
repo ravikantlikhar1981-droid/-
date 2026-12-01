@@ -149,6 +149,82 @@ class PortalRepository(
         }
     }
 
+    fun observePasswordResetRequests(uid: String, isAdmin: Boolean): Flow<List<PasswordResetRequestDoc>> {
+        val query = if (isAdmin) {
+            firestore.collection("passwordResetRequests")
+        } else {
+            firestore.collection("passwordResetRequests").whereEqualTo("userId", uid)
+        }
+        return query.snapshots().map { querySnap ->
+            querySnap.documents.mapNotNull { doc ->
+                doc.toObject(
+                    PasswordResetRequestDoc::class.java,
+                    DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+                )
+            }
+        }
+    }
+
+    suspend fun createPasswordResetRequest(jsonPayload: String): Result<Unit> {
+        val uid = requireUserId()
+        val obj = try {
+            JSONObject(jsonPayload)
+        } catch (e: Exception) {
+            return Result.failure(e)
+        }
+        val docId = sanitizeDocId(obj.optString("id", "pr_${System.currentTimeMillis()}"), "pr")
+        val path = "passwordResetRequests/$docId"
+        return try {
+            val req = PasswordResetRequestDoc(
+                id = docId,
+                userId = uid,
+                targetMemberId = obj.optString("targetMemberId", ""),
+                identifier = obj.optString("identifier", "request"),
+                name = obj.optString("name", "सदस्य अनुरोध"),
+                loginId = obj.optString("loginId", ""),
+                role = obj.optString("role", "member"),
+                mobile = obj.optString("mobile", ""),
+                email = obj.optString("email", ""),
+                requestedAt = obj.optString("requestedAt", ""),
+                status = "pending",
+                resolvedBy = "",
+                resolvedAt = ""
+            )
+            firestore.collection("passwordResetRequests")
+                .document(docId)
+                .set(req.toCreateMap(uid))
+                .await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun resolvePasswordResetRequest(
+        requestId: String,
+        resolvedBy: String,
+        resolvedAt: String
+    ): Result<Unit> {
+        requireUserId()
+        val docId = sanitizeDocId(requestId, "pr")
+        val path = "passwordResetRequests/$docId"
+        return try {
+            firestore.collection("passwordResetRequests")
+                .document(docId)
+                .update(PasswordResetRequestDoc.toResolveUpdateMap(resolvedBy, resolvedAt))
+                .await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
     // ==================== STRUCTURED NATIVE CLOUD WRITES ====================
 
     suspend fun syncWebPortalState(

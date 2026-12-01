@@ -452,6 +452,52 @@ data class BiodataRecordDoc(
     }
 }
 
+@Keep
+@IgnoreExtraProperties
+data class PasswordResetRequestDoc(
+    @DocumentId val id: String = "",
+    val userId: String = "",
+    val targetMemberId: String = "",
+    val identifier: String = "",
+    val name: String = "",
+    val loginId: String = "",
+    val role: String = "member",
+    val mobile: String = "",
+    val email: String = "",
+    val requestedAt: String = "",
+    val status: String = "pending",
+    val resolvedBy: String = "",
+    val resolvedAt: String = "",
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+) {
+    fun toCreateMap(ownerUid: String): Map<String, Any> = mapOf(
+        "userId" to ownerUid,
+        "targetMemberId" to targetMemberId.take(80),
+        "identifier" to identifier.trim().ifEmpty { "request" }.take(160),
+        "name" to name.trim().ifEmpty { "सदस्य अनुरोध" }.take(160),
+        "loginId" to loginId.take(60),
+        "role" to (if (role in VALID_MEMBER_ROLES) role else "member"),
+        "mobile" to mobile.take(30),
+        "email" to email.take(160),
+        "requestedAt" to requestedAt.trim().ifEmpty { "2026-01-01T00:00:00Z" }.take(50),
+        "status" to "pending",
+        "resolvedBy" to "",
+        "resolvedAt" to "",
+        "createdAt" to FieldValue.serverTimestamp(),
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
+
+    companion object {
+        fun toResolveUpdateMap(resolvedBy: String, resolvedAt: String): Map<String, Any> = mapOf(
+            "status" to "resolved",
+            "resolvedBy" to resolvedBy.take(160),
+            "resolvedAt" to resolvedAt.take(50),
+            "updatedAt" to FieldValue.serverTimestamp()
+        )
+    }
+}
+
 data class PortalCloudState(
     val config: PortalConfigDoc? = null,
     val notices: List<NoticeDoc> = emptyList(),
@@ -461,6 +507,7 @@ data class PortalCloudState(
     val transactions: List<TransactionRecordDoc> = emptyList(),
     val students: List<StudentRecordDoc> = emptyList(),
     val biodata: List<BiodataRecordDoc> = emptyList(),
+    val passwordResetRequests: List<PasswordResetRequestDoc> = emptyList(),
     val googleUid: String = "",
     val googleEmail: String = "",
     val googleDisplayName: String = "",
@@ -632,6 +679,26 @@ data class PortalCloudState(
                     }
                 }
                 put(obj)
+            }
+        })
+
+        root.put("passwordResetRequests", JSONArray().apply {
+            passwordResetRequests.sortedByDescending { it.requestedAt }.forEach { req ->
+                put(JSONObject().apply {
+                    put("id", req.id)
+                    put("userId", req.userId)
+                    put("targetMemberId", req.targetMemberId)
+                    put("identifier", req.identifier)
+                    put("name", req.name)
+                    put("loginId", req.loginId)
+                    put("role", req.role)
+                    put("mobile", req.mobile)
+                    put("email", req.email)
+                    put("requestedAt", req.requestedAt)
+                    put("status", req.status)
+                    put("resolvedBy", req.resolvedBy)
+                    put("resolvedAt", req.resolvedAt)
+                })
             }
         })
 

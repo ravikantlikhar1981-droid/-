@@ -1,6 +1,7 @@
 package com.example
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import android.view.ViewGroup
@@ -31,7 +32,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.firebase.FirebaseAuthScreen
 import com.example.firebase.GoogleAuthHelper
+import com.example.firebase.GoogleAuthOutcome
 import com.example.firebase.PortalCloudState
+import com.example.firebase.PortalRepository
 import com.example.firebase.PortalViewModel
 import com.example.firebase.UiState
 import com.example.firebase.authStateFlow
@@ -101,7 +104,10 @@ private fun AppContent() {
 private class AndroidFirestoreJsBridge(
     private val onSyncRequested: (String) -> Unit,
     private val onSignOutRequested: () -> Unit,
-    private val onReadyRequested: () -> Unit
+    private val onReadyRequested: () -> Unit,
+    private val onSubmitResetRequest: (String) -> Unit,
+    private val onResolveResetRequest: (String, String, String) -> Unit,
+    private val onVerifyMasterAdminGoogle: () -> Unit
 ) {
     @JavascriptInterface
     fun syncPortalState(jsonPayload: String) {
@@ -117,6 +123,21 @@ private class AndroidFirestoreJsBridge(
     fun requestCloudState() {
         onReadyRequested()
     }
+
+    @JavascriptInterface
+    fun submitPasswordResetRequest(jsonPayload: String) {
+        onSubmitResetRequest(jsonPayload)
+    }
+
+    @JavascriptInterface
+    fun resolvePasswordResetRequest(requestId: String, resolvedBy: String, resolvedAt: String) {
+        onResolveResetRequest(requestId, resolvedBy, resolvedAt)
+    }
+
+    @JavascriptInterface
+    fun verifyMasterAdminGoogle() {
+        onVerifyMasterAdminGoogle()
+    }
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -126,6 +147,18 @@ private fun PortalWebScreen(
     viewModel: PortalViewModel,
     onSignOut: () -> Unit
 ) {
+    val context = LocalContext.current
+    val activity = context as? Activity
+    val scope = rememberCoroutineScope()
+    val webClientId = remember(context) {
+        val resId = context.resources.getIdentifier(
+            "default_web_client_id",
+            "string",
+            context.packageName
+        )
+        if (resId != 0) context.getString(resId) else ""
+    }
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var isPageFinished by remember { mutableStateOf(false) }
@@ -157,6 +190,16 @@ private fun PortalWebScreen(
         }
     }
 
+    fun pushMasterVerificationToWeb(authorized: Boolean, email: String, message: String) {
+        val wv = webViewRef ?: return
+        val emailLit = JSONObject.quote(email)
+        val msgLit = JSONObject.quote(message)
+        wv.evaluateJavascript(
+            "window.__onMasterAdminRecoveryVerified && window.__onMasterAdminRecoveryVerified($authorized, $emailLit, $msgLit);",
+            null
+        )
+    }
+
     LaunchedEffect(uiState, isPageFinished, webViewRef) {
         val wv = webViewRef ?: return@LaunchedEffect
         if (!isPageFinished) return@LaunchedEffect
@@ -169,8 +212,8 @@ private fun PortalWebScreen(
 
     AndroidView(
         modifier = Modifier.fillMaxSize(),
-        factory = { context ->
-            WebView(context).apply {
+        factory = { viewContext ->
+            WebView(viewContext).apply {
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
@@ -195,6 +238,48 @@ private fun PortalWebScreen(
                         },
                         onReadyRequested = {
                             post { pushStateToWeb(this, viewModel.uiState.value) }
+                        },
+                        onSubmitResetRequest = { payload ->
+                            post { viewModel.submitPasswordResetRequest(payload) }
+                        },
+                        onResolveResetRequest = { reqId, resolvedBy, resolvedAt ->
+                            post { viewModel.resolvePasswordResetRequest(reqId, resolvedBy, resolvedAt) }
+                        },
+                        onVerifyMasterAdminGoogle = {
+                            post {
+                                if (activity == null) {
+                                    pushMasterVerificationToWeb(false, "", "सत्यापन उपलब्ध नहीं है।")
+                                    return@post
+                                }
+                                scope.launch {
+                                    when (val outcome = GoogleAuthHelper.signInWithGoogle(activity, webClientId)) {
+                                        is GoogleAuthOutcome.Success -> {
+                                            val verifiedUser = outcome.user
+                                            val isAuthorizedMaster = verifiedUser.isEmailVerified &&
+                                                verifiedUser.email?.equals(
+                                                    PortalRepository.BOOTSTRAPPED_ADMIN_EMAIL,
+                                                    ignoreCase = true
+                                                ) == true
+                                            if (isAuthorizedMaster) {
+                                                pushMasterVerificationToWeb(true, verifiedUser.email.orEmpty(), "")
+                                            } else {
+                                                pushMasterVerificationToWeb(
+                                                    false,
+                                                    verifiedUser.email.orEmpty(),
+                                                    "यह Google खाता अधिकृत मास्टर एडमिन खाता नहीं है।"
+                                                )
+                                            }
+                                        }
+                                        is GoogleAuthOutcome.Cancelled,
+                                        is GoogleAuthOutcome.NoSavedCredential -> {
+                                            pushMasterVerificationToWeb(false, "", "Google खाता सत्यापन रद्द किया गया।")
+                                        }
+                                        is GoogleAuthOutcome.Error -> {
+                                            pushMasterVerificationToWeb(false, "", outcome.message)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     ),
                     "AndroidFirestore"

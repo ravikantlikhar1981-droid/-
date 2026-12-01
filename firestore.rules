@@ -246,6 +246,33 @@ service cloud.firestore {
         && isValidTimestamp(data.updatedAt);
     }
 
+    function isValidPasswordResetRequest(data) {
+      return data.keys().hasAll([
+          'userId', 'targetMemberId', 'identifier', 'name', 'loginId', 'role',
+          'mobile', 'email', 'requestedAt', 'status', 'resolvedBy', 'resolvedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'targetMemberId', 'identifier', 'name', 'loginId', 'role',
+          'mobile', 'email', 'requestedAt', 'status', 'resolvedBy', 'resolvedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.userId, 1, 128)
+        && isBoundedString(data.targetMemberId, 0, 80)
+        && isBoundedString(data.identifier, 1, 160)
+        && isBoundedString(data.name, 1, 160)
+        && isBoundedString(data.loginId, 0, 60)
+        && data.role in ['member', 'subadmin', 'admin', 'president', 'master']
+        && isBoundedString(data.mobile, 0, 30)
+        && isBoundedString(data.email, 0, 160)
+        && isBoundedString(data.requestedAt, 1, 50)
+        && data.status in ['pending', 'resolved']
+        && isBoundedString(data.resolvedBy, 0, 160)
+        && isBoundedString(data.resolvedAt, 0, 50)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
     // ==================== COLLECTION RULES ====================
 
     match /users/{userId} {
@@ -453,6 +480,27 @@ service cloud.firestore {
       allow delete: if isValidId(profileId)
         && isSignedIn()
         && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /passwordResetRequests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(requestId)
+        && isSignedIn()
+        && isValidPasswordResetRequest(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().resolvedBy == ''
+        && incoming().resolvedAt == '';
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && isValidPasswordResetRequest(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'resolvedBy', 'resolvedAt', 'updatedAt'
+        ]);
+      allow delete: if isValidId(requestId) && isBootstrappedAdmin();
     }
   }
 }
