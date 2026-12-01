@@ -737,6 +737,12 @@
                                     </svg>
                                 </button>
                             </div>
+                            <div class="flex justify-end mt-1.5">
+                                <button id="btn-forgot-password" type="button" onclick="openForgotPasswordModal()"
+                                    class="text-[11.5px] font-extrabold text-[#EA580C] hover:text-[#C2410C] hover:underline transition">
+                                    पासवर्ड भूल गए?
+                                </button>
+                            </div>
                         </div>
 
                         <button type="submit"
@@ -1068,6 +1074,19 @@
                         <span class="text-[11px] font-bold text-amber-800 shrink-0">वेरीफाई करें →</span>
                     </button>
 
+                    <!-- Admin Quick Alert for Pending Password Reset Requests (Real-Time Firestore) -->
+                    <button id="dash-pending-reset-banner" type="button" onclick="openView('members')"
+                        class="hidden w-full bg-orange-50 hover:bg-orange-100 border-2 border-orange-300 rounded-2xl p-3 flex items-center justify-between gap-2 text-left shadow-sm transition">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full bg-[#EA580C] text-white font-extrabold text-xs flex items-center justify-center shrink-0" id="dash-pending-reset-count">0</span>
+                            <div>
+                                <p class="text-xs font-extrabold text-orange-950">लंबित पासवर्ड रीसेट अनुरोध</p>
+                                <p class="text-[10.5px] text-orange-800">1-क्लिक में नया अस्थायी पासवर्ड जारी करें</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-extrabold text-[#C2410C] shrink-0">रीसेट करें →</span>
+                    </button>
+
                     <!-- Admin Quick Alert for Pending Matrimony Verification -->
                     <button id="dash-pending-mat-banner" type="button" onclick="openView('matrimony')"
                         class="hidden w-full bg-rose-50 hover:bg-rose-100 border border-rose-300 rounded-2xl p-3 flex items-center justify-between gap-2 text-left transition">
@@ -1141,8 +1160,11 @@
                                     </svg>
                                 </div>
                                 <div class="min-w-0">
-                                    <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-tight">सदस्य निर्देशिका</h3>
-                                    <p class="text-[10.5px] text-slate-500 mt-0.5 truncate">ID व सदस्य सूची</p>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-tight">सदस्य निर्देशिका</h3>
+                                        <span id="card-members-reset-badge" class="hidden px-1.5 py-0.5 rounded-full bg-[#EA580C] text-white text-[9.5px] font-extrabold leading-none">0</span>
+                                    </div>
+                                    <p class="text-[10.5px] text-slate-500 mt-0.5 truncate">ID, सूची व पासवर्ड रीसेट</p>
                                 </div>
                             </button>
 
@@ -1502,6 +1524,17 @@
 
                 <!-- ==================== VIEW 4: सदस्य निर्देशिका एवं वेरिफिकेशन (ADMIN) ==================== -->
                 <section id="view-members" class="hidden space-y-3.5 view-enter">
+                    <!-- Admin-only Real-Time Pending Password Reset Requests Section -->
+                    <div id="pending-reset-section" class="hidden bg-orange-50 border-2 border-orange-300 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-xs font-extrabold text-orange-950 flex items-center gap-1.5">
+                                <span>लंबित पासवर्ड रीसेट अनुरोध</span>
+                            </h3>
+                            <span id="pending-reset-section-count" class="px-2 py-0.5 rounded-full bg-[#EA580C] text-white text-[10px] font-extrabold">0</span>
+                        </div>
+                        <div id="pending-reset-list" class="space-y-2.5"></div>
+                    </div>
+
                     <!-- Admin-only Pending Membership Fee Verification Section -->
                     <div id="pending-members-section" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-2.5">
                         <h3 class="text-xs font-extrabold text-amber-950">लंबित सदस्यता शुल्क वेरिफिकेशन (ID व पासवर्ड जारी करें)</h3>
@@ -3212,6 +3245,80 @@
         </div>
     </div>
 
+    <!-- MODAL: FORGOT PASSWORD & MASTER ADMIN GOOGLE RECOVERY -->
+    <div id="modal-forgot-password" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="text-sm font-extrabold text-[#1E3A8A]">पासवर्ड रीसेट सहायता</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">सुरक्षित वेरीफिकेशन के बाद नया अस्थायी पासवर्ड प्राप्त करें</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-forgot-password')" aria-label="बंद करें"
+                    class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0">✕</button>
+            </div>
+
+            <!-- Member / Office Bearer Reset Request Form -->
+            <form id="form-forgot-password" class="space-y-3">
+                <div>
+                    <label for="fp-identifier" class="block text-xs font-bold text-slate-700 mb-1">
+                        लॉगिन ID / Gmail ID या पंजीकृत 10-अंकीय मोबाइल नंबर <span class="text-rose-500">*</span>
+                    </label>
+                    <input id="fp-identifier" type="text" required autocomplete="off"
+                        placeholder="उदा. NYKSS-1001, name@gmail.com या 9876543210"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/20 outline-none">
+                </div>
+
+                <div id="fp-result-box" class="hidden rounded-xl p-3 text-xs leading-relaxed font-semibold border"></div>
+
+                <button id="btn-fp-submit" type="submit"
+                    class="w-full py-2.5 rounded-xl brand-gradient hover:opacity-95 text-white text-xs font-extrabold shadow-sm transition">
+                    पासवर्ड रीसेट अनुरोध भेजें
+                </button>
+            </form>
+
+            <!-- Master Admin Direct Recovery via Authorized Google Sign-In -->
+            <div class="border-t border-slate-200 pt-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-[11.5px] font-extrabold text-slate-800">मास्टर एडमिन रिकवरी</p>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">Google सत्यापन</span>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                    यदि मास्टर एडमिन अपना पासवर्ड भूल गए हैं, तो अपने अधिकृत Google Sign-In खाते की पुष्टि करके सीधे नया पासवर्ड सेट कर सकते हैं।
+                </p>
+
+                <button id="btn-fp-master-google-verify" type="button" onclick="triggerMasterAdminGoogleVerify()"
+                    class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold flex items-center justify-center gap-2 transition">
+                    <svg class="w-4 h-4 text-[#EA580C] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <polyline points="9 12 11 14 15 10"></polyline>
+                    </svg>
+                    <span id="fp-master-verify-label">अधिकृत Google खाते की पुष्टि करें</span>
+                </button>
+
+                <div id="fp-master-error-box" class="hidden rounded-xl p-2.5 bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold"></div>
+
+                <!-- Unlocked ONLY after real Google Sign-In admin verification -->
+                <form id="form-master-reset-password" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
+                    <p id="fp-master-verified-badge" class="text-[11px] font-extrabold text-emerald-800">अधिकृत Google खाता सत्यापित ✓</p>
+                    <div>
+                        <label for="fp-master-new-pass" class="block text-[11px] font-bold text-slate-700 mb-1">नया मास्टर पासवर्ड (कम से कम 6 अक्षर) *</label>
+                        <input id="fp-master-new-pass" type="password" required minlength="6" placeholder="नया सुरक्षित पासवर्ड दर्ज करें"
+                            class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-mono font-bold outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label for="fp-master-confirm-pass" class="block text-[11px] font-bold text-slate-700 mb-1">नए पासवर्ड की पुष्टि करें *</label>
+                        <input id="fp-master-confirm-pass" type="password" required minlength="6" placeholder="नया पासवर्ड दोबारा दर्ज करें"
+                            class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-mono font-bold outline-none focus:border-emerald-600">
+                    </div>
+                    <button type="submit"
+                        class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+                        नया मास्टर पासवर्ड सेव करें ✓
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- ====================================================================== -->
     <!-- APPLICATION LOGIC (JAVASCRIPT + LOCALSTORAGE PERSISTENCE)              -->
     <!-- ====================================================================== -->
@@ -3263,6 +3370,7 @@
             ],
             pendingBankChange: null,
             pendingMembers: [],
+            passwordResetRequests: [],
             users: [
                 { id: 'u_master', loginId: 'NYKSS-MASTER', email: 'master.nykss@gmail.com', password: 'master123', mustChangePassword: false, name: 'मास्टर एडमिन (समिति नियंत्रण)', mobile: '9999900000', address: 'मुख्य कार्यालय, झांसी', role: 'master', joined: '2024-01-01' }
             ],
@@ -3596,6 +3704,7 @@
                     if (!appData.studentWindow) appData.studentWindow = JSON.parse(JSON.stringify(DEFAULT_DATA.studentWindow));
                     if (!appData.students) appData.students = JSON.parse(JSON.stringify(DEFAULT_DATA.students));
                     if (!appData.pendingMembers) appData.pendingMembers = [];
+                    if (!Array.isArray(appData.passwordResetRequests)) appData.passwordResetRequests = [];
                     if (typeof appData.pendingBankChange === 'undefined') appData.pendingBankChange = null;
                     if (!appData.users.some(u => u.role === 'master')) {
                         appData.users.unshift({ id: 'u_master', loginId: 'NYKSS-MASTER', email: 'master.nykss@gmail.com', password: 'master123', mustChangePassword: false, name: 'मास्टर एडमिन (समिति नियंत्रण)', mobile: '9999900000', address: 'मुख्य कार्यालय, झांसी', role: 'master', joined: '2024-01-01' });
@@ -3714,8 +3823,22 @@
             }
         };
 
+        let latestCloudAuth = {
+            googleUid: '',
+            googleEmail: '',
+            googleDisplayName: '',
+            isCloudAdmin: false
+        };
+
         window.__onFirestoreCloudUpdate = function (cloud) {
             if (!cloud || !appData) return;
+            latestCloudAuth = {
+                googleUid: cloud.googleUid || '',
+                googleEmail: cloud.googleEmail || '',
+                googleDisplayName: cloud.googleDisplayName || '',
+                isCloudAdmin: !!cloud.isCloudAdmin
+            };
+
             const landingSignOut = document.getElementById('btn-google-cloud-signout');
             const menuSignOut = document.getElementById('pm-btn-google-signout');
             if (landingSignOut) landingSignOut.classList.remove('hidden');
@@ -3785,6 +3908,18 @@
                 }
                 if (Array.isArray(cloud.biodata) && (cloud.isCloudAdmin || cloud.biodata.length > 0)) {
                     appData.biodata = cloud.biodata;
+                }
+                if (Array.isArray(cloud.passwordResetRequests)) {
+                    if (cloud.isCloudAdmin) {
+                        appData.passwordResetRequests = cloud.passwordResetRequests;
+                    } else if (cloud.passwordResetRequests.length > 0) {
+                        const byId = {};
+                        (appData.passwordResetRequests || []).forEach(r => { byId[r.id] = r; });
+                        cloud.passwordResetRequests.forEach(r => { byId[r.id] = r; });
+                        appData.passwordResetRequests = Object.values(byId).sort((a, b) =>
+                            String(b.requestedAt || '').localeCompare(String(a.requestedAt || ''))
+                        );
+                    }
                 }
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
             } catch (e) {
@@ -4283,6 +4418,22 @@
                 document.getElementById('dash-pending-count').textContent = appData.pendingMembers.length;
             } else {
                 pendingBanner.classList.add('hidden');
+            }
+
+            const visibleResetReqs = getVisiblePendingResetRequests();
+            const resetBanner = document.getElementById('dash-pending-reset-banner');
+            const resetCountEl = document.getElementById('dash-pending-reset-count');
+            const cardResetBadge = document.getElementById('card-members-reset-badge');
+            if (adminMode && visibleResetReqs.length > 0) {
+                if (resetBanner) resetBanner.classList.remove('hidden');
+                if (resetCountEl) resetCountEl.textContent = visibleResetReqs.length;
+                if (cardResetBadge) {
+                    cardResetBadge.textContent = visibleResetReqs.length;
+                    cardResetBadge.classList.remove('hidden');
+                }
+            } else {
+                if (resetBanner) resetBanner.classList.add('hidden');
+                if (cardResetBadge) cardResetBadge.classList.add('hidden');
             }
 
             const pendingMatCount = appData.biodata.filter(b => b.verificationStatus === 'pending').length;
@@ -5232,6 +5383,7 @@
 
         // ==================== MEMBERS DIRECTORY & FEE VERIFICATION (ADMIN) ====================
         function renderMembers() {
+            renderPendingResetRequestsSection();
             const pendingSec = document.getElementById('pending-members-section');
             const pendingList = document.getElementById('pending-members-list');
             if (isAdmin() && appData.pendingMembers.length > 0) {
@@ -6590,6 +6742,397 @@
             closeModal('modal-change-password');
             showToast('आपका पासवर्ड सफलतापूर्वक अपडेट हो गया ✓');
         });
+
+        // ==================== SECURE FORGOT PASSWORD & MASTER ADMIN RECOVERY ====================
+        let masterRecoveryVerified = false;
+        let masterRecoveryEmail = '';
+
+        function generateSecureTempPassword() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = 'KS';
+            if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+                const bytes = new Uint8Array(6);
+                window.crypto.getRandomValues(bytes);
+                for (let i = 0; i < bytes.length; i++) {
+                    code += chars[bytes[i] % chars.length];
+                }
+            } else {
+                for (let i = 0; i < 6; i++) {
+                    code += chars[Math.floor(Math.random() * chars.length)];
+                }
+            }
+            return code;
+        }
+
+        function formatDateTimeHindi(isoStr) {
+            if (!isoStr) return '';
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return isoStr;
+            return d.toLocaleString('hi-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getRoleLabelHindi(role) {
+            const labels = {
+                master: 'मास्टर एडमिन',
+                president: 'अध्यक्ष',
+                admin: 'कोषाध्यक्ष / एडमिन',
+                subadmin: 'सब-एडमिन',
+                member: 'सदस्य'
+            };
+            return labels[role] || 'सदस्य';
+        }
+
+        function findUserForResetRequest(req) {
+            const users = appData.users || [];
+            if (req.targetMemberId) {
+                const byId = users.find(u => u.id === req.targetMemberId);
+                if (byId) return byId;
+            }
+            const idLower = String(req.loginId || '').trim().toLowerCase();
+            const emailLower = String(req.email || '').trim().toLowerCase();
+            const mobClean = String(req.mobile || '').replace(/\D/g, '').slice(-10);
+            const rawLower = String(req.identifier || '').trim().toLowerCase();
+            const rawDigits = rawLower.replace(/\D/g, '').slice(-10);
+
+            return users.find(u => {
+                const uLogin = String(u.loginId || '').trim().toLowerCase();
+                const uEmail = String(u.email || '').trim().toLowerCase();
+                const uMob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
+                return (idLower && uLogin === idLower) ||
+                    (emailLower && uEmail === emailLower) ||
+                    (mobClean.length === 10 && uMob === mobClean) ||
+                    (rawLower && (uLogin === rawLower || (uEmail && uEmail === rawLower))) ||
+                    (rawDigits.length === 10 && uMob === rawDigits);
+            }) || null;
+        }
+
+        function getVisiblePendingResetRequests() {
+            if (!isAdmin()) return [];
+            const allPending = (appData.passwordResetRequests || []).filter(r => r && r.status === 'pending');
+            if (isMasterAdmin()) {
+                return allPending;
+            }
+            // Non-master admins (President, Treasurer/Admin, Subadmin) can only handle regular member reset requests
+            return allPending.filter(r => {
+                const matched = findUserForResetRequest(r);
+                const effectiveRole = matched ? matched.role : (r.role || 'member');
+                return effectiveRole === 'member';
+            });
+        }
+
+        function openForgotPasswordModal() {
+            masterRecoveryVerified = false;
+            masterRecoveryEmail = '';
+            const form = document.getElementById('form-forgot-password');
+            if (form) form.reset();
+            const resBox = document.getElementById('fp-result-box');
+            if (resBox) {
+                resBox.classList.add('hidden');
+                resBox.textContent = '';
+            }
+            const errBox = document.getElementById('fp-master-error-box');
+            if (errBox) {
+                errBox.classList.add('hidden');
+                errBox.textContent = '';
+            }
+            const masterForm = document.getElementById('form-master-reset-password');
+            if (masterForm) {
+                masterForm.reset();
+                masterForm.classList.add('hidden');
+            }
+            const verifyLabel = document.getElementById('fp-master-verify-label');
+            if (verifyLabel) verifyLabel.textContent = 'अधिकृत Google खाते की पुष्टि करें';
+            const verifyBtn = document.getElementById('btn-fp-master-google-verify');
+            if (verifyBtn) verifyBtn.disabled = false;
+            openModal('modal-forgot-password');
+        }
+
+        document.getElementById('form-forgot-password').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const rawInput = (document.getElementById('fp-identifier').value || '').trim();
+            const resBox = document.getElementById('fp-result-box');
+            if (!rawInput || rawInput.length < 3) {
+                showToast('कृपया सही लॉगिन ID, Gmail ID या 10-अंकीय मोबाइल नंबर दर्ज करें');
+                return;
+            }
+
+            const normalized = rawInput.toLowerCase();
+            const digitsOnly = rawInput.replace(/\D/g, '');
+            const matchedUser = (appData.users || []).find(u => {
+                const uLogin = String(u.loginId || '').trim().toLowerCase();
+                const uEmail = String(u.email || '').trim().toLowerCase();
+                const uMob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
+                return uLogin === normalized ||
+                    (uEmail && uEmail === normalized) ||
+                    (digitsOnly.length === 10 && uMob === digitsOnly);
+            });
+
+            // Save request to Firestore ONLY for valid non-master accounts OR on scoped member devices
+            // Never expose whether an account matched or leak any other member's details on screen!
+            const shouldDispatchToCloud = (matchedUser && matchedUser.role !== 'master') ||
+                (!matchedUser && window.AndroidFirestore && !latestCloudAuth.isCloudAdmin);
+
+            if (shouldDispatchToCloud) {
+                const reqObj = {
+                    id: 'pr_' + Date.now(),
+                    userId: latestCloudAuth.googleUid || 'local',
+                    targetMemberId: matchedUser ? matchedUser.id : '',
+                    identifier: rawInput.slice(0, 160),
+                    name: matchedUser ? matchedUser.name : (latestCloudAuth.googleDisplayName || 'सदस्य अनुरोध'),
+                    loginId: matchedUser ? matchedUser.loginId : (!rawInput.includes('@') && digitsOnly.length !== 10 ? rawInput.toUpperCase() : ''),
+                    role: matchedUser ? matchedUser.role : 'member',
+                    mobile: matchedUser ? (matchedUser.mobile || '') : (digitsOnly.length === 10 ? digitsOnly : ''),
+                    email: matchedUser ? (matchedUser.email || '') : (rawInput.includes('@') ? rawInput : (latestCloudAuth.googleEmail || '')),
+                    requestedAt: new Date().toISOString(),
+                    status: 'pending',
+                    resolvedBy: '',
+                    resolvedAt: ''
+                };
+
+                if (!Array.isArray(appData.passwordResetRequests)) appData.passwordResetRequests = [];
+                appData.passwordResetRequests.unshift(reqObj);
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                } catch (err) {}
+
+                if (window.AndroidFirestore && typeof window.AndroidFirestore.submitPasswordResetRequest === 'function') {
+                    try {
+                        window.AndroidFirestore.submitPasswordResetRequest(JSON.stringify(reqObj));
+                    } catch (err) {
+                        console.error('Failed to submit reset request to Firestore:', err);
+                    }
+                }
+            }
+
+            // Always show uniform, non-enumerating confirmation message (never leaks passwords or member info)
+            resBox.className = 'rounded-xl p-3 text-xs leading-relaxed font-semibold border bg-emerald-50 border-emerald-200 text-emerald-900';
+            resBox.textContent = 'आपका पासवर्ड रीसेट अनुरोध समिति एडमिन को भेज दिया गया है। वेरीफिकेशन के बाद आपको नया अस्थायी पासवर्ड WhatsApp/Gmail पर प्राप्त होगा।';
+            resBox.classList.remove('hidden');
+            document.getElementById('fp-identifier').value = '';
+        });
+
+        function triggerMasterAdminGoogleVerify() {
+            const errBox = document.getElementById('fp-master-error-box');
+            const verifyLabel = document.getElementById('fp-master-verify-label');
+            const verifyBtn = document.getElementById('btn-fp-master-google-verify');
+            if (errBox) errBox.classList.add('hidden');
+
+            if (window.AndroidFirestore && typeof window.AndroidFirestore.verifyMasterAdminGoogle === 'function') {
+                if (verifyBtn) verifyBtn.disabled = true;
+                if (verifyLabel) verifyLabel.textContent = 'Google खाते की पुष्टि हो रही है…';
+                try {
+                    window.AndroidFirestore.verifyMasterAdminGoogle();
+                } catch (e) {
+                    if (verifyBtn) verifyBtn.disabled = false;
+                    if (verifyLabel) verifyLabel.textContent = 'अधिकृत Google खाते की पुष्टि करें';
+                    if (errBox) {
+                        errBox.textContent = 'Google सत्यापन शुरू करने में त्रुटि आई। कृपया पुनः प्रयास करें।';
+                        errBox.classList.remove('hidden');
+                    }
+                }
+            } else {
+                if (errBox) {
+                    errBox.textContent = 'मास्टर एडमिन Google रिकवरी केवल आधिकारिक Android ऐप में Google Sign-In खाते से उपलब्ध है।';
+                    errBox.classList.remove('hidden');
+                }
+            }
+        }
+
+        window.__onMasterAdminRecoveryVerified = function (authorized, verifiedEmail, errorMsg) {
+            const verifyLabel = document.getElementById('fp-master-verify-label');
+            const verifyBtn = document.getElementById('btn-fp-master-google-verify');
+            const errBox = document.getElementById('fp-master-error-box');
+            const masterForm = document.getElementById('form-master-reset-password');
+            const badge = document.getElementById('fp-master-verified-badge');
+
+            if (verifyBtn) verifyBtn.disabled = false;
+            if (verifyLabel) verifyLabel.textContent = 'अधिकृत Google खाते की पुष्टि करें';
+
+            if (authorized === true) {
+                masterRecoveryVerified = true;
+                masterRecoveryEmail = verifiedEmail || '';
+                if (errBox) errBox.classList.add('hidden');
+                if (badge) {
+                    badge.textContent = verifiedEmail
+                        ? `अधिकृत Google खाता सत्यापित ✓ (${verifiedEmail})`
+                        : 'अधिकृत Google खाता सत्यापित ✓';
+                }
+                if (masterForm) masterForm.classList.remove('hidden');
+            } else {
+                masterRecoveryVerified = false;
+                masterRecoveryEmail = '';
+                if (masterForm) masterForm.classList.add('hidden');
+                if (errBox) {
+                    errBox.textContent = errorMsg || 'यह Google खाता अधिकृत मास्टर एडमिन खाता नहीं है।';
+                    errBox.classList.remove('hidden');
+                }
+            }
+        };
+
+        document.getElementById('form-master-reset-password').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!masterRecoveryVerified) {
+                showToast('कृपया पहले अधिकृत Google खाते की पुष्टि करें');
+                return;
+            }
+            const newPass = document.getElementById('fp-master-new-pass').value;
+            const confPass = document.getElementById('fp-master-confirm-pass').value;
+            if (!newPass || newPass.length < 6) {
+                showToast('नया मास्टर पासवर्ड कम से कम 6 अक्षर/अंक का होना चाहिए');
+                return;
+            }
+            if (newPass !== confPass) {
+                showToast('दोनों नए पासवर्ड आपस में मेल नहीं खाते');
+                return;
+            }
+
+            const masterUser = (appData.users || []).find(u => u.role === 'master');
+            if (!masterUser) {
+                showToast('मास्टर एडमिन खाता उपलब्ध नहीं है');
+                return;
+            }
+
+            masterUser.password = newPass;
+            masterUser.mustChangePassword = false;
+            saveData();
+
+            masterRecoveryVerified = false;
+            masterRecoveryEmail = '';
+            this.reset();
+            this.classList.add('hidden');
+            closeModal('modal-forgot-password');
+            showToast('मास्टर एडमिन का नया पासवर्ड सफलतापूर्वक सेट हो गया ✓');
+        });
+
+        function renderPendingResetRequestsSection() {
+            const sec = document.getElementById('pending-reset-section');
+            const list = document.getElementById('pending-reset-list');
+            const countEl = document.getElementById('pending-reset-section-count');
+            if (!sec || !list) return;
+
+            const visibleReqs = getVisiblePendingResetRequests();
+            if (!isAdmin() || visibleReqs.length === 0) {
+                sec.classList.add('hidden');
+                list.innerHTML = '';
+                return;
+            }
+
+            sec.classList.remove('hidden');
+            if (countEl) countEl.textContent = visibleReqs.length;
+
+            list.innerHTML = visibleReqs.map(req => {
+                const matched = findUserForResetRequest(req);
+                const displayName = matched ? getUserDisplayName(matched) : (req.name || 'सदस्य अनुरोध');
+                const displayLoginId = matched ? matched.loginId : (req.loginId || req.identifier || '—');
+                const displayRole = getRoleLabelHindi(matched ? matched.role : (req.role || 'member'));
+                const displayMobile = matched ? (matched.mobile || '') : (req.mobile || '');
+                const displayEmail = matched ? (matched.email || '') : (req.email || '');
+                const timeText = formatDateTimeHindi(req.requestedAt);
+
+                return `
+                <div class="bg-white rounded-xl p-3 border border-orange-200 space-y-2 shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <p class="text-xs font-extrabold text-slate-900">${escapeHtml(displayName)}</p>
+                                <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-[#1E3A8A] text-[9.5px] font-extrabold">${escapeHtml(displayRole)}</span>
+                            </div>
+                            <p class="text-[11px] font-mono font-bold text-[#EA580C] mt-0.5">ID: ${escapeHtml(displayLoginId)}</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">
+                                ${displayMobile ? `+91 ${escapeHtml(displayMobile)}` : 'मोबाइल उपलब्ध नहीं'}${displayEmail ? ` • ${escapeHtml(displayEmail)}` : ''}
+                            </p>
+                            ${!matched ? `<p class="text-[10.5px] font-bold text-rose-600 mt-1">नोट: दर्ज विवरण (${escapeHtml(req.identifier || '')}) सदस्य सूची में नहीं मिला</p>` : ''}
+                        </div>
+                        <span class="text-[10px] font-bold text-slate-400 shrink-0 text-right">${escapeHtml(timeText)}</span>
+                    </div>
+                    <div class="flex gap-2 pt-1.5 border-t border-slate-100">
+                        ${matched ? `
+                        <button type="button" onclick="resolvePasswordResetRequest('${escapeHtml(req.id)}')"
+                            class="flex-1 py-2 px-3 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-[11px] font-extrabold shadow-xs transition">
+                            नया अस्थायी पासवर्ड बनाएँ
+                        </button>` : ''}
+                        <button type="button" onclick="dismissPasswordResetRequest('${escapeHtml(req.id)}')"
+                            class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
+                            बंद करें
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function resolvePasswordResetRequest(reqId) {
+            if (!isAdmin()) return;
+            const req = (appData.passwordResetRequests || []).find(r => r.id === reqId && r.status === 'pending');
+            if (!req) return showToast('यह अनुरोध पहले ही निपटाया जा चुका है');
+
+            const targetUser = findUserForResetRequest(req);
+            if (!targetUser) {
+                return showToast('संबंधित सदस्य का रिकॉर्ड नहीं मिला');
+            }
+            if (targetUser.role === 'master') {
+                return showToast('मास्टर एडमिन का पासवर्ड केवल अधिकृत Google खाते से रीसेट किया जा सकता है');
+            }
+            if (!isMasterAdmin() && targetUser.role !== 'member') {
+                return showToast('पदाधिकारियों का पासवर्ड केवल मास्टर एडमिन रीसेट कर सकते हैं');
+            }
+
+            const tempPass = generateSecureTempPassword();
+            targetUser.password = tempPass;
+            targetUser.mustChangePassword = true;
+
+            const resolvedBy = currentUser ? getUserDisplayName(currentUser) : 'समिति एडमिन';
+            const resolvedAt = new Date().toISOString();
+            req.status = 'resolved';
+            req.resolvedBy = resolvedBy;
+            req.resolvedAt = resolvedAt;
+
+            saveData();
+
+            if (window.AndroidFirestore && typeof window.AndroidFirestore.resolvePasswordResetRequest === 'function') {
+                try {
+                    window.AndroidFirestore.resolvePasswordResetRequest(req.id, resolvedBy, resolvedAt);
+                } catch (e) {
+                    console.error('Failed to resolve password reset request in Firestore:', e);
+                }
+            }
+
+            renderMembers();
+            if (currentView === 'dashboard') renderDashboard();
+            openCredentialsModal(targetUser, 'नया अस्थायी पासवर्ड तैयार है ✓');
+            showToast('अस्थायी पासवर्ड बन गया — अब WhatsApp या Gmail पर भेजें ✓');
+        }
+
+        function dismissPasswordResetRequest(reqId) {
+            if (!isAdmin()) return;
+            const req = (appData.passwordResetRequests || []).find(r => r.id === reqId && r.status === 'pending');
+            if (!req) return;
+
+            const resolvedBy = currentUser ? getUserDisplayName(currentUser) : 'समिति एडमिन';
+            const resolvedAt = new Date().toISOString();
+            req.status = 'resolved';
+            req.resolvedBy = resolvedBy;
+            req.resolvedAt = resolvedAt;
+
+            saveData();
+
+            if (window.AndroidFirestore && typeof window.AndroidFirestore.resolvePasswordResetRequest === 'function') {
+                try {
+                    window.AndroidFirestore.resolvePasswordResetRequest(req.id, resolvedBy, resolvedAt);
+                } catch (e) {
+                    console.error('Failed to dismiss password reset request in Firestore:', e);
+                }
+            }
+
+            renderMembers();
+            if (currentView === 'dashboard') renderDashboard();
+            showToast('पासवर्ड रीसेट अनुरोध बंद कर दिया गया');
+        }
 
         document.getElementById('form-signup').addEventListener('submit', function (e) {
             e.preventDefault();
