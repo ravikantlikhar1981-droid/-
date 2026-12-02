@@ -265,6 +265,31 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable activity audit log entry recording critical administrative actions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "actorRole": { "type": "string", "enum": ["member", "subadmin", "admin", "president", "master"] },
+        "actorRoleLabel": { "type": "string" },
+        "actionType": { "type": "string" },
+        "summary": { "type": "string" },
+        "timestampIso": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "actorName",
+        "actorRole",
+        "actorRoleLabel",
+        "actionType",
+        "summary",
+        "timestampIso",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -311,6 +336,10 @@
     "/passwordResetRequests/{requestId}": {
       "schema": { "$ref": "#/entities/PasswordResetRequest" },
       "description": "Password reset requests submitted by members/office bearers and resolved by admins"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable activity audit logs readable by admins and write-once by authenticated admins"
     }
   }
 }

@@ -225,6 +225,55 @@ class PortalRepository(
         }
     }
 
+    fun observeAuditLogs(uid: String, isAdmin: Boolean): Flow<List<AuditLogDoc>> {
+        val query = if (isAdmin) {
+            firestore.collection("auditLogs")
+        } else {
+            firestore.collection("auditLogs").whereEqualTo("userId", uid)
+        }
+        return query.snapshots().map { querySnap ->
+            querySnap.documents.mapNotNull { doc ->
+                doc.toObject(
+                    AuditLogDoc::class.java,
+                    DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+                )
+            }
+        }
+    }
+
+    suspend fun createAuditLog(jsonPayload: String): Result<Unit> {
+        val uid = requireUserId()
+        val obj = try {
+            JSONObject(jsonPayload)
+        } catch (e: Exception) {
+            return Result.failure(e)
+        }
+        val docId = sanitizeDocId(obj.optString("id", "al_${System.currentTimeMillis()}"), "al")
+        val path = "auditLogs/$docId"
+        return try {
+            val entry = AuditLogDoc(
+                id = docId,
+                userId = uid,
+                actorName = obj.optString("actorName", "समिति पदाधिकारी"),
+                actorRole = obj.optString("actorRole", "admin"),
+                actorRoleLabel = obj.optString("actorRoleLabel", "एडमिन"),
+                actionType = obj.optString("actionType", "activity"),
+                summary = obj.optString("summary", "गतिविधि दर्ज हुई"),
+                timestampIso = obj.optString("timestampIso", "")
+            )
+            firestore.collection("auditLogs")
+                .document(docId)
+                .set(entry.toCreateMap(uid))
+                .await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, path)
+            Result.failure(e)
+        }
+    }
+
     // ==================== STRUCTURED NATIVE CLOUD WRITES ====================
 
     suspend fun syncWebPortalState(

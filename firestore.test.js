@@ -562,3 +562,59 @@ test("PasswordResetRequests enforce pending-only member create, strict isolation
   );
 });
 
+function validAuditLogPayload(uid, overrides = {}) {
+  return {
+    userId: uid,
+    actorName: "मास्टर एडमिन (समिति नियंत्रण)",
+    actorRole: "master",
+    actorRoleLabel: "मास्टर एडमिन",
+    actionType: "transaction_add",
+    summary: "वार्षिक सदस्यता शुल्क ₹500 दर्ज किया गया",
+    timestampIso: "2026-12-01T10:00:00.000Z",
+    createdAt: pastDate(5000),
+    ...overrides,
+  };
+}
+
+test("AuditLogs enforce admin-only append, strict immutability (no update/delete), and no ghost fields", async () => {
+  const unauth = unauthDb();
+  const alice = userDb("alice");
+  const admin = adminDb();
+
+  // Unauthenticated denied
+  await assertFails(unauth.collection("auditLogs").doc("al1").set(validAuditLogPayload("admin_uid")));
+  await assertFails(unauth.collection("auditLogs").get());
+
+  // Regular member cannot create or list all audit logs
+  await assertFails(alice.collection("auditLogs").doc("al_member").set(validAuditLogPayload("alice")));
+  await assertFails(alice.collection("auditLogs").get());
+
+  // Bootstrapped admin can append valid audit log
+  await assertSucceeds(admin.collection("auditLogs").doc("al1").set(validAuditLogPayload("admin_uid")));
+
+  // Ghost field or spoofed userId denied even for admin
+  await assertFails(
+    admin.collection("auditLogs").doc("al_ghost").set(
+      validAuditLogPayload("admin_uid", { tampered: true })
+    )
+  );
+  await assertFails(
+    admin.collection("auditLogs").doc("al_spoof").set(
+      validAuditLogPayload("other_uid")
+    )
+  );
+
+  // Bootstrapped admin can list all audit logs; cross-user get denied
+  await assertSucceeds(admin.collection("auditLogs").get());
+  await assertFails(alice.collection("auditLogs").doc("al1").get());
+
+  // Immutability: NOBODY (not even bootstrapped admin) can update or delete an audit log
+  await assertFails(
+    admin.collection("auditLogs").doc("al1").update({
+      summary: "Edited summary",
+    })
+  );
+  await assertFails(admin.collection("auditLogs").doc("al1").delete());
+});
+
+

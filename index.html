@@ -563,6 +563,70 @@
             from { transform: translate(-50%, -50%) rotate(0deg); }
             to { transform: translate(-50%, -50%) rotate(360deg); }
         }
+
+        /* ==================== PHONEPE-STYLE 4-DIGIT APP PIN LOCK ==================== */
+        .pin-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            border: 2.5px solid #CBD5E1;
+            background: transparent;
+            transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+        }
+        .pin-dot.filled {
+            background: linear-gradient(145deg, #F59E0B 0%, #EA580C 100%);
+            border-color: #EA580C;
+            transform: scale(1.14);
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.16);
+        }
+        .pin-dot.error {
+            border-color: #E11D48;
+            background: #E11D48;
+        }
+        @keyframes pinShake {
+            0%, 100% { transform: translateX(0); }
+            18% { transform: translateX(-10px); }
+            36% { transform: translateX(10px); }
+            54% { transform: translateX(-7px); }
+            72% { transform: translateX(7px); }
+            90% { transform: translateX(-3px); }
+        }
+        .pin-shake {
+            animation: pinShake 0.42s ease-in-out;
+        }
+        .pin-key-btn {
+            height: 60px;
+            border-radius: 18px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            color: #0F172A;
+            font-size: 24px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.08s ease, background-color 0.12s ease;
+        }
+        .pin-key-btn:active {
+            transform: scale(0.94);
+            background: #FFEDD5;
+            border-color: #FDBA74;
+            color: #C2410C;
+        }
+        body.dark-theme #screen-pin-lock {
+            background: #0F172A !important;
+        }
+        body.dark-theme .pin-key-btn {
+            background: #1E293B;
+            border-color: #334155;
+            color: #F8FAFC;
+        }
+        body.dark-theme .pin-key-btn:active {
+            background: #334155;
+            color: #FDBA74;
+        }
     </style>
 </head>
 <body class="min-h-screen flex justify-center sm:py-4 sm:px-3">
@@ -583,6 +647,66 @@
 
     <!-- ==================== MOBILE-FIRST APP CONTAINER ==================== -->
     <div id="app-shell" class="w-full sm:max-w-[490px] min-h-screen sm:min-h-[850px] bg-[#F3F5FA] sm:rounded-[26px] sm:shadow-2xl sm:border sm:border-slate-300/70 flex flex-col overflow-x-hidden relative">
+
+        <!-- ====================================================================== -->
+        <!-- SCREEN 0: PHONEPE-STYLE 4-DIGIT APP PIN UNLOCK SCREEN                  -->
+        <!-- ====================================================================== -->
+        <section id="screen-pin-lock" class="hidden flex-1 flex flex-col justify-between px-6 py-7 bg-white view-enter">
+            <!-- Top Brand & User Identity -->
+            <div class="text-center space-y-2.5 pt-2">
+                <div class="w-20 h-20 mx-auto rounded-2xl bg-[#FFFDE8] p-1.5 border-2 border-amber-300 shadow-md flex items-center justify-center overflow-hidden">
+                    <img id="pin-lock-logo" alt="समिति लोगो" class="w-full h-full object-contain rounded-xl">
+                </div>
+                <div class="space-y-1">
+                    <p class="text-[11px] font-extrabold text-[#EA580C] tracking-wide">युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</p>
+                    <h2 id="pin-lock-user-name" class="text-base font-extrabold text-slate-900 leading-tight truncate px-2"></h2>
+                    <span id="pin-lock-user-role" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 text-[10.5px] font-extrabold"></span>
+                </div>
+            </div>
+
+            <!-- Center PIN Prompt & 4 Dots -->
+            <div class="text-center space-y-4 my-4">
+                <p class="text-xs font-extrabold text-slate-600 tracking-wide">अपना 4-अंकीय ऐप PIN दर्ज करें</p>
+                <div id="pin-dots-row" class="flex items-center justify-center gap-5 py-1">
+                    <span class="pin-dot" data-pin-idx="0"></span>
+                    <span class="pin-dot" data-pin-idx="1"></span>
+                    <span class="pin-dot" data-pin-idx="2"></span>
+                    <span class="pin-dot" data-pin-idx="3"></span>
+                </div>
+                <p id="pin-lock-error" class="min-h-[18px] text-xs font-extrabold text-rose-600"></p>
+            </div>
+
+            <!-- Bottom Large Mobile Numeric Keypad + Forgot PIN -->
+            <div class="space-y-4 pb-1">
+                <div class="grid grid-cols-3 gap-3 max-w-[320px] mx-auto">
+                    <button type="button" onclick="pinPadTap('1')" class="pin-key-btn">1</button>
+                    <button type="button" onclick="pinPadTap('2')" class="pin-key-btn">2</button>
+                    <button type="button" onclick="pinPadTap('3')" class="pin-key-btn">3</button>
+                    <button type="button" onclick="pinPadTap('4')" class="pin-key-btn">4</button>
+                    <button type="button" onclick="pinPadTap('5')" class="pin-key-btn">5</button>
+                    <button type="button" onclick="pinPadTap('6')" class="pin-key-btn">6</button>
+                    <button type="button" onclick="pinPadTap('7')" class="pin-key-btn">7</button>
+                    <button type="button" onclick="pinPadTap('8')" class="pin-key-btn">8</button>
+                    <button type="button" onclick="pinPadTap('9')" class="pin-key-btn">9</button>
+                    <button type="button" onclick="pinPadClear()" class="pin-key-btn text-xs font-extrabold text-slate-500">साफ़</button>
+                    <button type="button" onclick="pinPadTap('0')" class="pin-key-btn">0</button>
+                    <button type="button" onclick="pinPadBackspace()" aria-label="हटाएँ" class="pin-key-btn text-slate-700">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                            <line x1="18" y1="9" x2="12" y2="15"></line>
+                            <line x1="12" y1="9" x2="18" y2="15"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="text-center pt-1">
+                    <button type="button" onclick="forgotPinUsePassword()"
+                        class="text-xs font-extrabold text-[#EA580C] hover:text-[#C2410C] hover:underline py-2 px-3">
+                        PIN भूल गए? पासवर्ड से लॉगिन करें
+                    </button>
+                </div>
+            </div>
+        </section>
 
         <!-- ====================================================================== -->
         <!-- SCREEN 1: हाइब्रिड वेलकम स्क्रीन (सार्वजनिक सेवाएँ + सदस्य/पदाधिकारी लॉगिन) -->
@@ -935,6 +1059,46 @@
                         <span id="pm-sn-summary-badge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-[#1E3A8A] text-[10px] font-mono font-extrabold">189</span>
                     </button>
 
+                    <!-- Master Admin & President Only: Immutable Audit Log -->
+                    <button id="pm-btn-audit-log" type="button" onclick="openAuditLogModal()"
+                        class="hidden w-full px-3 py-2.5 rounded-xl hover:bg-emerald-50 text-emerald-950 flex items-center justify-between gap-2 text-left transition">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-emerald-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                            </svg>
+                            <span>ऑडिट लॉग (इतिहास)</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9.5px] font-extrabold">Read-Only</span>
+                    </button>
+
+                    <!-- Master Admin Only: Super Admin Transfer / Handover -->
+                    <button id="pm-btn-super-transfer" type="button" onclick="openSuperAdminTransferModal()"
+                        class="hidden w-full px-3 py-2.5 rounded-xl hover:bg-rose-50 text-rose-900 flex items-center gap-2.5 text-left transition">
+                        <svg class="w-4 h-4 text-rose-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="17 1 21 5 17 9"></polyline>
+                            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                            <polyline points="7 23 3 19 7 15"></polyline>
+                            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                        </svg>
+                        <span>सुपर एडमिन बदलें / ट्रांसफर करें</span>
+                    </button>
+
+                    <!-- App 4-Digit PIN Setup / Change (All Logged-in Users) -->
+                    <button id="pm-btn-change-pin" type="button" onclick="closeProfileMenu(); openPinSetupModal('change')"
+                        class="w-full px-3 py-2.5 rounded-xl hover:bg-orange-50 text-slate-800 flex items-center justify-between gap-2 text-left transition">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-[#EA580C] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            <span>ऐप PIN बदलें</span>
+                        </span>
+                        <span id="pm-pin-status-badge" class="px-2 py-0.5 rounded-full bg-orange-100 text-[#C2410C] text-[9.5px] font-extrabold">4-अंक</span>
+                    </button>
+
                     <!-- Password Reset / Change -->
                     <button type="button" onclick="closeProfileMenu(); openChangePasswordModal(false)"
                         class="w-full px-3 py-2.5 rounded-xl hover:bg-indigo-50 text-slate-800 flex items-center gap-2.5 text-left transition">
@@ -1283,14 +1447,27 @@
                         </div>
 
                         <!-- Bottom Bar: WhatsApp Share + Print PDF (Admin Only) -->
-                        <div id="acc-ledger-actions-bar" class="hidden bg-slate-50 px-3.5 py-2.5 border-t border-slate-200 flex gap-2">
-                            <button type="button" onclick="shareAnnualLedgerWhatsApp()"
-                                class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition">
-                                WhatsApp पर हिसाब भेजें
-                            </button>
-                            <button type="button" onclick="openAccountStatementModal()"
-                                class="px-3.5 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-[#1E3A8A] text-xs font-extrabold transition shrink-0">
-                                प्रिंट / PDF
+                        <div id="acc-ledger-actions-bar" class="hidden bg-slate-50 px-3.5 py-2.5 border-t border-slate-200 space-y-2">
+                            <div class="flex gap-2">
+                                <button type="button" onclick="shareAnnualLedgerWhatsApp()"
+                                    class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition">
+                                    WhatsApp पर हिसाब भेजें
+                                </button>
+                                <button type="button" onclick="openAccountStatementModal()"
+                                    class="px-3.5 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-[#1E3A8A] text-xs font-extrabold transition shrink-0">
+                                    प्रिंट / PDF
+                                </button>
+                            </div>
+                            <button id="btn-acc-fee-tracker" type="button" onclick="openFeeTracker('accounts')"
+                                class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold flex items-center justify-between gap-2 transition">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-[#EA580C] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M9 11l3 3L22 4"></path>
+                                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                                    </svg>
+                                    <span>शुल्क ट्रैकर (जमा / बकाया)</span>
+                                </span>
+                                <span class="text-[10.5px] text-[#C2410C] font-extrabold">खोलें →</span>
                             </button>
                         </div>
                     </div>
@@ -1552,6 +1729,19 @@
                         <div id="pending-members-list" class="space-y-2.5"></div>
                     </div>
 
+                    <!-- Annual Membership Fee Tracker Quick Bar (Admin / President / Master) -->
+                    <button id="btn-members-fee-tracker" type="button" onclick="openFeeTracker('members')"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold flex items-center justify-between gap-2 shadow-sm transition">
+                        <span class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-[#EA580C] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 11l3 3L22 4"></path>
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                            </svg>
+                            <span>वार्षिक शुल्क ट्रैकर (जमा / बकाया) + WhatsApp रिमाइंडर</span>
+                        </span>
+                        <span class="text-[11px] font-extrabold text-[#C2410C] shrink-0">खोलें →</span>
+                    </button>
+
                     <div class="flex items-center gap-2">
                         <input id="member-search" type="text" oninput="renderMembers()" placeholder="S.N., नाम, लॉगिन ID, मोबाइल या मोहल्ला खोजें..."
                             class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-[#1E3A8A]">
@@ -1808,6 +1998,50 @@
                     </div>
 
                     <div id="custom-tab-entries" class="space-y-2.5"></div>
+                </section>
+
+                <!-- ==================== VIEW 10: वार्षिक सदस्यता शुल्क ट्रैकर (जमा बनाम बकाया) ==================== -->
+                <section id="view-fee-tracker" class="hidden space-y-3.5 view-enter">
+                    <div class="bg-white rounded-2xl border-2 border-orange-200 shadow-sm overflow-hidden">
+                        <div class="banner-light-orange text-white px-4 py-3 flex items-center justify-between gap-2 rounded-none border-x-0 border-t-0">
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">वार्षिक सदस्यता शुल्क ट्रैकर</h3>
+                                <p id="ft-mode-badge" class="text-[10.5px] font-semibold text-amber-50">जमा बनाम बकाया सूची</p>
+                            </div>
+                            <select id="ft-year-select" onchange="onFeeTrackerYearChange(this.value)"
+                                class="px-2.5 py-1.5 rounded-lg bg-black/20 border border-white/30 text-white text-xs font-extrabold outline-none cursor-pointer">
+                            </select>
+                        </div>
+
+                        <!-- 3 Summary Cards -->
+                        <div class="p-3.5 grid grid-cols-3 gap-2">
+                            <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-2.5 text-center">
+                                <p class="text-[10px] font-extrabold text-indigo-800">कुल सदस्य</p>
+                                <p id="ft-stat-total" class="text-base font-mono font-extrabold text-indigo-950 mt-0.5">0</p>
+                            </div>
+                            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-center">
+                                <p class="text-[10px] font-extrabold text-emerald-800">शुल्क जमा ✓</p>
+                                <p id="ft-stat-paid" class="text-base font-mono font-extrabold text-emerald-900 mt-0.5">0</p>
+                            </div>
+                            <div class="rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-center">
+                                <p class="text-[10px] font-extrabold text-rose-800">शुल्क बकाया ⏳</p>
+                                <p id="ft-stat-due" class="text-base font-mono font-extrabold text-rose-900 mt-0.5">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Pills + S.N./Name Search -->
+                    <div class="space-y-2">
+                        <div class="grid grid-cols-3 bg-white rounded-xl p-1 border border-slate-200 shadow-sm text-xs font-extrabold gap-1">
+                            <button id="ft-filter-all" type="button" onclick="setFeeTrackerFilter('all')" class="py-2 rounded-lg brand-gradient text-white transition">सभी</button>
+                            <button id="ft-filter-paid" type="button" onclick="setFeeTrackerFilter('paid')" class="py-2 rounded-lg text-slate-600 transition">जमा ✓</button>
+                            <button id="ft-filter-due" type="button" onclick="setFeeTrackerFilter('due')" class="py-2 rounded-lg text-slate-600 transition">बकाया ⏳</button>
+                        </div>
+                        <input id="ft-search" type="text" oninput="renderFeeTracker()" placeholder="S.N., सदस्य का नाम, ID या मोबाइल खोजें..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-[#EA580C]">
+                    </div>
+
+                    <div id="ft-members-list" class="space-y-2.5"></div>
                 </section>
 
             </main>
@@ -3319,6 +3553,117 @@
         </div>
     </div>
 
+    <!-- MODAL: IMMUTABLE READ-ONLY AUDIT LOG (MASTER ADMIN & PRESIDENT ONLY) -->
+    <div id="modal-audit-log" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+        <div class="w-full max-w-[460px] max-h-[88vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="banner-light-orange text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h3 class="text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">ऑडिट लॉग (पारदर्शी इतिहास)</h3>
+                    <p class="text-[10.5px] font-semibold text-amber-50">केवल अवलोकन (Read-Only) • कोई भी एंट्री हटाई नहीं जा सकती</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-audit-log')" class="text-xs font-extrabold text-white bg-black/15 px-2.5 py-1 rounded-lg">बंद</button>
+            </div>
+            <div class="p-3.5 border-b border-slate-200 bg-slate-50 space-y-2 shrink-0">
+                <input id="audit-log-search" type="text" oninput="renderAuditLogList()" placeholder="नाम, भूमिका या कार्य खोजें..."
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs outline-none focus:border-[#EA580C]">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                    <span id="audit-log-count-label">कुल रिकॉर्ड: 0</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">सुरक्षित व अपरिवर्तनीय ✓</span>
+                </div>
+            </div>
+            <div id="audit-log-list" class="p-3.5 space-y-2.5 overflow-y-auto flex-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: SUPER ADMIN TRANSFER / HANDOVER (MASTER ADMIN ONLY) -->
+    <div id="modal-super-admin-transfer" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+        <div class="w-full max-w-[440px] max-h-[90vh] overflow-y-auto bg-white rounded-2xl p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                <div>
+                    <h3 class="text-sm font-extrabold text-rose-900">सुपर एडमिन बदलें / ट्रांसफर करें</h3>
+                    <p class="text-[11px] text-slate-500">नए मास्टर एडमिन को पूर्ण अधिकार सौंपें</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-super-admin-transfer')" class="text-xs font-bold text-slate-500">बंद</button>
+            </div>
+
+            <div class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-[11px] text-rose-900 leading-relaxed font-semibold">
+                <strong>चेतावनी:</strong> अधिकार ट्रांसफर होते ही नए सुपर एडमिन के लिए सुरक्षित अस्थायी पासवर्ड बन जाएगा, घटना ऑडिट लॉग में दर्ज होगी और विवरण शेयर कार्ड बंद करते ही आपका वर्तमान सत्र स्वतः लॉग आउट हो जाएगा।
+            </div>
+
+            <form id="form-super-admin-transfer" class="space-y-3">
+                <div>
+                    <label for="sat-current-pass" class="block text-xs font-bold text-slate-700 mb-1">अपना वर्तमान मास्टर पासवर्ड पुष्टि करें *</label>
+                    <input id="sat-current-pass" type="password" required placeholder="वर्तमान मास्टर एडमिन पासवर्ड"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-rose-600">
+                </div>
+                <div class="border-t border-slate-200 pt-2.5 space-y-2.5">
+                    <p class="text-xs font-extrabold text-[#1E3A8A]">नए सुपर एडमिन का विवरण</p>
+                    <div>
+                        <label for="sat-new-name" class="block text-xs font-bold text-slate-700 mb-1">पूरा नाम *</label>
+                        <input id="sat-new-name" type="text" required placeholder="उदा. श्री नवीन कोष्टा"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#1E3A8A]">
+                    </div>
+                    <div>
+                        <label for="sat-new-email" class="block text-xs font-bold text-slate-700 mb-1">नया Gmail ID *</label>
+                        <input id="sat-new-email" type="email" required placeholder="example@gmail.com"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:border-[#1E3A8A]">
+                    </div>
+                    <div>
+                        <label for="sat-new-mobile" class="block text-xs font-bold text-slate-700 mb-1">मोबाइल नंबर (10 अंक) *</label>
+                        <input id="sat-new-mobile" type="tel" required maxlength="10" inputmode="numeric" placeholder="9876543210"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:border-[#1E3A8A]">
+                    </div>
+                </div>
+                <label class="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5 cursor-pointer">
+                    <input id="sat-confirm-check" type="checkbox" required class="mt-0.5 accent-rose-600">
+                    <span class="text-[11px] font-bold text-amber-950 leading-snug">मैं पुष्टि करता/करती हूँ कि मैं सुपर एडमिन अधिकार उपरोक्त व्यक्ति को ट्रांसफर कर रहा/रही हूँ।</span>
+                </label>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-super-admin-transfer')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">रद्द करें</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm">ट्रांसफर पूर्ण करें ✓</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: 4-DIGIT APP PIN SETUP / CHANGE -->
+    <div id="modal-pin-setup" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+        <div class="w-full max-w-[390px] bg-white rounded-2xl p-5 shadow-2xl space-y-4">
+            <div class="text-center space-y-1.5">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-100 text-[#EA580C] flex items-center justify-center">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h3 id="pin-setup-title" class="text-sm font-extrabold text-slate-900">अपना 4-अंकीय ऐप PIN बनाएँ</h3>
+                <p id="pin-setup-subtitle" class="text-[11px] text-slate-500 leading-snug">त्वरित सुरक्षा हेतु अपना 4-अंकीय ऐप PIN सेट करें ताकि हर बार लंबा पासवर्ड न डालना पड़े।</p>
+            </div>
+
+            <form id="form-pin-setup" class="space-y-3">
+                <div id="pin-setup-old-wrap" class="hidden">
+                    <label for="pin-setup-old" class="block text-xs font-bold text-slate-700 mb-1">वर्तमान 4-अंकीय PIN *</label>
+                    <input id="pin-setup-old" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="••••"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-lg font-mono font-extrabold tracking-[0.5em] outline-none focus:border-[#EA580C]">
+                </div>
+                <div>
+                    <label for="pin-setup-new" class="block text-xs font-bold text-slate-700 mb-1">नया 4-अंकीय PIN दर्ज करें *</label>
+                    <input id="pin-setup-new" type="password" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="••••"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-lg font-mono font-extrabold tracking-[0.5em] outline-none focus:border-[#EA580C]">
+                </div>
+                <div>
+                    <label for="pin-setup-confirm" class="block text-xs font-bold text-slate-700 mb-1">PIN की पुष्टि करें (दोबारा दर्ज करें) *</label>
+                    <input id="pin-setup-confirm" type="password" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="••••"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-lg font-mono font-extrabold tracking-[0.5em] outline-none focus:border-[#EA580C]">
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-pin-setup')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">बाद में</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-sm">PIN सेव करें ✓</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ====================================================================== -->
     <!-- APPLICATION LOGIC (JAVASCRIPT + LOCALSTORAGE PERSISTENCE)              -->
     <!-- ====================================================================== -->
@@ -3371,6 +3716,7 @@
             pendingBankChange: null,
             pendingMembers: [],
             passwordResetRequests: [],
+            auditLogs: [],
             users: [
                 { id: 'u_master', loginId: 'NYKSS-MASTER', email: 'master.nykss@gmail.com', password: 'master123', mustChangePassword: false, name: 'मास्टर एडमिन (समिति नियंत्रण)', mobile: '9999900000', address: 'मुख्य कार्यालय, झांसी', role: 'master', joined: '2024-01-01' }
             ],
@@ -3504,6 +3850,16 @@
         let photoUpdateTargetBioId = null;
         let pendingPostLoginRequestTargetId = null;
         let pendingConfirmCallback = null;
+
+        // Fee Tracker, Audit Log, Super Admin Transfer & PhonePe-Style App PIN State
+        const PERSISTENT_SESSION_KEY = 'ykss_persistent_session';
+        const APP_PIN_KEY = 'ykss_app_pin';
+        let feeTrackerYear = String(new Date().getFullYear());
+        let feeTrackerFilter = 'all';
+        let feeTrackerReturnView = 'accounts';
+        let pendingLogoutAfterCredModal = false;
+        let pinLockEnteredDigits = '';
+        let pinSetupMode = 'create';
 
         // ==================== SAFE PERSISTENT STORAGE HELPERS ====================
         function safeSessionGet(key) {
@@ -3718,6 +4074,7 @@
                     if (!appData.students) appData.students = JSON.parse(JSON.stringify(DEFAULT_DATA.students));
                     if (!appData.pendingMembers) appData.pendingMembers = [];
                     if (!Array.isArray(appData.passwordResetRequests)) appData.passwordResetRequests = [];
+                    if (!Array.isArray(appData.auditLogs)) appData.auditLogs = [];
                     if (typeof appData.pendingBankChange === 'undefined') appData.pendingBankChange = null;
                     if (!appData.users.some(u => u.role === 'master')) {
                         appData.users.unshift({ id: 'u_master', loginId: 'NYKSS-MASTER', email: 'master.nykss@gmail.com', password: 'master123', mustChangePassword: false, name: 'मास्टर एडमिन (समिति नियंत्रण)', mobile: '9999900000', address: 'मुख्य कार्यालय, झांसी', role: 'master', joined: '2024-01-01' });
@@ -3820,9 +4177,15 @@
                 renderCommittee();
             } else if (currentView === 'membership') {
                 renderMembershipView();
+            } else if (currentView === 'fee-tracker') {
+                renderFeeTracker();
             } else if (currentView === 'custom-tab' && activeCustomTabId) {
                 const tab = (appData.customTabs || []).find(t => t.id === activeCustomTabId);
                 if (tab) renderCustomTabView(tab);
+            }
+            const auditModal = document.getElementById('modal-audit-log');
+            if (auditModal && !auditModal.classList.contains('hidden')) {
+                renderAuditLogList();
             }
         }
 
@@ -3966,6 +4329,14 @@
                             String(b.requestedAt || '').localeCompare(String(a.requestedAt || ''))
                         );
                     }
+                }
+                if (Array.isArray(cloud.auditLogs) && cloud.auditLogs.length > 0) {
+                    const logById = {};
+                    (appData.auditLogs || []).forEach(l => { if (l && l.id) logById[l.id] = l; });
+                    cloud.auditLogs.forEach(l => { if (l && l.id) logById[l.id] = l; });
+                    appData.auditLogs = Object.values(logById)
+                        .sort((a, b) => String(b.timestampIso || '').localeCompare(String(a.timestampIso || '')))
+                        .slice(0, 300);
                 }
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
             } catch (e) {
@@ -4188,12 +4559,14 @@
             }
             isGuestMode = false;
             currentUser = user;
-            safeSessionSet('nykss_logged_id', user.loginId);
+            savePersistentSession(user);
             enterMainPortal();
             showToast(`स्वागत है, ${user.name}`);
 
             if (user.mustChangePassword) {
                 setTimeout(() => openChangePasswordModal(true), 250);
+            } else if (!hasSavedPinForUser(user)) {
+                setTimeout(() => openPinSetupModal('create'), 320);
             }
         }
 
@@ -4274,16 +4647,18 @@
             logoutUser();
         }
 
-        function logoutUser() {
+        function logoutUser(customToastMsg) {
             currentUser = null;
             isGuestMode = false;
-            safeSessionRemove('nykss_logged_id');
+            clearPersistentSession();
+            const pinScreen = document.getElementById('screen-pin-lock');
+            if (pinScreen) pinScreen.classList.add('hidden');
             document.getElementById('screen-main').classList.add('hidden');
             document.getElementById('screen-auth').classList.remove('hidden');
             document.getElementById('form-signin').reset();
             document.getElementById('check-status-result').classList.add('hidden');
             updatePublicLandingBadges();
-            showToast('सफलतापूर्वक लॉग आउट किया गया');
+            showToast(customToastMsg || 'सफलतापूर्वक लॉग आउट किया गया');
         }
 
         function enterMainPortal() {
@@ -4393,9 +4768,11 @@
                 return 'handled';
             }
 
+            const pinScreen = document.getElementById('screen-pin-lock');
+            const isPinVisible = pinScreen && !pinScreen.classList.contains('hidden');
             const mainScreen = document.getElementById('screen-main');
             const isMainVisible = mainScreen && !mainScreen.classList.contains('hidden');
-            if (isMainVisible && (isGuestMode || currentView !== 'dashboard')) {
+            if (!isPinVisible && isMainVisible && (isGuestMode || currentView !== 'dashboard')) {
                 handleHeaderBack(true);
                 if (fromPopstate) pushAppHistoryState({ navType: 'guard' });
                 return 'handled';
@@ -4453,7 +4830,7 @@
                 pushAppHistoryState({ navType: 'view', viewName: viewName, customId: customId });
             }
 
-            const views = ['dashboard', 'accounts', 'students', 'members', 'matrimony', 'notices', 'committee', 'custom-tab', 'membership'];
+            const views = ['dashboard', 'accounts', 'students', 'members', 'matrimony', 'notices', 'committee', 'custom-tab', 'membership', 'fee-tracker'];
             views.forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
             document.getElementById(`view-${viewName}`).classList.remove('hidden');
 
@@ -4502,7 +4879,8 @@
                     matrimony: ['विवाह पंजीकरण', 'गोपनीयता सुरक्षित वैवाहिक परिचय पोर्टल'],
                     notices: ['सूचना एवं कार्यक्रम', 'समिति की आधिकारिक घोषणाएँ'],
                     committee: ['पदाधिकारी एवं समिति', 'कार्यकारिणी संपर्क विवरण'],
-                    membership: ['सदस्यता शुल्क एवं आवेदन', 'ऑनलाइन शुल्क जमा कर संगठन के सदस्य बनें']
+                    membership: ['सदस्यता शुल्क एवं आवेदन', 'ऑनलाइन शुल्क जमा कर संगठन के सदस्य बनें'],
+                    'fee-tracker': ['शुल्क ट्रैकर (जमा / बकाया)', `वार्षिक सदस्यता शुल्क स्थिति • वर्ष ${feeTrackerYear}`]
                 };
                 if (viewName === 'custom-tab') {
                     const tab = appData.customTabs.find(t => t.id === customId);
@@ -4524,6 +4902,7 @@
                     if (viewName === 'notices') renderNotices();
                     if (viewName === 'committee') renderCommittee();
                     if (viewName === 'membership') renderMembershipView();
+                    if (viewName === 'fee-tracker') renderFeeTracker();
                 }
             }
             document.getElementById('main-content').scrollTop = 0;
@@ -4532,6 +4911,11 @@
         function handleHeaderBack(fromHistory = false) {
             if (isGuestMode) {
                 handleHeaderExit();
+            } else if (currentView === 'fee-tracker') {
+                const target = (feeTrackerReturnView === 'accounts' || feeTrackerReturnView === 'members')
+                    ? feeTrackerReturnView
+                    : 'dashboard';
+                openView(target, null, fromHistory);
             } else {
                 openView('dashboard', null, fromHistory);
             }
@@ -4717,6 +5101,7 @@
         function toggleStudentWindow() {
             if (!isMasterAdmin()) return;
             appData.studentWindow.isOpen = !appData.studentWindow.isOpen;
+            recordAuditLog('SERVICE_TOGGLE', `छात्र रजिस्ट्रेशन सेवा ${appData.studentWindow.isOpen ? 'चालू' : 'बंद'} की गई`);
             saveData();
             updatePublicLandingBadges();
             if (currentView === 'students') renderStudentsView();
@@ -4991,8 +5376,11 @@
 
         function approveBankChangeByPresident() {
             if (!isPresident() || !appData.pendingBankChange) return;
+            const proposedUpi = appData.pendingBankChange.proposed ? appData.pendingBankChange.proposed.upiId : '';
+            const proposedAcc = appData.pendingBankChange.proposed ? appData.pendingBankChange.proposed.accountNo : '';
             appData.paymentInfo = JSON.parse(JSON.stringify(appData.pendingBankChange.proposed));
             appData.pendingBankChange = null;
+            recordAuditLog('BANK_QR_APPROVE', `अध्यक्ष द्वारा नया बैंक/UPI/QR स्वीकृत किया गया (UPI: ${proposedUpi}, A/C: ${proposedAcc})`);
             saveData();
             closeModal('modal-president-bank-approval');
             renderOrgPaymentDetails();
@@ -5002,7 +5390,9 @@
 
         function rejectBankChangeByPresident() {
             if (!isPresident() || !appData.pendingBankChange) return;
+            const reqBy = appData.pendingBankChange.requestedBy || 'पदाधिकारी';
             appData.pendingBankChange = null;
+            recordAuditLog('BANK_QR_REJECT', `अध्यक्ष द्वारा ${reqBy} का बैंक/UPI/QR बदलाव प्रस्ताव अस्वीकृत किया गया`);
             saveData();
             closeModal('modal-president-bank-approval');
             renderDashboard();
@@ -5552,10 +5942,15 @@
 
         function deleteTransaction(txId) {
             if (!isTreasurerAdmin()) return;
+            const target = appData.transactions.find(t => t.id === txId);
             showConfirmModal('क्या आप इस प्रविष्टि को हटाना चाहते हैं?', () => {
                 appData.transactions = appData.transactions.filter(t => t.id !== txId);
+                if (target) {
+                    recordAuditLog('TX_DELETE', `खाता प्रविष्टि हटाई गई: ${target.receiptNo || ''} • ${formatINR(target.amount)} (${getTxDisplayPerson(target)})`);
+                }
                 saveData();
                 renderAccounts();
+                if (currentView === 'fee-tracker') renderFeeTracker();
                 showToast('प्रविष्टि हटा दी गई');
             });
         }
@@ -5808,6 +6203,7 @@
                 date: req.appliedDate || today
             });
 
+            recordAuditLog('MEMBER_VERIFY', `नया सदस्य सत्यापित: ${formatNameWithSn(req.name, finalSn)} (${loginId}) • शुल्क ${formatINR(req.feeAmount)}`);
             saveData();
             renderMembers();
             openCredentialsModal(newMember, `सदस्यता वेरीफाई एवं S.N. ${finalSn} जारी ✓`);
@@ -5820,6 +6216,7 @@
             showConfirmModal(`क्या आप ${user.name} (${user.loginId}) का नया अस्थायी पासवर्ड बनाना चाहते हैं?`, () => {
                 user.password = generateTempPassword();
                 user.mustChangePassword = true;
+                recordAuditLog('PASSWORD_RESET', `${getUserDisplayName(user)} (${user.loginId}) का पासवर्ड रीसेट किया गया`);
                 saveData();
                 openCredentialsModal(user, 'पासवर्ड रीसेट किया गया ✓');
             }, 'पासवर्ड रीसेट');
@@ -5827,8 +6224,12 @@
 
         function rejectPendingMember(reqId) {
             if (!isAdmin()) return;
+            const req = appData.pendingMembers.find(p => p.id === reqId);
             showConfirmModal('क्या आप इस सदस्यता आवेदन को अस्वीकृत करना चाहते हैं?', () => {
                 appData.pendingMembers = appData.pendingMembers.filter(p => p.id !== reqId);
+                if (req) {
+                    recordAuditLog('MEMBER_REJECT', `लंबित सदस्यता आवेदन अस्वीकृत: ${req.name} (+91 ${req.mobile})`);
+                }
                 saveData();
                 renderMembers();
                 showToast('आवेदन अस्वीकृत किया गया');
@@ -5837,8 +6238,12 @@
 
         function deleteMember(userId) {
             if (!isAdmin()) return;
+            const user = appData.users.find(u => u.id === userId);
             showConfirmModal('क्या आप इस सदस्य को सूची से हटाना चाहते हैं?', () => {
                 appData.users = appData.users.filter(u => u.id !== userId);
+                if (user) {
+                    recordAuditLog('MEMBER_DELETE', `सदस्य को सूची से हटाया गया: ${getUserDisplayName(user)} (${user.loginId})`);
+                }
                 saveData();
                 renderMembers();
                 showToast('सदस्य को हटा दिया गया');
@@ -6796,6 +7201,11 @@
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
             modalStack = modalStack.filter(m => m !== id);
+            if (id === 'modal-credentials' && pendingLogoutAfterCredModal) {
+                pendingLogoutAfterCredModal = false;
+                clearAppPin();
+                logoutUser('सुपर एडमिन ट्रांसफर पूर्ण • पुराना सत्र लॉग आउट कर दिया गया');
+            }
         }
 
         function printSection(type) {
@@ -6918,6 +7328,9 @@
             this.reset();
             closeModal('modal-change-password');
             showToast('आपका पासवर्ड सफलतापूर्वक अपडेट हो गया ✓');
+            if (currentUser && !hasSavedPinForUser(currentUser)) {
+                setTimeout(() => openPinSetupModal('create'), 320);
+            }
         });
 
         // ==================== SECURE FORGOT PASSWORD & MASTER ADMIN RECOVERY ====================
@@ -7177,6 +7590,10 @@
 
             masterUser.password = newPass;
             masterUser.mustChangePassword = false;
+            recordAuditLog('PASSWORD_RESET', `अधिकृत Google सत्यापन (${masterRecoveryEmail || 'Google'}) द्वारा मास्टर एडमिन पासवर्ड रीसेट किया गया`, {
+                name: masterUser.name,
+                role: 'master'
+            });
             saveData();
 
             masterRecoveryVerified = false;
@@ -7269,6 +7686,7 @@
             req.resolvedBy = resolvedBy;
             req.resolvedAt = resolvedAt;
 
+            recordAuditLog('PASSWORD_RESET', `रीसेट अनुरोध पर ${getUserDisplayName(targetUser)} (${targetUser.loginId}) का नया अस्थायी पासवर्ड जारी किया गया`);
             saveData();
 
             if (window.AndroidFirestore && typeof window.AndroidFirestore.resolvePasswordResetRequest === 'function') {
@@ -7450,6 +7868,7 @@
             }
             appData.openingBalances = appData.openingBalances || {};
             appData.openingBalances[year] = { date, amount };
+            recordAuditLog('OPENING_BALANCE', `वर्ष ${year} का प्रारंभिक अवशेष ${formatINR(amount)} (${formatDateHindi(date)}) अपडेट किया गया`);
             saveData();
             closeModal('modal-opening-balance');
             selectedAccountYear = year;
@@ -7521,12 +7940,14 @@
                     tx.utr = utr || tx.utr;
                     tx.date = document.getElementById('tx-date').value;
                     tx.billPhoto = txType === 'expense' ? (pendingTxBillDataUrl || '') : '';
+                    recordAuditLog('TX_EDIT', `प्रविष्टि संपादित (${tx.receiptNo}): ${formatINR(amount)} • ${finalPerson} (${finalPurpose})`);
                 }
                 saveData();
                 this.reset();
                 clearTxBillPhoto();
                 closeModal('modal-transaction');
                 renderAccounts();
+                if (currentView === 'fee-tracker') renderFeeTracker();
                 showToast('खाता प्रविष्टि सफलतापूर्वक अपडेट हो गई ✓');
                 return;
             }
@@ -7549,11 +7970,14 @@
                 date: document.getElementById('tx-date').value
             };
             appData.transactions.unshift(newTx);
+            const txKindHindi = txType === 'expense' ? 'व्यय' : (txCategory === 'membership' ? 'सदस्यता शुल्क' : 'अन्य सहयोग');
+            recordAuditLog('TX_ADD', `नई ${txKindHindi} प्रविष्टि (${newTx.receiptNo}): ${formatINR(amount)} • ${finalPerson} (${mode})`);
             saveData();
             this.reset();
             clearTxBillPhoto();
             closeModal('modal-transaction');
             renderAccounts();
+            if (currentView === 'fee-tracker') renderFeeTracker();
             showToast(isAdmin()
                 ? (txType === 'expense' ? 'खर्च प्रविष्टि व भुगतान बिल सहेजा गया ✓' : 'जमा प्रविष्टि सहेजी गई ✓')
                 : 'विवरण दर्ज हुआ • कोषाध्यक्ष सत्यापन हेतु भेजा गया'
@@ -7577,6 +8001,7 @@
             if (isPresident()) {
                 appData.paymentInfo = proposedInfo;
                 appData.pendingBankChange = null;
+                recordAuditLog('BANK_QR_UPDATE', `अध्यक्ष द्वारा बैंक/UPI/QR सीधे अपडेट किया गया (UPI: ${proposedInfo.upiId}, A/C: ${proposedInfo.accountNo})`);
                 saveData();
                 closeModal('modal-payment-settings');
                 renderOrgPaymentDetails();
@@ -7591,6 +8016,7 @@
                     reason,
                     proposed: proposedInfo
                 };
+                recordAuditLog('BANK_QR_PROPOSE', `बैंक/UPI/QR बदलाव प्रस्ताव अध्यक्ष की सहमति हेतु भेजा गया (UPI: ${proposedInfo.upiId})`);
                 saveData();
                 closeModal('modal-payment-settings');
                 showToast('प्रस्ताव अध्यक्ष की सहमति हेतु भेजा गया ⏳ अनुमोदन के बाद ही खाता बदलेगा');
@@ -7633,6 +8059,7 @@
                 joined: new Date().toISOString().slice(0, 10)
             };
             appData.users.unshift(newMember);
+            recordAuditLog('MEMBER_ADD', `नया सदस्य जोड़ा गया: ${formatNameWithSn(newMember.name, assignedSn)} (${newMember.loginId})`);
             saveData();
             this.reset();
             closeModal('modal-member');
@@ -7855,6 +8282,7 @@
             showConfirmModal(`क्या आप ${user.name} का नया अस्थायी पासवर्ड बनाकर उनकी Gmail पर भेजना चाहते हैं?`, () => {
                 user.password = `NYK@${Math.floor(1000 + Math.random() * 9000)}`;
                 user.mustChangePassword = true;
+                recordAuditLog('PASSWORD_RESET', `पदाधिकारी ${user.name} (${getAdminRoleHindiLabel(user.role)}) का पासवर्ड रीसेट किया गया`);
                 saveData();
                 renderMasterAdminPanel();
                 openCredentialsModal(user, 'नया पासवर्ड तैयार — Gmail पर भेजें ✉');
@@ -7867,6 +8295,7 @@
             if (!user) return;
             showConfirmModal(`क्या आप ${user.name} (${getAdminRoleHindiLabel(user.role)}) को एडमिन पद से हटाना चाहते हैं?`, () => {
                 appData.users = appData.users.filter(u => u.id !== userId);
+                recordAuditLog('ADMIN_DELETE', `एडमिन अकाउंट हटाया गया: ${user.name} (${getAdminRoleHindiLabel(user.role)})`);
                 saveData();
                 renderMasterAdminPanel();
                 renderDashboard();
@@ -7905,6 +8334,7 @@
                 joined: new Date().toISOString().slice(0, 10)
             };
             appData.users.unshift(newAdmin);
+            recordAuditLog('ADMIN_ADD', `नया ${getAdminRoleHindiLabel(role)} अकाउंट बनाया गया: ${name} (${email})`);
             saveData();
             this.reset();
             closeModal('modal-create-admin');
@@ -7953,6 +8383,12 @@
                 if (snBtn) snBtn.classList.toggle('hidden', !isMasterAdmin());
                 const snBadge = document.getElementById('pm-sn-summary-badge');
                 if (snBadge) snBadge.textContent = getSnConfig().lastOfflineSn;
+                const auditBtn = document.getElementById('pm-btn-audit-log');
+                if (auditBtn) auditBtn.classList.toggle('hidden', !(isMasterAdmin() || isPresident()));
+                const transferBtn = document.getElementById('pm-btn-super-transfer');
+                if (transferBtn) transferBtn.classList.toggle('hidden', !isMasterAdmin());
+                const pinBadge = document.getElementById('pm-pin-status-badge');
+                if (pinBadge) pinBadge.textContent = hasSavedPinForUser(currentUser) ? 'सक्रिय ✓' : 'सेट करें';
                 updatePublicLandingBadges();
                 applySavedTheme();
                 pop.classList.remove('hidden');
@@ -8146,6 +8582,7 @@
                     }
                 }
             });
+            recordAuditLog('SN_SETTINGS', `${user.name} (${user.loginId}) का सदस्य क्रमांक S.N. ${snNum} अपडेट किया गया`);
             saveData();
             closeModal('modal-edit-member-sn');
             renderMembers();
@@ -8192,6 +8629,7 @@
             if (!isMasterAdmin()) return;
             const cfg = getSnConfig();
             appData.snConfig.allowOldMemberSn = !cfg.allowOldMemberSn;
+            recordAuditLog('SN_SETTINGS', `पुराना सदस्य (S.N.) विकल्प ${appData.snConfig.allowOldMemberSn ? 'चालू' : 'बंद'} किया गया`);
             saveData();
             updateSnSettingsModalToggleUI(appData.snConfig.allowOldMemberSn);
             renderSignupSnSection();
@@ -8211,6 +8649,7 @@
             }
             appData.snConfig = appData.snConfig || { lastOfflineSn: 189, allowOldMemberSn: true };
             appData.snConfig.lastOfflineSn = parsed;
+            recordAuditLog('SN_SETTINGS', `अंतिम ऑफ़लाइन S.N. संख्या बदलकर ${parsed} की गई (नया S.N. ${parsed + 1} से)`);
             saveData();
             const snBadge = document.getElementById('pm-sn-summary-badge');
             if (snBadge) snBadge.textContent = parsed;
@@ -8338,6 +8777,7 @@
             const newAddr = document.getElementById('oa-address-input').value.trim();
             if (!newAddr) return showToast('कृपया मुख्य कार्यालय का पता दर्ज करें');
             appData.officeAddress = newAddr;
+            recordAuditLog('SETTINGS_UPDATE', `मुख्य कार्यालय का पता अपडेट किया गया: ${newAddr}`);
             saveData();
             renderOfficeAddress();
             closeModal('modal-office-address');
@@ -8348,6 +8788,7 @@
             if (!isMasterAdmin()) return;
             appData.matrimonyWindow = appData.matrimonyWindow || { isOpen: true };
             appData.matrimonyWindow.isOpen = !appData.matrimonyWindow.isOpen;
+            recordAuditLog('SERVICE_TOGGLE', `विवाह पंजीकरण सेवा ${appData.matrimonyWindow.isOpen ? 'चालू' : 'बंद'} की गई`);
             saveData();
             updatePublicLandingBadges();
             if (currentView === 'matrimony') renderMatrimony();
@@ -8371,6 +8812,7 @@
             if (!isMasterAdmin()) return;
             appData.membershipWindow = appData.membershipWindow || { isOpen: true };
             appData.membershipWindow.isOpen = !appData.membershipWindow.isOpen;
+            recordAuditLog('SERVICE_TOGGLE', `सदस्यता आवेदन सेवा ${appData.membershipWindow.isOpen ? 'चालू' : 'बंद'} की गई`);
             saveData();
             updatePublicLandingBadges();
             if (currentView === 'membership') renderMembershipView();
@@ -8416,11 +8858,621 @@
             }, 460);
         }
 
+        // ==================== 1. ANNUAL MEMBERSHIP FEE TRACKER + WHATSAPP REMINDER ====================
+        function openFeeTracker(returnView) {
+            if (!isAdmin()) {
+                return showToast('शुल्क ट्रैकर केवल पदाधिकारी / एडमिन हेतु उपलब्ध है');
+            }
+            feeTrackerReturnView = (returnView === 'members' || returnView === 'accounts') ? returnView : 'accounts';
+            const selAccBase = String(getSelectedAccountYear() || new Date().getFullYear()).slice(0, 4);
+            feeTrackerYear = /^\d{4}$/.test(selAccBase) ? selAccBase : String(new Date().getFullYear());
+            feeTrackerFilter = 'all';
+            const searchEl = document.getElementById('ft-search');
+            if (searchEl) searchEl.value = '';
+            openView('fee-tracker');
+        }
+
+        function populateFeeTrackerYears() {
+            const sel = document.getElementById('ft-year-select');
+            if (!sel) return;
+            const curY = new Date().getFullYear();
+            const years = new Set([curY - 2, curY - 1, curY, curY + 1]);
+            (appData.transactions || []).forEach(t => {
+                const y = parseInt(String(t.date || '').slice(0, 4), 10);
+                if (Number.isInteger(y) && y >= 2020 && y <= 2050) years.add(y);
+            });
+            const parsedSel = parseInt(feeTrackerYear, 10);
+            if (Number.isInteger(parsedSel)) years.add(parsedSel);
+            const sorted = Array.from(years).sort((a, b) => b - a);
+            sel.innerHTML = sorted.map(y =>
+                `<option value="${y}" class="text-slate-900" ${String(y) === String(feeTrackerYear) ? 'selected' : ''}>वर्ष ${y}</option>`
+            ).join('');
+        }
+
+        function onFeeTrackerYearChange(val) {
+            feeTrackerYear = String(val || new Date().getFullYear()).slice(0, 4);
+            const headerSub = document.getElementById('header-subtitle');
+            if (currentView === 'fee-tracker' && headerSub) {
+                headerSub.textContent = `वार्षिक सदस्यता शुल्क स्थिति • वर्ष ${feeTrackerYear}`;
+            }
+            renderFeeTracker();
+        }
+
+        function setFeeTrackerFilter(filter) {
+            feeTrackerFilter = filter || 'all';
+            ['all', 'paid', 'due'].forEach(f => {
+                const btn = document.getElementById(`ft-filter-${f}`);
+                if (!btn) return;
+                btn.className = f === feeTrackerFilter
+                    ? 'py-2 rounded-lg brand-gradient text-white transition shadow-xs'
+                    : 'py-2 rounded-lg text-slate-600 transition';
+            });
+            renderFeeTracker();
+        }
+
+        function findMemberFeePaymentsForYear(user, yearStr) {
+            if (!user || !yearStr) return [];
+            const uNameClean = String(user.name || '').trim().toLowerCase();
+            const uLoginLower = String(user.loginId || '').trim().toLowerCase();
+            const uSnNum = parseInt(user.sn, 10);
+
+            return (appData.transactions || []).filter(t => {
+                if (!t || t.type === 'expense' || t.verified === false) return false;
+                if (t.txCategory !== 'membership') return false;
+                if (!String(t.date || '').startsWith(String(yearStr))) return false;
+                if (t.userId && t.userId === user.id) return true;
+                if (Number.isInteger(uSnNum) && uSnNum > 0 && Number(t.memberSn) === uSnNum) return true;
+                const personLower = String(t.person || '').trim().toLowerCase();
+                if (uLoginLower && personLower.includes(uLoginLower)) return true;
+                if (uNameClean && uNameClean.length >= 3) {
+                    const strippedPerson = personLower.replace(/^s\.n\.\s*\d+\s*•\s*/i, '').replace(/\([^)]*\)/g, '').trim();
+                    if (strippedPerson === uNameClean || personLower.includes(uNameClean)) return true;
+                }
+                return false;
+            });
+        }
+
+        function renderFeeTracker() {
+            if (!isAdmin()) return;
+            populateFeeTrackerYears();
+            const yearStr = String(feeTrackerYear || new Date().getFullYear());
+            const modeBadge = document.getElementById('ft-mode-badge');
+            if (modeBadge) {
+                modeBadge.textContent = isTreasurerAdmin()
+                    ? `वर्ष ${yearStr} • कोषाध्यक्ष नियंत्रण (जमा दर्ज + रिमाइंडर)`
+                    : `वर्ष ${yearStr} • केवल अवलोकन (Read-Only + रिमाइंडर)`;
+            }
+
+            const members = (appData.users || []).filter(isDirectoryMember).slice().sort((a, b) => {
+                const snA = Number.isInteger(parseInt(a.sn, 10)) ? parseInt(a.sn, 10) : Number.MAX_SAFE_INTEGER;
+                const snB = Number.isInteger(parseInt(b.sn, 10)) ? parseInt(b.sn, 10) : Number.MAX_SAFE_INTEGER;
+                if (snA !== snB) return snA - snB;
+                return String(a.name || '').localeCompare(String(b.name || ''), 'hi');
+            });
+
+            const rows = members.map(u => {
+                const txs = findMemberFeePaymentsForYear(u, yearStr);
+                const totalPaid = txs.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+                const latestTx = txs.length > 0 ? txs[0] : null;
+                return {
+                    user: u,
+                    isPaid: txs.length > 0,
+                    totalPaid,
+                    latestTx
+                };
+            });
+
+            const paidCount = rows.filter(r => r.isPaid).length;
+            const dueCount = rows.length - paidCount;
+
+            document.getElementById('ft-stat-total').textContent = rows.length;
+            document.getElementById('ft-stat-paid').textContent = paidCount;
+            document.getElementById('ft-stat-due').textContent = dueCount;
+
+            ['all', 'paid', 'due'].forEach(f => {
+                const btn = document.getElementById(`ft-filter-${f}`);
+                if (!btn) return;
+                btn.className = f === feeTrackerFilter
+                    ? 'py-2 rounded-lg brand-gradient text-white transition shadow-xs'
+                    : 'py-2 rounded-lg text-slate-600 transition';
+            });
+
+            const q = (document.getElementById('ft-search') ? document.getElementById('ft-search').value : '').trim().toLowerCase();
+            const qDigits = q.replace(/^s\.?n\.?\s*/i, '').trim();
+
+            const filtered = rows.filter(r => {
+                if (feeTrackerFilter === 'paid' && !r.isPaid) return false;
+                if (feeTrackerFilter === 'due' && r.isPaid) return false;
+                if (!q) return true;
+                const u = r.user;
+                if (/^\d+$/.test(qDigits) && u.sn && String(u.sn) === qDigits) return true;
+                const snStr = u.sn ? `s.n. ${u.sn} sn ${u.sn} ${u.sn}` : '';
+                return `${snStr} ${u.name} ${u.loginId} ${u.mobile || ''} ${u.address || ''}`.toLowerCase().includes(q);
+            });
+
+            const listEl = document.getElementById('ft-members-list');
+            if (!listEl) return;
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">वर्ष ${escapeHtml(yearStr)} में इस श्रेणी का कोई सदस्य नहीं मिला।</div>`;
+                return;
+            }
+
+            const canRecord = isTreasurerAdmin();
+            listEl.innerHTML = filtered.map(r => {
+                const u = r.user;
+                const badge = getMemberBadgeInfo(u);
+                const statusBadge = r.isPaid
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold shrink-0">जमा ✓</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold shrink-0">बकाया ⏳</span>`;
+
+                return `
+                <div class="bg-white rounded-2xl p-3.5 border ${r.isPaid ? 'border-emerald-200' : 'border-rose-200'} shadow-sm space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <h4 class="text-sm font-extrabold text-slate-900 truncate">${u.sn ? `<span class="text-[#1E3A8A] font-mono">S.N. ${escapeHtml(u.sn)}</span> • ` : ''}${escapeHtml(u.name)}</h4>
+                                <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold ${badge.classes}">${escapeHtml(badge.label)}</span>
+                            </div>
+                            <p class="text-[11px] font-mono font-bold text-slate-600 mt-0.5">${escapeHtml(u.loginId)} • +91 ${escapeHtml(u.mobile || 'उपलब्ध नहीं')}</p>
+                            ${r.isPaid
+                                ? `<p class="text-xs font-extrabold text-emerald-700 mt-1">जमा राशि: ${formatINR(r.totalPaid)} • दिनांक: ${formatDateHindi(r.latestTx.date)}</p>`
+                                : `<p class="text-xs font-bold text-rose-700 mt-1">वर्ष ${escapeHtml(yearStr)} का वार्षिक सदस्यता शुल्क बकाया है</p>`
+                            }
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+                        ${r.isPaid && r.latestTx ? `
+                            <button type="button" onclick="openReceiptModal('${escapeHtml(r.latestTx.id)}')"
+                                class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold transition">
+                                रसीद देखें
+                            </button>
+                        ` : `
+                            <button type="button" onclick="sendFeeReminderWhatsApp('${escapeHtml(u.id)}', '${escapeHtml(yearStr)}')"
+                                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition">
+                                WhatsApp रिमाइंडर
+                            </button>
+                            ${canRecord ? `
+                                <button type="button" onclick="openFeeRecordForMember('${escapeHtml(u.id)}', '${escapeHtml(yearStr)}')"
+                                    class="px-3 py-1.5 rounded-xl brand-gradient text-white text-[11px] font-extrabold shadow-xs transition">
+                                    + जमा दर्ज करें
+                                </button>
+                            ` : ''}
+                        `}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function sendFeeReminderWhatsApp(userId, yearStr) {
+            const u = (appData.users || []).find(x => x.id === userId);
+            if (!u) return;
+            const mob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
+            if (mob.length !== 10) {
+                return showToast('इस सदस्य का मान्य 10-अंकीय मोबाइल नंबर दर्ज नहीं है');
+            }
+            const snPart = u.sn ? ` (S.N. ${u.sn})` : '';
+            const text = `सादर नमस्ते ${u.name}${snPart},\n\nयुवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) की ओर से विनम्र निवेदन है कि आपका वर्ष ${yearStr} का वार्षिक सदस्यता शुल्क अभी बकाया है। कृपया शीघ्र शुल्क जमा कर समाज के संगठन को सशक्त बनाने में सहयोग करें।\n\nऑनलाइन पोर्टल लिंक:\nhttps://uva-kosta-samaj-jhansi.vercel.app\n\nधन्यवाद।\n— युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)`;
+            window.open(`https://wa.me/91${mob}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function openFeeRecordForMember(userId, yearStr) {
+            if (!isTreasurerAdmin()) {
+                return showToast('जमा शुल्क दर्ज करने की अनुमति केवल कोषाध्यक्ष / एडमिन को है');
+            }
+            const u = (appData.users || []).find(x => x.id === userId);
+            if (!u) return;
+            openTransactionModalWithType('membership');
+            document.getElementById('tx-modal-title').textContent = `सदस्यता शुल्क जमा — ${u.name}`;
+            const snInp = document.getElementById('tx-sn-lookup');
+            if (snInp) {
+                snInp.value = u.sn ? String(u.sn) : '';
+                if (u.sn) handleTxSnLookup(true);
+            }
+            document.getElementById('tx-person').value = getUserDisplayName(u);
+            document.getElementById('tx-purpose').value = `वार्षिक सदस्यता शुल्क (${yearStr})`;
+            const todayIso = new Date().toISOString().slice(0, 10);
+            document.getElementById('tx-date').value = todayIso.startsWith(String(yearStr)) ? todayIso : `${yearStr}-01-01`;
+            document.getElementById('tx-amount').value = '500';
+            handleTxTypeChange();
+        }
+
+        // ==================== 2. IMMUTABLE AUDIT LOG & SUPER ADMIN TRANSFER ====================
+        function recordAuditLog(actionType, summary, explicitActor = null) {
+            try {
+                if (!appData) return;
+                if (!Array.isArray(appData.auditLogs)) appData.auditLogs = [];
+                const actor = explicitActor || currentUser || { name: 'सिस्टम', role: 'admin' };
+                const actorRole = actor.role || 'admin';
+                const entry = {
+                    id: 'al_' + Date.now() + '_' + Math.floor(100 + Math.random() * 900),
+                    userId: (latestCloudAuth && latestCloudAuth.googleUid) ? latestCloudAuth.googleUid : 'local',
+                    actorName: String(actor.name || 'समिति एडमिन').slice(0, 160),
+                    actorRole: String(actorRole).slice(0, 40),
+                    actorRoleLabel: String(getRoleLabelHindi(actorRole)).slice(0, 60),
+                    actionType: String(actionType || 'ACTION').slice(0, 60),
+                    summary: String(summary || '').slice(0, 500),
+                    timestampIso: new Date().toISOString()
+                };
+                appData.auditLogs.unshift(entry);
+                if (appData.auditLogs.length > 300) {
+                    appData.auditLogs = appData.auditLogs.slice(0, 300);
+                }
+                if (window.AndroidFirestore && typeof window.AndroidFirestore.appendAuditLog === 'function') {
+                    try {
+                        window.AndroidFirestore.appendAuditLog(JSON.stringify(entry));
+                    } catch (err) {
+                        console.error('Failed to append audit log to Firestore:', err);
+                    }
+                }
+            } catch (e) {
+                console.error('recordAuditLog error:', e);
+            }
+        }
+
+        function getAuditActionMeta(actionType) {
+            const map = {
+                TX_ADD: { label: 'खाता प्रविष्टि', cls: 'bg-emerald-100 text-emerald-800' },
+                TX_EDIT: { label: 'प्रविष्टि संपादन', cls: 'bg-sky-100 text-sky-800' },
+                TX_DELETE: { label: 'प्रविष्टि हटाई गई', cls: 'bg-rose-100 text-rose-800' },
+                OPENING_BALANCE: { label: 'प्रारंभिक अवशेष', cls: 'bg-indigo-100 text-indigo-800' },
+                MEMBER_VERIFY: { label: 'सदस्य सत्यापन', cls: 'bg-emerald-100 text-emerald-800' },
+                MEMBER_ADD: { label: 'नया सदस्य', cls: 'bg-indigo-100 text-indigo-800' },
+                MEMBER_REJECT: { label: 'आवेदन अस्वीकृत', cls: 'bg-rose-100 text-rose-800' },
+                MEMBER_DELETE: { label: 'सदस्य हटाया गया', cls: 'bg-rose-100 text-rose-800' },
+                BANK_QR_UPDATE: { label: 'बैंक/QR अपडेट', cls: 'bg-amber-100 text-amber-900' },
+                BANK_QR_PROPOSE: { label: 'बैंक/QR प्रस्ताव', cls: 'bg-amber-100 text-amber-900' },
+                BANK_QR_APPROVE: { label: 'बैंक/QR स्वीकृत', cls: 'bg-emerald-100 text-emerald-800' },
+                BANK_QR_REJECT: { label: 'बैंक/QR अस्वीकृत', cls: 'bg-rose-100 text-rose-800' },
+                SERVICE_TOGGLE: { label: 'सेवा ऑन/ऑफ', cls: 'bg-purple-100 text-purple-900' },
+                SN_SETTINGS: { label: 'S.N. सेटिंग', cls: 'bg-indigo-100 text-indigo-800' },
+                PASSWORD_RESET: { label: 'पासवर्ड रीसेट', cls: 'bg-orange-100 text-orange-900' },
+                ADMIN_ADD: { label: 'नया एडमिन', cls: 'bg-purple-100 text-purple-900' },
+                ADMIN_DELETE: { label: 'एडमिन हटाया गया', cls: 'bg-rose-100 text-rose-800' },
+                SETTINGS_UPDATE: { label: 'सेटिंग अपडेट', cls: 'bg-slate-100 text-slate-800' },
+                SUPER_ADMIN_TRANSFER: { label: 'सुपर एडमिन ट्रांसफर', cls: 'bg-rose-100 text-rose-900 border border-rose-300' }
+            };
+            return map[actionType] || { label: 'सिस्टम कार्य', cls: 'bg-slate-100 text-slate-700' };
+        }
+
+        function openAuditLogModal() {
+            if (!(isMasterAdmin() || isPresident())) {
+                return showToast('ऑडिट लॉग केवल मास्टर एडमिन व अध्यक्ष देख सकते हैं');
+            }
+            closeProfileMenu();
+            const searchEl = document.getElementById('audit-log-search');
+            if (searchEl) searchEl.value = '';
+            renderAuditLogList();
+            openModal('modal-audit-log');
+        }
+
+        function renderAuditLogList() {
+            const listEl = document.getElementById('audit-log-list');
+            const countEl = document.getElementById('audit-log-count-label');
+            if (!listEl) return;
+            const q = (document.getElementById('audit-log-search') ? document.getElementById('audit-log-search').value : '').trim().toLowerCase();
+            const logs = (appData.auditLogs || []).slice().sort((a, b) =>
+                String(b.timestampIso || '').localeCompare(String(a.timestampIso || ''))
+            );
+            const filtered = logs.filter(l =>
+                !q || `${l.actorName || ''} ${l.actorRoleLabel || ''} ${l.summary || ''} ${l.actionType || ''}`.toLowerCase().includes(q)
+            );
+            if (countEl) countEl.textContent = `कुल रिकॉर्ड: ${filtered.length}`;
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<div class="rounded-xl bg-slate-50 border border-slate-200 p-6 text-center text-xs text-slate-500">अभी कोई ऑडिट लॉग रिकॉर्ड उपलब्ध नहीं है। प्रमुख कार्यों पर यह स्वतः दर्ज होगा।</div>';
+                return;
+            }
+            listEl.innerHTML = filtered.map(l => {
+                const meta = getAuditActionMeta(l.actionType);
+                return `
+                <div class="rounded-xl bg-white border border-slate-200 p-3 shadow-xs space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${meta.cls}">${escapeHtml(meta.label)}</span>
+                        <span class="text-[10px] font-bold text-slate-400 shrink-0">${escapeHtml(formatDateTimeHindi(l.timestampIso))}</span>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800 leading-relaxed">${escapeHtml(l.summary)}</p>
+                    <p class="text-[10.5px] font-semibold text-slate-500">
+                        द्वारा: <strong class="text-slate-700">${escapeHtml(l.actorName)}</strong>
+                        <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[9.5px] font-extrabold">${escapeHtml(l.actorRoleLabel || getRoleLabelHindi(l.actorRole))}</span>
+                    </p>
+                </div>`;
+            }).join('');
+        }
+
+        function openSuperAdminTransferModal() {
+            if (!isMasterAdmin()) {
+                return showToast('यह सुविधा केवल वर्तमान मास्टर एडमिन के लिए उपलब्ध है');
+            }
+            closeProfileMenu();
+            const form = document.getElementById('form-super-admin-transfer');
+            if (form) form.reset();
+            openModal('modal-super-admin-transfer');
+        }
+
+        document.getElementById('form-super-admin-transfer').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!isMasterAdmin() || !currentUser) return;
+
+            const currentPass = document.getElementById('sat-current-pass').value;
+            const newName = document.getElementById('sat-new-name').value.trim();
+            const newEmail = document.getElementById('sat-new-email').value.trim().toLowerCase();
+            const newMobile = document.getElementById('sat-new-mobile').value.trim();
+            const checked = document.getElementById('sat-confirm-check').checked;
+
+            if (currentPass !== currentUser.password) {
+                return showToast('वर्तमान मास्टर पासवर्ड गलत है!');
+            }
+            if (!newName || newName.length < 2) {
+                return showToast('कृपया नए सुपर एडमिन का पूरा नाम दर्ज करें');
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+                return showToast('कृपया सही Gmail ID दर्ज करें');
+            }
+            if (!/^\d{10}$/.test(newMobile)) {
+                return showToast('कृपया 10 अंकों का सही मोबाइल नंबर दर्ज करें');
+            }
+            if (!checked) {
+                return showToast('कृपया ट्रांसफर पुष्टि चेकबॉक्स चुनें');
+            }
+
+            const masterUser = (appData.users || []).find(u => u.role === 'master');
+            if (!masterUser) return showToast('मास्टर एडमिन खाता उपलब्ध नहीं है');
+
+            const oldActor = { name: masterUser.name, role: 'master' };
+            const tempPass = generateSecureTempPassword();
+            masterUser.name = newName;
+            masterUser.email = newEmail;
+            masterUser.mobile = newMobile;
+            masterUser.password = tempPass;
+            masterUser.mustChangePassword = true;
+
+            recordAuditLog(
+                'SUPER_ADMIN_TRANSFER',
+                `सुपर एडमिन अधिकार "${oldActor.name}" से "${newName}" (${newEmail}, +91 ${newMobile}) को ट्रांसफर किए गए`,
+                oldActor
+            );
+            saveData();
+
+            this.reset();
+            closeModal('modal-super-admin-transfer');
+            clearAppPin();
+            clearPersistentSession();
+            pendingLogoutAfterCredModal = true;
+            openCredentialsModal(masterUser, 'सुपर एडमिन ट्रांसफर सफल — विवरण भेजें ✓');
+            showToast('नया सुपर एडमिन तैयार ✓ विवरण शेयर करके कार्ड बंद करते ही आप लॉग आउट हो जाएंगे');
+        });
+
+        // ==================== 3. PERSISTENT SESSION + PHONEPE-STYLE 4-DIGIT APP PIN ====================
+        function hashAppPin(loginId, pin) {
+            const raw = `YKSS_PIN_V1::${String(loginId || '').trim().toUpperCase()}::${String(pin || '').trim()}`;
+            let h = 2166136261;
+            for (let i = 0; i < raw.length; i++) {
+                h ^= raw.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0).toString(16).padStart(8, '0');
+        }
+
+        function savePersistentSession(user) {
+            if (!user) return;
+            const payload = JSON.stringify({
+                userId: user.id,
+                loginId: user.loginId,
+                savedAt: new Date().toISOString()
+            });
+            try { localStorage.setItem(PERSISTENT_SESSION_KEY, payload); } catch (e) {}
+            safeSessionSet('nykss_logged_id', user.loginId);
+        }
+
+        function getPersistentSession() {
+            try {
+                const raw = localStorage.getItem(PERSISTENT_SESSION_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && (parsed.loginId || parsed.userId)) return parsed;
+                }
+            } catch (e) {}
+            const legacyId = safeSessionGet('nykss_logged_id');
+            if (legacyId) return { loginId: legacyId };
+            return null;
+        }
+
+        function clearPersistentSession() {
+            try { localStorage.removeItem(PERSISTENT_SESSION_KEY); } catch (e) {}
+            safeSessionRemove('nykss_logged_id');
+        }
+
+        function getSavedAppPinRecord() {
+            try {
+                const raw = localStorage.getItem(APP_PIN_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.loginId && parsed.pinHash) return parsed;
+            } catch (e) {}
+            return null;
+        }
+
+        function hasSavedPinForUser(user) {
+            if (!user) return false;
+            const rec = getSavedAppPinRecord();
+            return !!(rec && String(rec.loginId).toUpperCase() === String(user.loginId || '').toUpperCase());
+        }
+
+        function verifySavedPinForUser(user, pinDigits) {
+            if (!user || !/^\d{4}$/.test(String(pinDigits || ''))) return false;
+            const rec = getSavedAppPinRecord();
+            if (!rec || String(rec.loginId).toUpperCase() !== String(user.loginId || '').toUpperCase()) return false;
+            return rec.pinHash === hashAppPin(user.loginId, pinDigits);
+        }
+
+        function saveAppPinForUser(user, pinDigits) {
+            if (!user || !/^\d{4}$/.test(String(pinDigits || ''))) return;
+            const rec = {
+                loginId: user.loginId,
+                pinHash: hashAppPin(user.loginId, pinDigits),
+                updatedAt: new Date().toISOString()
+            };
+            try { localStorage.setItem(APP_PIN_KEY, JSON.stringify(rec)); } catch (e) {}
+        }
+
+        function clearAppPin() {
+            try { localStorage.removeItem(APP_PIN_KEY); } catch (e) {}
+        }
+
+        function openPinSetupModal(mode = 'create') {
+            if (!currentUser || isGuestMode) return;
+            pinSetupMode = mode === 'change' ? 'change' : 'create';
+            const form = document.getElementById('form-pin-setup');
+            if (form) form.reset();
+            const hasExisting = hasSavedPinForUser(currentUser);
+            const oldWrap = document.getElementById('pin-setup-old-wrap');
+            const oldInp = document.getElementById('pin-setup-old');
+            const titleEl = document.getElementById('pin-setup-title');
+            const subEl = document.getElementById('pin-setup-subtitle');
+
+            if (pinSetupMode === 'change' && hasExisting) {
+                if (oldWrap) oldWrap.classList.remove('hidden');
+                if (oldInp) oldInp.required = true;
+                if (titleEl) titleEl.textContent = 'अपना 4-अंकीय ऐप PIN बदलें';
+                if (subEl) subEl.textContent = 'पहले वर्तमान 4-अंकीय PIN की पुष्टि करें और फिर नया PIN सेट करें।';
+            } else {
+                if (oldWrap) oldWrap.classList.add('hidden');
+                if (oldInp) oldInp.required = false;
+                if (titleEl) titleEl.textContent = 'त्वरित सुरक्षा हेतु अपना 4-अंकीय ऐप PIN बनाएँ';
+                if (subEl) subEl.textContent = 'अगली बार ऐप खोलने पर PhonePe जैसा 4-अंकीय PIN डालकर तुरंत प्रवेश कर सकेंगे।';
+            }
+            openModal('modal-pin-setup');
+        }
+
+        document.getElementById('form-pin-setup').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!currentUser || isGuestMode) return;
+            const hasExisting = hasSavedPinForUser(currentUser);
+            if (pinSetupMode === 'change' && hasExisting) {
+                const oldPin = (document.getElementById('pin-setup-old').value || '').trim();
+                if (!verifySavedPinForUser(currentUser, oldPin)) {
+                    return showToast('वर्तमान 4-अंकीय PIN गलत है!');
+                }
+            }
+            const newPin = (document.getElementById('pin-setup-new').value || '').trim();
+            const confPin = (document.getElementById('pin-setup-confirm').value || '').trim();
+            if (!/^\d{4}$/.test(newPin)) {
+                return showToast('कृपया ठीक 4 अंकों का संख्यात्मक PIN दर्ज करें');
+            }
+            if (newPin !== confPin) {
+                return showToast('दोनों 4-अंकीय PIN आपस में मेल नहीं खाते');
+            }
+            saveAppPinForUser(currentUser, newPin);
+            this.reset();
+            closeModal('modal-pin-setup');
+            showToast('आपका 4-अंकीय ऐप PIN सुरक्षित रूप से सेव हो गया ✓');
+        });
+
+        function showPinLockScreen(user) {
+            if (!user) return;
+            pinLockEnteredDigits = '';
+            const logoEl = document.getElementById('pin-lock-logo');
+            const authLogo = document.querySelector('#screen-auth img');
+            if (logoEl && authLogo && authLogo.src) {
+                logoEl.src = authLogo.src;
+            }
+            const nameEl = document.getElementById('pin-lock-user-name');
+            const roleEl = document.getElementById('pin-lock-user-role');
+            if (nameEl) nameEl.textContent = getUserDisplayName(user);
+            if (roleEl) roleEl.textContent = `${getAdminRoleHindiLabel(user.role)} • ${user.loginId}`;
+            const errEl = document.getElementById('pin-lock-error');
+            if (errEl) errEl.textContent = '';
+            updatePinLockDots(false);
+
+            document.getElementById('screen-auth').classList.add('hidden');
+            document.getElementById('screen-main').classList.add('hidden');
+            document.getElementById('screen-pin-lock').classList.remove('hidden');
+        }
+
+        function updatePinLockDots(isError = false) {
+            const dots = document.querySelectorAll('#pin-dots-row .pin-dot');
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('filled', !isError && idx < pinLockEnteredDigits.length);
+                dot.classList.toggle('error', isError);
+            });
+        }
+
+        function pinPadTap(digit) {
+            if (pinLockEnteredDigits.length >= 4) return;
+            const errEl = document.getElementById('pin-lock-error');
+            if (errEl) errEl.textContent = '';
+            pinLockEnteredDigits += String(digit);
+            updatePinLockDots(false);
+
+            if (pinLockEnteredDigits.length === 4) {
+                const candidate = pinLockEnteredDigits;
+                setTimeout(() => {
+                    if (verifySavedPinForUser(currentUser, candidate)) {
+                        pinLockEnteredDigits = '';
+                        document.getElementById('screen-pin-lock').classList.add('hidden');
+                        enterMainPortal();
+                        if (currentUser && currentUser.mustChangePassword) {
+                            setTimeout(() => openChangePasswordModal(true), 250);
+                        }
+                    } else {
+                        updatePinLockDots(true);
+                        const row = document.getElementById('pin-dots-row');
+                        if (row) {
+                            row.classList.remove('pin-shake');
+                            void row.offsetWidth;
+                            row.classList.add('pin-shake');
+                        }
+                        if (errEl) errEl.textContent = 'गलत 4-अंकीय PIN! कृपया पुनः प्रयास करें';
+                        setTimeout(() => {
+                            pinLockEnteredDigits = '';
+                            updatePinLockDots(false);
+                        }, 460);
+                    }
+                }, 110);
+            }
+        }
+
+        function pinPadBackspace() {
+            if (!pinLockEnteredDigits) return;
+            pinLockEnteredDigits = pinLockEnteredDigits.slice(0, -1);
+            updatePinLockDots(false);
+        }
+
+        function pinPadClear() {
+            pinLockEnteredDigits = '';
+            const errEl = document.getElementById('pin-lock-error');
+            if (errEl) errEl.textContent = '';
+            updatePinLockDots(false);
+        }
+
+        function forgotPinUsePassword() {
+            const prevLoginId = currentUser ? currentUser.loginId : '';
+            clearAppPin();
+            clearPersistentSession();
+            currentUser = null;
+            isGuestMode = false;
+            pinLockEnteredDigits = '';
+            document.getElementById('screen-pin-lock').classList.add('hidden');
+            document.getElementById('screen-main').classList.add('hidden');
+            document.getElementById('screen-auth').classList.remove('hidden');
+            switchLandingTab('login');
+            const idInput = document.getElementById('signin-loginid');
+            const passInput = document.getElementById('signin-password');
+            if (idInput && prevLoginId) idInput.value = prevLoginId;
+            if (passInput) {
+                passInput.value = '';
+                passInput.focus();
+            }
+            showToast('कृपया अपने पासवर्ड से लॉगिन करें और नया 4-अंकीय PIN सेट करें');
+        }
+
         function initAppSplash() {
             const splashLogo = document.getElementById('app-splash-logo');
+            const pinLogo = document.getElementById('pin-lock-logo');
             const officialLogo = document.querySelector('#screen-auth img');
-            if (splashLogo && officialLogo && officialLogo.src) {
-                splashLogo.src = officialLogo.src;
+            if (officialLogo && officialLogo.src) {
+                if (splashLogo) splashLogo.src = officialLogo.src;
+                if (pinLogo) pinLogo.src = officialLogo.src;
             }
             appSplashTimer = setTimeout(dismissAppSplash, 2200);
         }
@@ -8444,13 +9496,28 @@
                 activeMatrimonyProfileId = savedMatId;
             }
 
-            const savedId = safeSessionGet('nykss_logged_id');
-            if (savedId) {
-                const existing = appData.users.find(u => u.loginId === savedId);
+            const savedSess = getPersistentSession();
+            if (savedSess) {
+                const existing = appData.users.find(u =>
+                    (savedSess.loginId && u.loginId === savedSess.loginId) ||
+                    (savedSess.userId && u.id === savedSess.userId)
+                );
                 if (existing) {
                     isGuestMode = false;
                     currentUser = existing;
-                    enterMainPortal();
+                    savePersistentSession(existing);
+                    if (hasSavedPinForUser(existing)) {
+                        showPinLockScreen(existing);
+                    } else {
+                        enterMainPortal();
+                        if (existing.mustChangePassword) {
+                            setTimeout(() => openChangePasswordModal(true), 300);
+                        } else {
+                            setTimeout(() => openPinSetupModal('create'), 450);
+                        }
+                    }
+                } else {
+                    clearPersistentSession();
                 }
             }
             if (window.AndroidFirestore && typeof window.AndroidFirestore.requestCloudState === 'function') {

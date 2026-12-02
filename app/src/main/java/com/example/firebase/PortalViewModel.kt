@@ -68,8 +68,10 @@ class PortalViewModel(
         ScopedRecordsBundle(members, transactions, students, biodata, resetRequests)
     }
 
+    private val auditLogsFlow = repository.observeAuditLogs(uid, isBootstrappedAdmin)
+
     val uiState: StateFlow<UiState<PortalCloudState>> =
-        combine(publicFlow, scopedFlow) { pub, scoped ->
+        combine(publicFlow, scopedFlow, auditLogsFlow) { pub, scoped, auditLogs ->
             val hasRemote = pub.config != null ||
                 pub.notices.isNotEmpty() ||
                 pub.committee.isNotEmpty() ||
@@ -78,7 +80,8 @@ class PortalViewModel(
                 scoped.transactions.isNotEmpty() ||
                 scoped.students.isNotEmpty() ||
                 scoped.biodata.isNotEmpty() ||
-                scoped.passwordResetRequests.isNotEmpty()
+                scoped.passwordResetRequests.isNotEmpty() ||
+                auditLogs.isNotEmpty()
 
             UiState.Success(
                 PortalCloudState(
@@ -91,6 +94,7 @@ class PortalViewModel(
                     students = scoped.students,
                     biodata = scoped.biodata,
                     passwordResetRequests = scoped.passwordResetRequests,
+                    auditLogs = auditLogs,
                     googleUid = uid,
                     googleEmail = currentUser.email ?: "",
                     googleDisplayName = currentUser.displayName ?: "समिति सदस्य",
@@ -157,6 +161,12 @@ class PortalViewModel(
     fun resolvePasswordResetRequest(requestId: String, resolvedBy: String, resolvedAt: String) {
         viewModelScope.launch {
             repository.resolvePasswordResetRequest(requestId, resolvedBy, resolvedAt)
+        }
+    }
+
+    fun appendAuditLog(jsonPayload: String) {
+        viewModelScope.launch {
+            repository.createAuditLog(jsonPayload)
         }
     }
 

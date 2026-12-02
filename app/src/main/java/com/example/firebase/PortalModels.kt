@@ -498,6 +498,31 @@ data class PasswordResetRequestDoc(
     }
 }
 
+@Keep
+@IgnoreExtraProperties
+data class AuditLogDoc(
+    @DocumentId val id: String = "",
+    val userId: String = "",
+    val actorName: String = "",
+    val actorRole: String = "admin",
+    val actorRoleLabel: String = "",
+    val actionType: String = "",
+    val summary: String = "",
+    val timestampIso: String = "",
+    @ServerTimestamp val createdAt: Timestamp? = null
+) {
+    fun toCreateMap(ownerUid: String): Map<String, Any> = mapOf(
+        "userId" to ownerUid,
+        "actorName" to actorName.trim().ifEmpty { "समिति पदाधिकारी" }.take(160),
+        "actorRole" to (if (actorRole in VALID_MEMBER_ROLES) actorRole else "admin"),
+        "actorRoleLabel" to actorRoleLabel.trim().ifEmpty { "एडमिन" }.take(80),
+        "actionType" to actionType.trim().ifEmpty { "activity" }.take(80),
+        "summary" to summary.trim().ifEmpty { "गतिविधि दर्ज हुई" }.take(500),
+        "timestampIso" to timestampIso.trim().ifEmpty { "2026-01-01T00:00:00Z" }.take(50),
+        "createdAt" to FieldValue.serverTimestamp()
+    )
+}
+
 data class PortalCloudState(
     val config: PortalConfigDoc? = null,
     val notices: List<NoticeDoc> = emptyList(),
@@ -508,6 +533,7 @@ data class PortalCloudState(
     val students: List<StudentRecordDoc> = emptyList(),
     val biodata: List<BiodataRecordDoc> = emptyList(),
     val passwordResetRequests: List<PasswordResetRequestDoc> = emptyList(),
+    val auditLogs: List<AuditLogDoc> = emptyList(),
     val googleUid: String = "",
     val googleEmail: String = "",
     val googleDisplayName: String = "",
@@ -698,6 +724,21 @@ data class PortalCloudState(
                     put("status", req.status)
                     put("resolvedBy", req.resolvedBy)
                     put("resolvedAt", req.resolvedAt)
+                })
+            }
+        })
+
+        root.put("auditLogs", JSONArray().apply {
+            auditLogs.sortedByDescending { it.timestampIso }.forEach { log ->
+                put(JSONObject().apply {
+                    put("id", log.id)
+                    put("userId", log.userId)
+                    put("actorName", log.actorName)
+                    put("actorRole", log.actorRole)
+                    put("actorRoleLabel", log.actorRoleLabel)
+                    put("actionType", log.actionType)
+                    put("summary", log.summary)
+                    put("timestampIso", log.timestampIso)
                 })
             }
         })

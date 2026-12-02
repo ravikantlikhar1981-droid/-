@@ -273,6 +273,25 @@ service cloud.firestore {
         && isValidTimestamp(data.updatedAt);
     }
 
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'userId', 'actorName', 'actorRole', 'actorRoleLabel',
+          'actionType', 'summary', 'timestampIso', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'actorName', 'actorRole', 'actorRoleLabel',
+          'actionType', 'summary', 'timestampIso', 'createdAt'
+        ])
+        && isBoundedString(data.userId, 1, 128)
+        && isBoundedString(data.actorName, 1, 160)
+        && data.actorRole in ['member', 'subadmin', 'admin', 'president', 'master']
+        && isBoundedString(data.actorRoleLabel, 1, 80)
+        && isBoundedString(data.actionType, 1, 80)
+        && isBoundedString(data.summary, 1, 500)
+        && isBoundedString(data.timestampIso, 1, 50)
+        && isValidTimestamp(data.createdAt);
+    }
+
     // ==================== COLLECTION RULES ====================
 
     match /users/{userId} {
@@ -501,6 +520,16 @@ service cloud.firestore {
           'status', 'resolvedBy', 'resolvedAt', 'updatedAt'
         ]);
       allow delete: if isValidId(requestId) && isBootstrappedAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(logId)
+        && isAdmin()
+        && isValidAuditLog(incoming())
+        && incoming().userId == request.auth.uid;
+      allow update, delete: if false;
     }
   }
 }

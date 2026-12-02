@@ -147,6 +147,7 @@ private class AndroidFirestoreJsBridge(
     private val onReadyRequested: () -> Unit,
     private val onSubmitResetRequest: (String) -> Unit,
     private val onResolveResetRequest: (String, String, String) -> Unit,
+    private val onAppendAuditLog: (String) -> Unit,
     private val onVerifyMasterAdminGoogle: () -> Unit,
     private val onExitAppRequested: () -> Unit
 ) {
@@ -178,6 +179,11 @@ private class AndroidFirestoreJsBridge(
     @JavascriptInterface
     fun resolvePasswordResetRequest(requestId: String, resolvedBy: String, resolvedAt: String) {
         onResolveResetRequest(requestId, resolvedBy, resolvedAt)
+    }
+
+    @JavascriptInterface
+    fun appendAuditLog(jsonPayload: String) {
+        onAppendAuditLog(jsonPayload)
     }
 
     @JavascriptInterface
@@ -314,6 +320,9 @@ private fun PortalWebScreen(
                         },
                         onResolveResetRequest = { reqId, resolvedBy, resolvedAt ->
                             post { latestViewModel?.resolvePasswordResetRequest(reqId, resolvedBy, resolvedAt) }
+                        },
+                        onAppendAuditLog = { payload ->
+                            post { latestViewModel?.appendAuditLog(payload) }
                         },
                         onVerifyMasterAdminGoogle = {
                             post {
