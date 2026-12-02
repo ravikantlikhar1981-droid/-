@@ -42,9 +42,20 @@
             color: #1E293B;
             margin: 0;
             padding: 0;
-            overflow-x: hidden;
-            overscroll-behavior-y: none;
-            overscroll-behavior: none;
+            height: auto;
+            min-height: 100%;
+            overflow-x: clip;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+        }
+
+        /* Ensure closed modals and PIN overlay never intercept touch or lock page scroll */
+        [id^="modal-"].hidden,
+        #screen-pin-lock.hidden,
+        #pin-unlock-overlay.hidden {
+            display: none !important;
+            pointer-events: none !important;
         }
 
         /* ==================== 3D TACTILE UI DESIGN SYSTEM ==================== */
@@ -53,6 +64,7 @@
         }
 
         #app-shell {
+            overflow-x: clip;
             box-shadow:
                 0 28px 65px -12px rgba(15, 23, 42, 0.24),
                 0 8px 20px -6px rgba(30, 58, 138, 0.14),
@@ -646,7 +658,7 @@
     </div>
 
     <!-- ==================== MOBILE-FIRST APP CONTAINER ==================== -->
-    <div id="app-shell" class="w-full sm:max-w-[490px] min-h-screen sm:min-h-[850px] bg-[#F3F5FA] sm:rounded-[26px] sm:shadow-2xl sm:border sm:border-slate-300/70 flex flex-col overflow-x-hidden relative">
+    <div id="app-shell" class="w-full sm:max-w-[490px] min-h-screen sm:min-h-[850px] bg-[#F3F5FA] sm:rounded-[26px] sm:shadow-2xl sm:border sm:border-slate-300/70 flex flex-col overflow-x-clip relative">
 
         <!-- ====================================================================== -->
         <!-- SCREEN 0: PHONEPE-STYLE 4-DIGIT APP PIN UNLOCK SCREEN                  -->
@@ -711,7 +723,7 @@
         <!-- ====================================================================== -->
         <!-- SCREEN 1: हाइब्रिड वेलकम स्क्रीन (सार्वजनिक सेवाएँ + सदस्य/पदाधिकारी लॉगिन) -->
         <!-- ====================================================================== -->
-        <section id="screen-auth" class="flex-1 flex flex-col gap-4 px-4 py-5 overflow-y-auto view-enter">
+        <section id="screen-auth" class="flex-1 flex flex-col gap-4 px-4 py-5 view-enter">
 
             <!-- Top Committee Gradient Banner -->
             <div class="banner-light-orange text-white px-4 py-4 rounded-2xl shadow-lg text-center relative overflow-hidden shrink-0">
@@ -913,7 +925,7 @@
         <div id="screen-main" class="hidden flex-1 flex flex-col min-h-screen sm:min-h-[850px]">
 
             <!-- STICKY FLOATING YELLOW-ORANGE GRADIENT TOP HEADER -->
-            <header class="app-header-gradient sticky top-[10px] z-30 px-3.5 py-3 text-white shrink-0">
+            <header class="app-header-gradient sticky top-2.5 z-30 px-3.5 py-3 text-white shrink-0">
                 <div class="relative flex items-center justify-between min-h-[48px]">
                     <!-- Left Slot: Dynamic Back Button -->
                     <div class="w-8 flex items-center justify-start shrink-0 z-10">
@@ -1155,7 +1167,7 @@
             </div>
 
             <!-- MAIN SCROLLABLE BODY -->
-            <main id="main-content" class="flex-1 p-4 space-y-4 overflow-y-auto pb-8">
+            <main id="main-content" class="flex-1 p-4 space-y-4 pb-8">
 
                 <!-- ==================== VIEW 1: मुख्य डैशबोर्ड ==================== -->
                 <section id="view-dashboard" class="space-y-4 view-enter">
@@ -5166,7 +5178,13 @@
                     if (viewName === 'gallery') renderGalleryView();
                 }
             }
-            document.getElementById('main-content').scrollTop = 0;
+            const mainContentEl = document.getElementById('main-content');
+            if (mainContentEl) mainContentEl.scrollTop = 0;
+            try {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            } catch (e) {
+                window.scrollTo(0, 0);
+            }
         }
 
         function handleHeaderBack(fromHistory = false) {
@@ -7480,6 +7498,8 @@
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
             modalStack = modalStack.filter(m => m !== id);
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
             if (id === 'modal-credentials' && pendingLogoutAfterCredModal) {
                 pendingLogoutAfterCredModal = false;
                 clearAppPin();
