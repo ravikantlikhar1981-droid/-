@@ -103,6 +103,14 @@ class PortalRepository(
                 querySnap.documents.map { doc -> parseCustomTab(doc) }
             }
 
+    fun observeGallery(): Flow<List<GalleryPhotoDoc>> =
+        firestore.collection("gallery")
+            .whereEqualTo("visibility", "community")
+            .snapshots()
+            .map { querySnap ->
+                querySnap.documents.map { doc -> parseGalleryPhoto(doc) }
+            }
+
     fun observeMembers(uid: String, isAdmin: Boolean): Flow<List<MemberRecordDoc>> {
         val query = if (isAdmin) {
             firestore.collection("members")
@@ -290,6 +298,7 @@ class PortalRepository(
                 syncNoticesDiff(root.optJSONArray("notices"), currentCloud.notices, uid)
                 syncCommitteeDiff(root.optJSONArray("committee"), currentCloud.committee, uid)
                 syncCustomTabsDiff(root.optJSONArray("customTabs"), currentCloud.customTabs, uid)
+                syncGalleryDiff(root.optJSONArray("gallery"), currentCloud.gallery, uid)
             }
 
             syncMembersDiff(root.optJSONArray("users"), currentCloud.members, uid, isAdmin)
@@ -510,6 +519,49 @@ class PortalRepository(
 
         existingList.filter { it.id !in seenIds }.forEach { removed ->
             firestore.collection("custom_tabs").document(removed.id).delete().await()
+        }
+    }
+
+    private suspend fun syncGalleryDiff(
+        array: JSONArray?,
+        existingList: List<GalleryPhotoDoc>,
+        uid: String
+    ) {
+        if (array == null) return
+        val existingById = existingList.associateBy { it.id }
+        val seenIds = mutableSetOf<String>()
+
+        for (i in 0 until array.length()) {
+            val obj = array.optJSONObject(i) ?: continue
+            val imageData = obj.optString("imageData", "").trim()
+            if (imageData.isEmpty() || imageData.length > 250000) continue
+            val docId = sanitizeDocId(obj.optString("id", "gal_${i + 1}"), "gal")
+            seenIds.add(docId)
+            val incoming = GalleryPhotoDoc(
+                id = docId,
+                visibility = "community",
+                imageData = imageData,
+                caption = obj.optString("caption", ""),
+                date = obj.optString("date", ""),
+                uploadedBy = obj.optString("uploadedBy", ""),
+                createdBy = uid
+            )
+            val prev = existingById[docId]
+            val docRef = firestore.collection("gallery").document(docId)
+            if (prev == null) {
+                docRef.set(incoming.toCreateMap(uid)).await()
+            } else if (
+                prev.imageData != incoming.imageData ||
+                prev.caption != incoming.caption ||
+                prev.date != incoming.date ||
+                prev.uploadedBy != incoming.uploadedBy
+            ) {
+                docRef.update(incoming.toUpdateMap()).await()
+            }
+        }
+
+        existingList.filter { it.id !in seenIds }.forEach { removed ->
+            firestore.collection("gallery").document(removed.id).delete().await()
         }
     }
 
@@ -848,6 +900,19 @@ class PortalRepository(
             color = data["color"] as? String ?: "purple",
             description = data["description"] as? String ?: "",
             entries = rawEntries,
+            createdBy = data["createdBy"] as? String ?: ""
+        )
+    }
+
+    private fun parseGalleryPhoto(doc: DocumentSnapshot): GalleryPhotoDoc {
+        val data = doc.getData(DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) ?: emptyMap()
+        return GalleryPhotoDoc(
+            id = doc.id,
+            visibility = data["visibility"] as? String ?: "community",
+            imageData = data["imageData"] as? String ?: "",
+            caption = data["caption"] as? String ?: "",
+            date = data["date"] as? String ?: "",
+            uploadedBy = data["uploadedBy"] as? String ?: "",
             createdBy = data["createdBy"] as? String ?: ""
         )
     }

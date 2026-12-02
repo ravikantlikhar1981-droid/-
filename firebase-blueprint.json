@@ -290,6 +290,22 @@
         "timestampIso",
         "createdAt"
       ]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Community event gallery photo uploaded by committee admins and viewable by all members",
+      "type": "object",
+      "properties": {
+        "visibility": { "type": "string", "enum": ["community"] },
+        "imageData": { "type": "string" },
+        "caption": { "type": "string" },
+        "date": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["visibility", "imageData", "caption", "date", "uploadedBy", "createdBy", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -340,6 +356,10 @@
     "/auditLogs/{logId}": {
       "schema": { "$ref": "#/entities/AuditLog" },
       "description": "Immutable activity audit logs readable by admins and write-once by authenticated admins"
+    },
+    "/gallery/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Community event gallery photos readable by signed-in members and managed by admins"
     }
   }
 }

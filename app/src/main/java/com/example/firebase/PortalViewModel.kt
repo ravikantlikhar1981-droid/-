@@ -20,7 +20,8 @@ private data class PublicPortalBundle(
     val config: PortalConfigDoc?,
     val notices: List<NoticeDoc>,
     val committee: List<CommitteeMemberDoc>,
-    val customTabs: List<CustomTabDoc>
+    val customTabs: List<CustomTabDoc>,
+    val gallery: List<GalleryPhotoDoc>
 )
 
 private data class ScopedRecordsBundle(
@@ -53,9 +54,10 @@ class PortalViewModel(
         repository.observePortalConfig(),
         repository.observeNotices(),
         repository.observeCommittee(),
-        repository.observeCustomTabs()
-    ) { config, notices, committee, customTabs ->
-        PublicPortalBundle(config, notices, committee, customTabs)
+        repository.observeCustomTabs(),
+        repository.observeGallery()
+    ) { config, notices, committee, customTabs, gallery ->
+        PublicPortalBundle(config, notices, committee, customTabs, gallery)
     }
 
     private val scopedFlow = combine(
@@ -76,6 +78,7 @@ class PortalViewModel(
                 pub.notices.isNotEmpty() ||
                 pub.committee.isNotEmpty() ||
                 pub.customTabs.isNotEmpty() ||
+                pub.gallery.isNotEmpty() ||
                 scoped.members.isNotEmpty() ||
                 scoped.transactions.isNotEmpty() ||
                 scoped.students.isNotEmpty() ||
@@ -89,6 +92,7 @@ class PortalViewModel(
                     notices = pub.notices,
                     committee = pub.committee,
                     customTabs = pub.customTabs,
+                    gallery = pub.gallery,
                     members = scoped.members,
                     transactions = scoped.transactions,
                     students = scoped.students,

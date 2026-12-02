@@ -292,6 +292,25 @@ service cloud.firestore {
         && isValidTimestamp(data.createdAt);
     }
 
+    function isValidGalleryPhoto(data) {
+      return data.keys().hasAll([
+          'visibility', 'imageData', 'caption', 'date', 'uploadedBy',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'visibility', 'imageData', 'caption', 'date', 'uploadedBy',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.visibility == 'community'
+        && isBoundedString(data.imageData, 1, 250000)
+        && isBoundedString(data.caption, 0, 400)
+        && isBoundedString(data.date, 0, 40)
+        && isBoundedString(data.uploadedBy, 0, 160)
+        && isBoundedString(data.createdBy, 1, 128)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
     // ==================== COLLECTION RULES ====================
 
     match /users/{userId} {
@@ -530,6 +549,24 @@ service cloud.firestore {
         && isValidAuditLog(incoming())
         && incoming().userId == request.auth.uid;
       allow update, delete: if false;
+    }
+
+    match /gallery/{photoId} {
+      allow get: if isValidId(photoId) && isSignedIn() && (resource.data.visibility == 'community' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.visibility == 'community' || isBootstrappedAdmin());
+      allow create: if isValidId(photoId)
+        && isAdmin()
+        && isValidGalleryPhoto(incoming())
+        && incoming().createdBy == request.auth.uid;
+      allow update: if isValidId(photoId)
+        && isAdmin()
+        && isValidGalleryPhoto(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'imageData', 'caption', 'date', 'uploadedBy', 'visibility', 'updatedAt'
+        ]);
+      allow delete: if isValidId(photoId) && isAdmin();
     }
   }
 }

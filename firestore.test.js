@@ -617,4 +617,88 @@ test("AuditLogs enforce admin-only append, strict immutability (no update/delete
   await assertFails(admin.collection("auditLogs").doc("al1").delete());
 });
 
+function validGalleryPhotoPayload(uid, overrides = {}) {
+  return {
+    visibility: "community",
+    imageData: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/",
+    caption: "वार्षिक परिचय सम्मेलन एवं सम्मान समारोह",
+    date: "2026-12-01",
+    uploadedBy: "मास्टर एडमिन",
+    createdBy: uid,
+    createdAt: pastDate(5000),
+    updatedAt: pastDate(5000),
+    ...overrides,
+  };
+}
+
+test("Gallery photos enforce community read, admin-only write/delete, and strict schema validation", async () => {
+  const unauth = unauthDb();
+  const alice = userDb("alice");
+  const admin = adminDb();
+
+  // Unauthenticated denied
+  await assertFails(unauth.collection("gallery").doc("g1").set(validGalleryPhotoPayload("admin_uid")));
+  await assertFails(unauth.collection("gallery").where("visibility", "==", "community").get());
+
+  // Member cannot create a gallery photo
+  await assertFails(alice.collection("gallery").doc("g_member").set(validGalleryPhotoPayload("alice")));
+
+  // Bootstrapped admin creates valid gallery photo
+  await assertSucceeds(admin.collection("gallery").doc("g1").set(validGalleryPhotoPayload("admin_uid")));
+
+  // Reject ghost fields, spoofed createdBy, empty imageData, or oversized imageData
+  await assertFails(
+    admin.collection("gallery").doc("g_ghost").set(
+      validGalleryPhotoPayload("admin_uid", { extraField: "bad" })
+    )
+  );
+  await assertFails(
+    admin.collection("gallery").doc("g_spoof").set(
+      validGalleryPhotoPayload("other_uid")
+    )
+  );
+  await assertFails(
+    admin.collection("gallery").doc("g_empty").set(
+      validGalleryPhotoPayload("admin_uid", { imageData: "" })
+    )
+  );
+  await assertFails(
+    admin.collection("gallery").doc("g_huge").set(
+      validGalleryPhotoPayload("admin_uid", { imageData: "a".repeat(250001) })
+    )
+  );
+
+  // Member can read single photo and list via visibility filter; unfiltered list fails
+  await assertSucceeds(alice.collection("gallery").doc("g1").get());
+  await assertSucceeds(alice.collection("gallery").where("visibility", "==", "community").get());
+  await assertFails(alice.collection("gallery").get());
+
+  // Member cannot update or delete gallery photo
+  await assertFails(
+    alice.collection("gallery").doc("g1").update({
+      caption: "Hacked caption",
+      updatedAt: pastDate(1000),
+    })
+  );
+  await assertFails(alice.collection("gallery").doc("g1").delete());
+
+  // Admin can update caption but cannot tamper with immutable createdBy
+  await assertSucceeds(
+    admin.collection("gallery").doc("g1").update({
+      caption: "वार्षिक परिचय सम्मेलन 2026 (अद्यतन)",
+      updatedAt: pastDate(1000),
+    })
+  );
+  await assertFails(
+    admin.collection("gallery").doc("g1").update({
+      createdBy: "tampered_uid",
+      updatedAt: pastDate(500),
+    })
+  );
+
+  // Admin can delete gallery photo
+  await assertSucceeds(admin.collection("gallery").doc("g1").delete());
+});
+
+
 

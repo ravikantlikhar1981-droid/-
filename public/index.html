@@ -1162,10 +1162,18 @@
 
                     <!-- Centered Welcome Pill (Matches Sketch 1: WELCOME ADMIN NAME) -->
                     <div class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-indigo-200 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                             <p class="text-[10.5px] font-extrabold text-indigo-700 uppercase tracking-wider">WELCOME</p>
-                            <p id="dash-welcome-name" class="text-sm font-extrabold text-slate-900 truncate"></p>
-                            <p id="dash-user-loginid" class="text-[10.5px] font-mono font-bold text-slate-500"></p>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <p id="dash-welcome-name" class="text-sm font-extrabold text-slate-900 truncate"></p>
+                                <span id="dash-welcome-verified-badge" title="वेरीफाइड सदस्य"
+                                    class="hidden inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-600 text-white shrink-0 shadow-xs">
+                                    <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </span>
+                            </div>
+                            <p id="dash-user-loginid" class="text-[11px] font-mono font-bold text-slate-500 truncate mt-0.5"></p>
                         </div>
 
                     </div>
@@ -1368,6 +1376,129 @@
                                     <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-tight">पदाधिकारी</h3>
                                     <p class="text-[10.5px] text-slate-500 mt-0.5 truncate">कार्यकारिणी संपर्क</p>
                                 </div>
+                            </button>
+
+                            <!-- Row 4 Full: गैलरी (कार्यक्रम फ़ोटो प्रबंधन - ADMIN) -->
+                            <button id="card-gallery" type="button" onclick="openView('gallery')" class="dashboard-card col-span-2 text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                            <polyline points="21 15 16 10 5 21"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-tight">गैलरी (कार्यक्रम फ़ोटो)</h3>
+                                        <p class="text-[10.5px] text-slate-500 mt-0.5 truncate">कार्यक्रमों की फ़ोटो अपलोड व प्रबंधन करें</p>
+                                    </div>
+                                </div>
+                                <span id="admin-gallery-count-pill" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold shrink-0">0 फ़ोटो</span>
+                            </button>
+                        </div>
+
+                        <!-- MEMBER-ONLY CLEAN 5-TAB DASHBOARD (EXACT ORDER) -->
+                        <div id="member-dashboard-grid" class="hidden space-y-2.5">
+                            <!-- 1. समिति का आय - व्यय -->
+                            <button id="member-tab-accounts" type="button" onclick="openView('accounts')"
+                                class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                            <line x1="2" y1="10" x2="22" y2="10"></line>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">समिति का आय - व्यय</h3>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">समिति कोष का पारदर्शी हिसाब देखें (Read-Only)</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- 2. मेरा सदस्यता शुल्क विवरण -->
+                            <button id="member-tab-my-fees" type="button" onclick="openView('my-fees')"
+                                class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">मेरा सदस्यता शुल्क विवरण</h3>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">मेरे द्वारा जमा कुल शुल्क, रसीदें व विवरण</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- 3. संगठन के पदाधिकारी -->
+                            <button id="member-tab-committee" type="button" onclick="openView('committee')"
+                                class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">संगठन के पदाधिकारी</h3>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">कार्यकारिणी पदाधिकारी एवं संपर्क विवरण</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- 4. आवश्यक सूचना -->
+                            <button id="member-tab-notices" type="button" onclick="openView('notices')"
+                                class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">आवश्यक सूचना</h3>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">समिति की बैठकें, उत्सव व आधिकारिक घोषणाएँ</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- 5. गैलरी -->
+                            <button id="member-tab-gallery" type="button" onclick="openView('gallery')"
+                                class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                            <polyline points="21 15 16 10 5 21"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">गैलरी</h3>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">समिति के कार्यक्रमों एवं आयोजनों की फ़ोटो</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
                             </button>
                         </div>
 
@@ -2042,6 +2173,59 @@
                     </div>
 
                     <div id="ft-members-list" class="space-y-2.5"></div>
+                </section>
+
+                <!-- ==================== VIEW 11: मेरा सदस्यता शुल्क विवरण (MEMBER ONLY) ==================== -->
+                <section id="view-my-fees" class="hidden space-y-3.5 view-enter">
+                    <div class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm overflow-hidden">
+                        <div class="banner-light-orange text-white px-4 py-3 flex items-center justify-between gap-2 rounded-none border-x-0 border-t-0">
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">मेरा सदस्यता शुल्क विवरण</h3>
+                                <p id="my-fees-member-meta" class="text-[10.5px] font-semibold text-amber-50 truncate"></p>
+                            </div>
+                            <span id="my-fees-count-badge" class="px-2.5 py-1 rounded-lg bg-black/20 border border-white/25 text-white text-[11px] font-extrabold shrink-0">0 रसीद</span>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-center">
+                                <p class="text-[11px] font-extrabold text-emerald-800">मेरा कुल जमा शुल्क / सहयोग</p>
+                                <p id="my-fees-total-amount" class="text-2xl font-mono font-extrabold text-emerald-950 mt-0.5">₹0</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div class="rounded-xl bg-indigo-50 border border-indigo-200/80 p-2.5 text-center">
+                                    <p class="text-[10px] font-bold text-indigo-800">सदस्यता शुल्क</p>
+                                    <p id="my-fees-membership-total" class="text-sm font-mono font-extrabold text-indigo-950 mt-0.5">₹0</p>
+                                </div>
+                                <div class="rounded-xl bg-amber-50 border border-amber-200/80 p-2.5 text-center">
+                                    <p class="text-[10px] font-bold text-amber-800">अन्य सहयोग राशि</p>
+                                    <p id="my-fees-other-total" class="text-sm font-mono font-extrabold text-amber-950 mt-0.5">₹0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between px-0.5">
+                        <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">मेरे जमा शुल्क का इतिहास</h3>
+                    </div>
+
+                    <div id="my-fees-list" class="space-y-2.5"></div>
+                </section>
+
+                <!-- ==================== VIEW 12: गैलरी (कार्यक्रम फ़ोटो) ==================== -->
+                <section id="view-gallery" class="hidden space-y-3.5 view-enter">
+                    <div class="bg-white rounded-2xl border-2 border-purple-200 shadow-sm overflow-hidden">
+                        <div class="banner-light-orange text-white px-4 py-3 flex items-center justify-between gap-2 rounded-none border-x-0 border-t-0">
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">समिति कार्यक्रम गैलरी</h3>
+                                <p id="gallery-count-subtitle" class="text-[10.5px] font-semibold text-amber-50">कुल 0 फ़ोटो उपलब्ध</p>
+                            </div>
+                            <button id="btn-gallery-upload" type="button" onclick="openGalleryUploadModal()"
+                                class="hidden px-3 py-1.5 rounded-xl bg-white text-[#C2410C] text-[11px] font-extrabold shadow-sm shrink-0 hover:bg-orange-50 transition">
+                                + फ़ोटो अपलोड करें
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="gallery-grid" class="grid grid-cols-2 gap-3"></div>
                 </section>
 
             </main>
@@ -3664,6 +3848,70 @@
         </div>
     </div>
 
+    <!-- MODAL: GALLERY PHOTO UPLOAD (ADMIN ONLY) -->
+    <div id="modal-gallery-upload" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-[420px] bg-white rounded-2xl p-5 shadow-2xl space-y-4 my-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">गैलरी में कार्यक्रम फ़ोटो अपलोड करें</h3>
+                    <p class="text-[11px] text-slate-500">सभी सदस्यों को यह फ़ोटो तुरंत गैलरी में दिखाई देगी</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-gallery-upload')" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold text-sm">✕</button>
+            </div>
+
+            <form id="form-gallery-upload" class="space-y-3">
+                <div>
+                    <label for="gal-file-input" class="block text-xs font-bold text-slate-700 mb-1">फ़ोटो चुनें (JPG / PNG) *</label>
+                    <input id="gal-file-input" type="file" accept="image/*" required onchange="handleGalleryFileChange(event)"
+                        class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-purple-100 file:text-purple-800 hover:file:bg-purple-200 border border-slate-300 rounded-xl p-1.5 bg-slate-50">
+                </div>
+
+                <div id="gal-preview-wrap" class="hidden rounded-xl overflow-hidden border border-purple-200 bg-slate-50">
+                    <img id="gal-preview-img" src="" alt="फ़ोटो पूर्वावलोकन" class="w-full max-h-48 object-cover">
+                </div>
+
+                <div>
+                    <label for="gal-caption" class="block text-xs font-bold text-slate-700 mb-1">फ़ोटो विवरण / कार्यक्रम का नाम *</label>
+                    <input id="gal-caption" type="text" required maxlength="250" placeholder="जैसे: वार्षिक परिचय सम्मेलन 2026, झांसी"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#EA580C]">
+                </div>
+
+                <div>
+                    <label for="gal-date" class="block text-xs font-bold text-slate-700 mb-1">कार्यक्रम की तिथि *</label>
+                    <input id="gal-date" type="date" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#EA580C]">
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-gallery-upload')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">रद्द करें</button>
+                    <button id="btn-gal-submit" type="submit" class="flex-1 py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-sm">गैलरी में जोड़ें ✓</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: GALLERY LIGHTBOX VIEWER -->
+    <div id="modal-gallery-viewer" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3 overflow-y-auto">
+        <div class="w-full max-w-[460px] bg-white rounded-2xl overflow-hidden shadow-2xl my-auto">
+            <div class="bg-slate-900 flex items-center justify-center relative">
+                <img id="gal-viewer-img" src="" alt="कार्यक्रम फ़ोटो" class="w-full max-h-[62vh] object-contain bg-slate-950">
+                <button type="button" onclick="closeModal('modal-gallery-viewer')"
+                    class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/60 text-white font-bold text-sm flex items-center justify-center border border-white/25">✕</button>
+            </div>
+            <div class="p-4 space-y-2.5">
+                <p id="gal-viewer-caption" class="text-sm font-extrabold text-slate-900 leading-snug"></p>
+                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span id="gal-viewer-date" class="font-semibold"></span>
+                    <span id="gal-viewer-uploader" class="truncate"></span>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-gallery-viewer')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">बंद करें</button>
+                    <button id="btn-gal-viewer-delete" type="button" onclick="deleteActiveGalleryPhoto()" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-sm">फ़ोटो हटाएँ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ====================================================================== -->
     <!-- APPLICATION LOGIC (JAVASCRIPT + LOCALSTORAGE PERSISTENCE)              -->
     <!-- ====================================================================== -->
@@ -3717,6 +3965,7 @@
             pendingMembers: [],
             passwordResetRequests: [],
             auditLogs: [],
+            gallery: [],
             users: [
                 { id: 'u_master', loginId: 'NYKSS-MASTER', email: 'master.nykss@gmail.com', password: 'master123', mustChangePassword: false, name: 'मास्टर एडमिन (समिति नियंत्रण)', mobile: '9999900000', address: 'मुख्य कार्यालय, झांसी', role: 'master', joined: '2024-01-01' }
             ],
@@ -4075,6 +4324,7 @@
                     if (!appData.pendingMembers) appData.pendingMembers = [];
                     if (!Array.isArray(appData.passwordResetRequests)) appData.passwordResetRequests = [];
                     if (!Array.isArray(appData.auditLogs)) appData.auditLogs = [];
+                    if (!Array.isArray(appData.gallery)) appData.gallery = [];
                     if (typeof appData.pendingBankChange === 'undefined') appData.pendingBankChange = null;
                     if (!appData.users.some(u => u.role === 'master')) {
                         appData.users.unshift({ id: 'u_master', loginId: 'NYKSS-MASTER', email: 'master.nykss@gmail.com', password: 'master123', mustChangePassword: false, name: 'मास्टर एडमिन (समिति नियंत्रण)', mobile: '9999900000', address: 'मुख्य कार्यालय, झांसी', role: 'master', joined: '2024-01-01' });
@@ -4179,6 +4429,10 @@
                 renderMembershipView();
             } else if (currentView === 'fee-tracker') {
                 renderFeeTracker();
+            } else if (currentView === 'my-fees') {
+                renderMyFeesView();
+            } else if (currentView === 'gallery') {
+                renderGalleryView();
             } else if (currentView === 'custom-tab' && activeCustomTabId) {
                 const tab = (appData.customTabs || []).find(t => t.id === activeCustomTabId);
                 if (tab) renderCustomTabView(tab);
@@ -4337,6 +4591,9 @@
                     appData.auditLogs = Object.values(logById)
                         .sort((a, b) => String(b.timestampIso || '').localeCompare(String(a.timestampIso || '')))
                         .slice(0, 300);
+                }
+                if (Array.isArray(cloud.gallery)) {
+                    appData.gallery = cloud.gallery;
                 }
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
             } catch (e) {
@@ -4830,7 +5087,7 @@
                 pushAppHistoryState({ navType: 'view', viewName: viewName, customId: customId });
             }
 
-            const views = ['dashboard', 'accounts', 'students', 'members', 'matrimony', 'notices', 'committee', 'custom-tab', 'membership', 'fee-tracker'];
+            const views = ['dashboard', 'accounts', 'students', 'members', 'matrimony', 'notices', 'committee', 'custom-tab', 'membership', 'fee-tracker', 'my-fees', 'gallery'];
             views.forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
             document.getElementById(`view-${viewName}`).classList.remove('hidden');
 
@@ -4880,7 +5137,9 @@
                     notices: ['सूचना एवं कार्यक्रम', 'समिति की आधिकारिक घोषणाएँ'],
                     committee: ['पदाधिकारी एवं समिति', 'कार्यकारिणी संपर्क विवरण'],
                     membership: ['सदस्यता शुल्क एवं आवेदन', 'ऑनलाइन शुल्क जमा कर संगठन के सदस्य बनें'],
-                    'fee-tracker': ['शुल्क ट्रैकर (जमा / बकाया)', `वार्षिक सदस्यता शुल्क स्थिति • वर्ष ${feeTrackerYear}`]
+                    'fee-tracker': ['शुल्क ट्रैकर (जमा / बकाया)', `वार्षिक सदस्यता शुल्क स्थिति • वर्ष ${feeTrackerYear}`],
+                    'my-fees': ['मेरा सदस्यता शुल्क विवरण', 'मेरे द्वारा जमा शुल्क व सहयोग का पूरा विवरण'],
+                    gallery: ['गैलरी', 'समिति के कार्यक्रमों एवं आयोजनों की फ़ोटो']
                 };
                 if (viewName === 'custom-tab') {
                     const tab = appData.customTabs.find(t => t.id === customId);
@@ -4903,6 +5162,8 @@
                     if (viewName === 'committee') renderCommittee();
                     if (viewName === 'membership') renderMembershipView();
                     if (viewName === 'fee-tracker') renderFeeTracker();
+                    if (viewName === 'my-fees') renderMyFeesView();
+                    if (viewName === 'gallery') renderGalleryView();
                 }
             }
             document.getElementById('main-content').scrollTop = 0;
@@ -4926,22 +5187,51 @@
             const adminMode = isAdmin();
             const todayFormatted = new Date().toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-            document.getElementById('dash-welcome-name').textContent = currentUser ? getUserDisplayName(currentUser) : '';
-            document.getElementById('dash-user-loginid').textContent = currentUser
-                ? (currentUser.sn ? `S.N. ${currentUser.sn} • ID: ${currentUser.loginId}` : `ID: ${currentUser.loginId}`)
-                : '';
+            const welcomeNameEl = document.getElementById('dash-welcome-name');
+            const verifiedBadgeEl = document.getElementById('dash-welcome-verified-badge');
+            const loginIdEl = document.getElementById('dash-user-loginid');
+
+            if (currentUser) {
+                if (adminMode) {
+                    welcomeNameEl.textContent = getUserDisplayName(currentUser);
+                    if (verifiedBadgeEl) verifiedBadgeEl.classList.add('hidden');
+                } else {
+                    const cleanMemberName = String(currentUser.name || '').replace(/^S\.N\.\s*\d+\s*•\s*/i, '').trim();
+                    welcomeNameEl.textContent = cleanMemberName;
+                    if (verifiedBadgeEl) verifiedBadgeEl.classList.remove('hidden');
+                }
+                loginIdEl.textContent = currentUser.sn
+                    ? `S.N. ${currentUser.sn} • ID: ${currentUser.loginId}`
+                    : `ID: ${currentUser.loginId}`;
+            } else {
+                welcomeNameEl.textContent = '';
+                if (verifiedBadgeEl) verifiedBadgeEl.classList.add('hidden');
+                loginIdEl.textContent = '';
+            }
 
             document.getElementById('admin-summary-card').classList.toggle('hidden', !adminMode);
-            document.getElementById('member-summary-card').classList.toggle('hidden', adminMode);
+            // Always hide legacy member summary card on Member Dashboard
+            document.getElementById('member-summary-card').classList.add('hidden');
+
+            const adminGrid = document.getElementById('dashboard-grid');
+            const memberGrid = document.getElementById('member-dashboard-grid');
+            if (adminGrid) adminGrid.classList.toggle('hidden', !adminMode);
+            if (memberGrid) memberGrid.classList.toggle('hidden', adminMode);
 
             document.getElementById('card-students').classList.toggle('hidden', !adminMode);
             document.getElementById('card-members').classList.toggle('hidden', !adminMode);
             document.getElementById('card-matrimony').classList.toggle('hidden', !adminMode);
+            document.getElementById('card-accounts').classList.remove('col-span-2');
 
-            document.getElementById('card-accounts').classList.toggle('col-span-2', !adminMode);
             document.getElementById('dash-modules-heading').textContent = adminMode
                 ? 'प्रबंधन मॉड्यूल (एडमिन पैनल)'
                 : 'सदस्य सेवाएँ';
+
+            const adminGalleryPill = document.getElementById('admin-gallery-count-pill');
+            if (adminGalleryPill) {
+                const galCount = (appData.gallery || []).length;
+                adminGalleryPill.textContent = `${galCount} फ़ोटो`;
+            }
 
             if (adminMode) {
                 const curYear = getCurrentSessionYear();
@@ -4960,19 +5250,6 @@
                     pill.textContent = 'बंद है';
                     pill.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-rose-100 text-rose-700';
                 }
-            } else {
-                document.getElementById('member-date-badge').textContent = todayFormatted;
-                const myTotal = appData.transactions
-                    .filter(t => t.type === 'income' && (
-                        t.userId === currentUser.id ||
-                        (t.person && (t.person.includes(currentUser.name) || t.person.includes(currentUser.loginId)))
-                    ))
-                    .reduce((s, t) => s + Number(t.amount), 0);
-                document.getElementById('member-stat-my-contrib').textContent = formatINR(myTotal);
-                const curYear = getCurrentSessionYear();
-                const curLedger = computeAnnualLedger(curYear);
-                document.getElementById('member-fund-year-label').textContent = `समिति कोष अवशेष (वर्ष ${curYear})`;
-                document.getElementById('member-fund-total-balance').textContent = formatINR(curLedger.closing);
             }
 
             const pendingBanner = document.getElementById('dash-pending-banner');
@@ -5018,18 +5295,20 @@
                 pendingMatBanner.classList.add('hidden');
             }
 
+            // Hide latest notice highlight banner for regular members (keep for Admin Dashboard)
             const latestNotice = appData.notices[0];
             const noticeBox = document.getElementById('dash-latest-notice');
-            if (latestNotice) {
+            if (adminMode && latestNotice) {
                 noticeBox.classList.remove('hidden');
                 document.getElementById('dash-latest-notice-text').textContent = `${latestNotice.title} (${formatDateHindi(latestNotice.date)})`;
             } else {
                 noticeBox.classList.add('hidden');
             }
 
+            // Hide custom tabs section for regular members (keep for Admin Dashboard)
             const ctSection = document.getElementById('custom-tabs-section');
             const ctGrid = document.getElementById('custom-tabs-grid');
-            if (appData.customTabs.length === 0) {
+            if (!adminMode || appData.customTabs.length === 0) {
                 ctSection.classList.add('hidden');
             } else {
                 ctSection.classList.remove('hidden');
@@ -9475,6 +9754,327 @@
                 if (pinLogo) pinLogo.src = officialLogo.src;
             }
             appSplashTimer = setTimeout(dismissAppSplash, 2200);
+        }
+
+        // ==================== MY MEMBERSHIP FEE STATEMENT (MEMBER ONLY) ====================
+        function getMyMemberTransactions(user) {
+            if (!user) return [];
+            const uNameClean = String(user.name || '').replace(/^S\.N\.\s*\d+\s*•\s*/i, '').trim().toLowerCase();
+            const uLoginLower = String(user.loginId || '').trim().toLowerCase();
+            const uSnNum = parseInt(user.sn, 10);
+
+            return (appData.transactions || []).filter(t => {
+                if (!t || t.type === 'expense') return false;
+                if (t.userId && t.userId === user.id) return true;
+                if (Number.isInteger(uSnNum) && uSnNum > 0 && Number(t.memberSn) === uSnNum) return true;
+                const personLower = String(t.person || '').trim().toLowerCase();
+                if (uLoginLower && personLower.includes(uLoginLower)) return true;
+                if (uNameClean && uNameClean.length >= 3) {
+                    const strippedPerson = personLower
+                        .replace(/^s\.n\.\s*\d+\s*•\s*/i, '')
+                        .replace(/\([^)]*\)/g, '')
+                        .trim();
+                    if (strippedPerson === uNameClean) return true;
+                }
+                return false;
+            }).slice().sort((a, b) => {
+                const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
+                if (dateCmp !== 0) return dateCmp;
+                return String(b.id || '').localeCompare(String(a.id || ''));
+            });
+        }
+
+        function renderMyFeesView() {
+            if (!currentUser) return;
+            const cleanName = String(currentUser.name || '').replace(/^S\.N\.\s*\d+\s*•\s*/i, '').trim();
+            const metaLine = currentUser.sn
+                ? `${cleanName} • S.N. ${currentUser.sn} • ID: ${currentUser.loginId}`
+                : `${cleanName} • ID: ${currentUser.loginId}`;
+
+            const metaEl = document.getElementById('my-fees-member-meta');
+            if (metaEl) metaEl.textContent = metaLine;
+
+            const myTxs = getMyMemberTransactions(currentUser);
+            const totalPaid = myTxs.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+            const membershipTotal = myTxs
+                .filter(t => t.txCategory === 'membership')
+                .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+            const otherTotal = totalPaid - membershipTotal;
+
+            const totalEl = document.getElementById('my-fees-total-amount');
+            const memTotalEl = document.getElementById('my-fees-membership-total');
+            const otherTotalEl = document.getElementById('my-fees-other-total');
+            const countBadge = document.getElementById('my-fees-count-badge');
+            if (totalEl) totalEl.textContent = formatINR(totalPaid);
+            if (memTotalEl) memTotalEl.textContent = formatINR(membershipTotal);
+            if (otherTotalEl) otherTotalEl.textContent = formatINR(otherTotal);
+            if (countBadge) countBadge.textContent = `${myTxs.length} रसीद`;
+
+            const listEl = document.getElementById('my-fees-list');
+            if (!listEl) return;
+
+            if (myTxs.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-2xl p-6 text-center border border-slate-200 shadow-xs space-y-1.5">
+                        <p class="text-sm font-extrabold text-slate-700">अभी कोई जमा शुल्क दर्ज नहीं है</p>
+                        <p class="text-xs text-slate-500">जब आप सदस्यता शुल्क या सहयोग राशि जमा करेंगे, तब उसका पूरा विवरण व रसीद यहाँ दिखाई देगी।</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = myTxs.map(tx => {
+                const isMembership = tx.txCategory === 'membership';
+                const catBadgeClass = isMembership
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : 'bg-indigo-100 text-indigo-800 border-indigo-200';
+                const catLabel = isMembership ? 'सदस्यता शुल्क' : 'अन्य सहयोग';
+                const statusBadge = tx.verified !== false
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">सत्यापित ✓</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">सत्यापन लंबित</span>';
+
+                return `
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${catBadgeClass}">${catLabel}</span>
+                                    ${statusBadge}
+                                </div>
+                                <p class="text-xs font-extrabold text-slate-900 leading-snug">${escapeHtml(tx.purpose || 'सदस्यता शुल्क / सहयोग')}</p>
+                            </div>
+                            <p class="text-base font-mono font-extrabold text-emerald-700 shrink-0">+${formatINR(tx.amount)}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+                            <span><strong>तिथि:</strong> ${escapeHtml(formatDateHindi(tx.date) || '—')}</span>
+                            <span><strong>माध्यम:</strong> ${escapeHtml(tx.mode || '—')}</span>
+                            ${tx.receiptNo ? `<span><strong>रसीद:</strong> <span class="font-mono font-bold text-slate-700">${escapeHtml(tx.receiptNo)}</span></span>` : ''}
+                            ${tx.utr ? `<span><strong>UTR:</strong> <span class="font-mono text-slate-700">${escapeHtml(tx.utr)}</span></span>` : ''}
+                        </div>
+                        <div class="flex justify-end pt-0.5">
+                            <button type="button" onclick="openReceiptModal('${escapeHtml(tx.id)}')"
+                                class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-extrabold transition">
+                                रसीद देखें →
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== EVENT PHOTO GALLERY (FIRESTORE + LOCAL FALLBACK) ====================
+        let pendingGalleryPhotoDataUrl = '';
+        let activeGalleryPhotoId = null;
+
+        function compressGalleryImage(file, callback) {
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                return showToast('कृपया केवल सही फ़ोटो फ़ाइल (JPG/PNG) चुनें');
+            }
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                const img = new Image();
+                img.onload = function () {
+                    const encodeAt = (maxDim, quality) => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > h && w > maxDim) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else if (h >= w && h > maxDim) {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        return canvas.toDataURL('image/jpeg', quality);
+                    };
+
+                    let dataUrl = encodeAt(900, 0.72);
+                    if (dataUrl.length > 220000) {
+                        dataUrl = encodeAt(720, 0.58);
+                    }
+                    if (dataUrl.length > 240000) {
+                        dataUrl = encodeAt(560, 0.5);
+                    }
+                    if (dataUrl.length > 248000) {
+                        return showToast('फ़ोटो का आकार बहुत बड़ा है, कृपया छोटी फ़ोटो चुनें');
+                    }
+                    callback(dataUrl);
+                };
+                img.onerror = function () {
+                    showToast('फ़ोटो पढ़ने में त्रुटि हुई');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleGalleryFileChange(event) {
+            const file = event && event.target && event.target.files ? event.target.files[0] : null;
+            if (!file) {
+                pendingGalleryPhotoDataUrl = '';
+                const wrap = document.getElementById('gal-preview-wrap');
+                if (wrap) wrap.classList.add('hidden');
+                return;
+            }
+            compressGalleryImage(file, (dataUrl) => {
+                pendingGalleryPhotoDataUrl = dataUrl;
+                const wrap = document.getElementById('gal-preview-wrap');
+                const img = document.getElementById('gal-preview-img');
+                if (img) img.src = dataUrl;
+                if (wrap) wrap.classList.remove('hidden');
+            });
+        }
+
+        function openGalleryUploadModal() {
+            if (!isAdmin()) {
+                return showToast('फ़ोटो अपलोड करने का अधिकार केवल एडमिन / पदाधिकारी को है');
+            }
+            pendingGalleryPhotoDataUrl = '';
+            const form = document.getElementById('form-gallery-upload');
+            if (form) form.reset();
+            const wrap = document.getElementById('gal-preview-wrap');
+            if (wrap) wrap.classList.add('hidden');
+            const dateInput = document.getElementById('gal-date');
+            if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+            openModal('modal-gallery-upload');
+        }
+
+        function renderGalleryView() {
+            const adminMode = isAdmin();
+            const uploadBtn = document.getElementById('btn-gallery-upload');
+            if (uploadBtn) uploadBtn.classList.toggle('hidden', !adminMode);
+
+            const photos = (appData.gallery || []).slice().sort((a, b) => {
+                const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
+                if (dateCmp !== 0) return dateCmp;
+                return String(b.id || '').localeCompare(String(a.id || ''));
+            });
+
+            const subEl = document.getElementById('gallery-count-subtitle');
+            if (subEl) subEl.textContent = `कुल ${photos.length} कार्यक्रम फ़ोटो उपलब्ध`;
+
+            const grid = document.getElementById('gallery-grid');
+            if (!grid) return;
+
+            if (photos.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-2 bg-white rounded-2xl p-6 text-center border border-slate-200 shadow-xs space-y-2">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-extrabold text-slate-700">अभी गैलरी में कोई फ़ोटो उपलब्ध नहीं है</p>
+                        <p class="text-xs text-slate-500">${adminMode ? 'ऊपर "+ फ़ोटो अपलोड करें" बटन दबाकर समिति के कार्यक्रमों की फ़ोटो जोड़ें।' : 'समिति द्वारा कार्यक्रमों की फ़ोटो अपलोड होते ही यहाँ दिखाई देंगी।'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = photos.map(photo => `
+                <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-xs flex flex-col">
+                    <button type="button" onclick="openGalleryViewer('${escapeHtml(photo.id)}')" class="w-full text-left focus:outline-none">
+                        <div class="aspect-[4/3] bg-slate-100 overflow-hidden">
+                            <img src="${escapeHtml(photo.imageData)}" alt="${escapeHtml(photo.caption || 'कार्यक्रम फ़ोटो')}" loading="lazy"
+                                class="w-full h-full object-cover hover:scale-[1.03] transition duration-200">
+                        </div>
+                        <div class="p-2.5 space-y-1">
+                            <p class="text-xs font-extrabold text-slate-900 line-clamp-2 leading-snug">${escapeHtml(photo.caption || 'समिति कार्यक्रम')}</p>
+                            <p class="text-[10.5px] font-semibold text-slate-500">${escapeHtml(formatDateHindi(photo.date) || '')}</p>
+                        </div>
+                    </button>
+                    ${adminMode ? `
+                        <div class="px-2.5 pb-2.5 mt-auto">
+                            <button type="button" onclick="deleteGalleryPhoto('${escapeHtml(photo.id)}')"
+                                class="w-full py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10.5px] font-extrabold transition">
+                                हटाएँ
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function openGalleryViewer(photoId) {
+            const photo = (appData.gallery || []).find(p => p.id === photoId);
+            if (!photo) return;
+            activeGalleryPhotoId = photo.id;
+            const img = document.getElementById('gal-viewer-img');
+            const cap = document.getElementById('gal-viewer-caption');
+            const dt = document.getElementById('gal-viewer-date');
+            const up = document.getElementById('gal-viewer-uploader');
+            const delBtn = document.getElementById('btn-gal-viewer-delete');
+
+            if (img) img.src = photo.imageData;
+            if (cap) cap.textContent = photo.caption || 'समिति कार्यक्रम';
+            if (dt) dt.textContent = photo.date ? `तिथि: ${formatDateHindi(photo.date)}` : '';
+            if (up) up.textContent = photo.uploadedBy ? `अपलोड: ${photo.uploadedBy}` : '';
+            if (delBtn) delBtn.classList.toggle('hidden', !isAdmin());
+
+            openModal('modal-gallery-viewer');
+        }
+
+        function deleteActiveGalleryPhoto() {
+            if (!activeGalleryPhotoId) return;
+            const targetId = activeGalleryPhotoId;
+            closeModal('modal-gallery-viewer');
+            deleteGalleryPhoto(targetId);
+        }
+
+        function deleteGalleryPhoto(photoId) {
+            if (!isAdmin()) return;
+            const target = (appData.gallery || []).find(p => p.id === photoId);
+            if (!target) return;
+            showConfirmModal('क्या आप इस फ़ोटो को गैलरी से हटाना चाहते हैं?', () => {
+                appData.gallery = (appData.gallery || []).filter(p => p.id !== photoId);
+                recordAuditLog('GALLERY_DELETE', `गैलरी से फ़ोटो हटाई गई: ${target.caption || target.id}`);
+                saveData();
+                if (currentView === 'gallery') renderGalleryView();
+                if (currentView === 'dashboard') renderDashboard();
+                showToast('फ़ोटो गैलरी से हटा दी गई');
+            });
+        }
+
+        const galleryUploadForm = document.getElementById('form-gallery-upload');
+        if (galleryUploadForm) {
+            galleryUploadForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!isAdmin()) return showToast('फ़ोटो अपलोड करने का अधिकार केवल एडमिन को है');
+                if (!pendingGalleryPhotoDataUrl) {
+                    return showToast('कृपया पहले कोई फ़ोटो चुनें');
+                }
+                const caption = (document.getElementById('gal-caption').value || '').trim();
+                const dateVal = (document.getElementById('gal-date').value || '').trim() || new Date().toISOString().slice(0, 10);
+                if (!caption) {
+                    return showToast('कृपया फ़ोटो का विवरण दर्ज करें');
+                }
+                if (!Array.isArray(appData.gallery)) appData.gallery = [];
+                const uploaderName = currentUser
+                    ? String(currentUser.name || '').replace(/^S\.N\.\s*\d+\s*•\s*/i, '').trim()
+                    : 'एडमिन';
+                const newPhoto = {
+                    id: 'gal_' + Date.now(),
+                    imageData: pendingGalleryPhotoDataUrl,
+                    caption: caption,
+                    date: dateVal,
+                    uploadedBy: uploaderName
+                };
+                appData.gallery.unshift(newPhoto);
+                recordAuditLog('GALLERY_UPLOAD', `गैलरी में नई फ़ोटो अपलोड हुई: ${caption}`);
+                saveData();
+                pendingGalleryPhotoDataUrl = '';
+                closeModal('modal-gallery-upload');
+                renderGalleryView();
+                if (currentView === 'dashboard') renderDashboard();
+                showToast('फ़ोटो गैलरी में सफलतापूर्वक अपलोड हो गई ✓');
+            });
         }
 
         // ==================== INIT ====================

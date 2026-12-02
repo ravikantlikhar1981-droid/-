@@ -523,11 +523,46 @@ data class AuditLogDoc(
     )
 }
 
+@Keep
+@IgnoreExtraProperties
+data class GalleryPhotoDoc(
+    @DocumentId val id: String = "",
+    val visibility: String = "community",
+    val imageData: String = "",
+    val caption: String = "",
+    val date: String = "",
+    val uploadedBy: String = "",
+    val createdBy: String = "",
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+) {
+    fun toCreateMap(uid: String): Map<String, Any> = mapOf(
+        "visibility" to "community",
+        "imageData" to imageData.take(250000),
+        "caption" to caption.take(400),
+        "date" to date.take(40),
+        "uploadedBy" to uploadedBy.take(160),
+        "createdBy" to uid,
+        "createdAt" to FieldValue.serverTimestamp(),
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
+
+    fun toUpdateMap(): Map<String, Any> = mapOf(
+        "visibility" to "community",
+        "imageData" to imageData.take(250000),
+        "caption" to caption.take(400),
+        "date" to date.take(40),
+        "uploadedBy" to uploadedBy.take(160),
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
+}
+
 data class PortalCloudState(
     val config: PortalConfigDoc? = null,
     val notices: List<NoticeDoc> = emptyList(),
     val committee: List<CommitteeMemberDoc> = emptyList(),
     val customTabs: List<CustomTabDoc> = emptyList(),
+    val gallery: List<GalleryPhotoDoc> = emptyList(),
     val members: List<MemberRecordDoc> = emptyList(),
     val transactions: List<TransactionRecordDoc> = emptyList(),
     val students: List<StudentRecordDoc> = emptyList(),
@@ -739,6 +774,18 @@ data class PortalCloudState(
                     put("actionType", log.actionType)
                     put("summary", log.summary)
                     put("timestampIso", log.timestampIso)
+                })
+            }
+        })
+
+        root.put("gallery", JSONArray().apply {
+            gallery.sortedWith(compareByDescending<GalleryPhotoDoc> { it.date }.thenByDescending { it.id }).forEach { photo ->
+                put(JSONObject().apply {
+                    put("id", photo.id)
+                    put("imageData", photo.imageData)
+                    put("caption", photo.caption)
+                    put("date", photo.date)
+                    put("uploadedBy", photo.uploadedBy)
                 })
             }
         })
