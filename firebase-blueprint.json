@@ -45,6 +45,7 @@
         "allowOldMemberSn": { "type": "boolean" },
         "paymentInfo": { "type": "object" },
         "openingBalances": { "type": "object" },
+        "feeCollectionWindow": { "type": "object" },
         "updatedBy": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -306,6 +307,45 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["visibility", "imageData", "caption", "date", "uploadedBy", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PendingMemberFee": {
+      "title": "PendingMemberFee",
+      "description": "Member-submitted fee payment awaiting Treasurer/Admin verification",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "memberSn": { "type": "string" },
+        "memberName": { "type": "string" },
+        "memberLoginId": { "type": "string" },
+        "feeType": { "type": "string" },
+        "txCategory": { "type": "string", "enum": ["membership", "other"] },
+        "amount": { "type": "number" },
+        "mode": { "type": "string" },
+        "utr": { "type": "string" },
+        "submittedAt": { "type": "string" },
+        "windowOpenedAt": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "verified"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "memberId",
+        "memberSn",
+        "memberName",
+        "memberLoginId",
+        "feeType",
+        "txCategory",
+        "amount",
+        "mode",
+        "utr",
+        "submittedAt",
+        "windowOpenedAt",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -360,6 +400,10 @@
     "/gallery/{photoId}": {
       "schema": { "$ref": "#/entities/GalleryPhoto" },
       "description": "Community event gallery photos readable by signed-in members and managed by admins"
+    },
+    "/pendingMemberFees/{feeId}": {
+      "schema": { "$ref": "#/entities/PendingMemberFee" },
+      "description": "Member-submitted fee payments awaiting Treasurer/Admin verification"
     }
   }
 }

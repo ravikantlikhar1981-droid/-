@@ -71,9 +71,10 @@ class PortalViewModel(
     }
 
     private val auditLogsFlow = repository.observeAuditLogs(uid, isBootstrappedAdmin)
+    private val pendingMemberFeesFlow = repository.observePendingMemberFees(uid, isBootstrappedAdmin)
 
     val uiState: StateFlow<UiState<PortalCloudState>> =
-        combine(publicFlow, scopedFlow, auditLogsFlow) { pub, scoped, auditLogs ->
+        combine(publicFlow, scopedFlow, auditLogsFlow, pendingMemberFeesFlow) { pub, scoped, auditLogs, pendingFees ->
             val hasRemote = pub.config != null ||
                 pub.notices.isNotEmpty() ||
                 pub.committee.isNotEmpty() ||
@@ -84,7 +85,8 @@ class PortalViewModel(
                 scoped.students.isNotEmpty() ||
                 scoped.biodata.isNotEmpty() ||
                 scoped.passwordResetRequests.isNotEmpty() ||
-                auditLogs.isNotEmpty()
+                auditLogs.isNotEmpty() ||
+                pendingFees.isNotEmpty()
 
             UiState.Success(
                 PortalCloudState(
@@ -99,6 +101,7 @@ class PortalViewModel(
                     biodata = scoped.biodata,
                     passwordResetRequests = scoped.passwordResetRequests,
                     auditLogs = auditLogs,
+                    pendingMemberFees = pendingFees,
                     googleUid = uid,
                     googleEmail = currentUser.email ?: "",
                     googleDisplayName = currentUser.displayName ?: "समिति सदस्य",

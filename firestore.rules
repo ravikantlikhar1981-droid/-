@@ -83,6 +83,16 @@ service cloud.firestore {
         && (!('qrImage' in m) || isBoundedString(m.qrImage, 0, 200000));
     }
 
+    function isValidFeeCollectionWindowMap(m) {
+      return m is map
+        && m.keys().hasOnly(['isOpen', 'amount', 'message', 'openedAt', 'verifiedMemberIds'])
+        && (!('isOpen' in m) || m.isOpen is bool)
+        && (!('amount' in m) || (m.amount is number && m.amount >= 0 && m.amount <= 10000000))
+        && (!('message' in m) || isBoundedString(m.message, 0, 1000))
+        && (!('openedAt' in m) || isBoundedString(m.openedAt, 0, 60))
+        && (!('verifiedMemberIds' in m) || (m.verifiedMemberIds is list && m.verifiedMemberIds.size() <= 500));
+    }
+
     function isValidPortalConfig(data) {
       return data.keys().hasAll([
           'configId', 'officeAddress', 'nextMemberSeq', 'nextMatrimonySeq',
@@ -96,7 +106,7 @@ service cloud.firestore {
           'matrimonyOpen', 'membershipOpen', 'studentOpen',
           'studentSession', 'studentDeadline', 'studentNote',
           'lastOfflineSn', 'allowOldMemberSn', 'paymentInfo', 'openingBalances',
-          'updatedBy', 'createdAt', 'updatedAt'
+          'feeCollectionWindow', 'updatedBy', 'createdAt', 'updatedAt'
         ])
         && data.configId == 'main'
         && isBoundedString(data.officeAddress, 0, 500)
@@ -112,6 +122,7 @@ service cloud.firestore {
         && data.allowOldMemberSn is bool
         && isValidPaymentInfoMap(data.paymentInfo)
         && data.openingBalances is map && data.openingBalances.size() <= 30
+        && (!('feeCollectionWindow' in data) || isValidFeeCollectionWindowMap(data.feeCollectionWindow))
         && isBoundedString(data.updatedBy, 1, 128)
         && isValidTimestamp(data.createdAt)
         && isValidTimestamp(data.updatedAt);
@@ -311,6 +322,34 @@ service cloud.firestore {
         && isValidTimestamp(data.updatedAt);
     }
 
+    function isValidPendingMemberFee(data) {
+      return data.keys().hasAll([
+          'userId', 'memberId', 'memberSn', 'memberName', 'memberLoginId',
+          'feeType', 'txCategory', 'amount', 'mode', 'utr',
+          'submittedAt', 'windowOpenedAt', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'memberId', 'memberSn', 'memberName', 'memberLoginId',
+          'feeType', 'txCategory', 'amount', 'mode', 'utr',
+          'submittedAt', 'windowOpenedAt', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.userId, 1, 128)
+        && isBoundedString(data.memberId, 1, 80)
+        && isBoundedString(data.memberSn, 0, 40)
+        && isBoundedString(data.memberName, 1, 160)
+        && isBoundedString(data.memberLoginId, 0, 60)
+        && isBoundedString(data.feeType, 1, 120)
+        && data.txCategory in ['membership', 'other']
+        && data.amount is number && data.amount >= 1 && data.amount <= 10000000
+        && isBoundedString(data.mode, 1, 60)
+        && isBoundedString(data.utr, 0, 120)
+        && isBoundedString(data.submittedAt, 1, 60)
+        && isBoundedString(data.windowOpenedAt, 0, 60)
+        && data.status in ['pending', 'verified']
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
     // ==================== COLLECTION RULES ====================
 
     match /users/{userId} {
@@ -368,7 +407,7 @@ service cloud.firestore {
           'matrimonyOpen', 'membershipOpen', 'studentOpen',
           'studentSession', 'studentDeadline', 'studentNote',
           'lastOfflineSn', 'allowOldMemberSn', 'paymentInfo', 'openingBalances',
-          'updatedBy', 'updatedAt'
+          'feeCollectionWindow', 'updatedBy', 'updatedAt'
         ]);
       allow delete: if isBootstrappedAdmin() && configId == 'main';
     }
@@ -567,6 +606,26 @@ service cloud.firestore {
           'imageData', 'caption', 'date', 'uploadedBy', 'visibility', 'updatedAt'
         ]);
       allow delete: if isValidId(photoId) && isAdmin();
+    }
+
+    match /pendingMemberFees/{feeId} {
+      allow get: if isValidId(feeId) && isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(feeId)
+        && isSignedIn()
+        && isValidPendingMemberFee(incoming())
+        && ((incoming().userId == request.auth.uid && incoming().status == 'pending') || isAdmin());
+      allow update: if isValidId(feeId)
+        && isAdmin()
+        && isValidPendingMemberFee(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'feeType', 'txCategory', 'amount', 'mode', 'utr', 'status', 'updatedAt'
+        ]);
+      allow delete: if isValidId(feeId)
+        && isSignedIn()
+        && (existing().userId == request.auth.uid || isAdmin());
     }
   }
 }

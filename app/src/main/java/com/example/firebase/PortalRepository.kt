@@ -249,6 +249,17 @@ class PortalRepository(
         }
     }
 
+    fun observePendingMemberFees(uid: String, isAdmin: Boolean): Flow<List<PendingMemberFeeDoc>> {
+        val query = if (isAdmin) {
+            firestore.collection("pendingMemberFees")
+        } else {
+            firestore.collection("pendingMemberFees").whereEqualTo("userId", uid)
+        }
+        return query.snapshots().map { querySnap ->
+            querySnap.documents.map { doc -> parsePendingMemberFee(doc) }
+        }
+    }
+
     suspend fun createAuditLog(jsonPayload: String): Result<Unit> {
         val uid = requireUserId()
         val obj = try {
@@ -305,6 +316,7 @@ class PortalRepository(
             syncTransactionsDiff(root.optJSONArray("transactions"), currentCloud.transactions, uid, isAdmin)
             syncStudentsDiff(root.optJSONArray("students"), currentCloud.students, uid, isAdmin)
             syncBiodataDiff(root.optJSONArray("biodata"), currentCloud.biodata, uid, isAdmin)
+            syncPendingMemberFeesDiff(root.optJSONArray("pendingMemberFees"), currentCloud.pendingMemberFees, uid, isAdmin)
 
             Result.success(Unit)
         } catch (e: CancellationException) {
@@ -322,6 +334,7 @@ class PortalRepository(
     ) {
         val paymentObj = root.optJSONObject("paymentInfo")
         val openingObj = root.optJSONObject("openingBalances")
+        val feeWinObj = root.optJSONObject("feeCollectionWindow")
         val matWin = root.optJSONObject("matrimonyWindow")
         val memWin = root.optJSONObject("membershipWindow")
         val stuWin = root.optJSONObject("studentWindow")
@@ -343,6 +356,7 @@ class PortalRepository(
             allowOldMemberSn = snCfg?.optBoolean("allowOldMemberSn", true) ?: (existingConfig?.allowOldMemberSn ?: true),
             paymentInfo = jsonObjectToMap(paymentObj),
             openingBalances = jsonObjectToMap(openingObj),
+            feeCollectionWindow = if (feeWinObj != null) jsonObjectToMap(feeWinObj) else (existingConfig?.feeCollectionWindow ?: emptyMap()),
             updatedBy = uid
         )
 
@@ -359,7 +373,8 @@ class PortalRepository(
             existingConfig.lastOfflineSn != incoming.lastOfflineSn ||
             existingConfig.allowOldMemberSn != incoming.allowOldMemberSn ||
             sanitizePaymentInfo(existingConfig.paymentInfo) != sanitizePaymentInfo(incoming.paymentInfo) ||
-            sanitizeOpeningBalances(existingConfig.openingBalances) != sanitizeOpeningBalances(incoming.openingBalances)
+            sanitizeOpeningBalances(existingConfig.openingBalances) != sanitizeOpeningBalances(incoming.openingBalances) ||
+            sanitizeFeeCollectionWindow(existingConfig.feeCollectionWindow) != sanitizeFeeCollectionWindow(incoming.feeCollectionWindow)
 
         if (!changed) return
 
@@ -845,6 +860,63 @@ class PortalRepository(
         }
     }
 
+    private suspend fun syncPendingMemberFeesDiff(
+        array: JSONArray?,
+        existingList: List<PendingMemberFeeDoc>,
+        uid: String,
+        isAdmin: Boolean
+    ) {
+        if (array == null) return
+        val existingById = existingList.associateBy { it.id }
+        val seenIds = mutableSetOf<String>()
+
+        for (i in 0 until array.length()) {
+            val obj = array.optJSONObject(i) ?: continue
+            val docId = sanitizeDocId(obj.optString("id", "pf_${i + 1}"), "pf")
+            val ownerUid = obj.optString("cloudOwnerUid", "").ifBlank { uid }
+            if (!isAdmin && ownerUid != uid) continue
+            seenIds.add(docId)
+
+            val incoming = PendingMemberFeeDoc(
+                id = docId,
+                userId = ownerUid,
+                memberId = obj.optString("memberId", "").ifBlank { ownerUid },
+                memberSn = obj.optString("memberSn", ""),
+                memberName = obj.optString("memberName", "सदस्य"),
+                memberLoginId = obj.optString("memberLoginId", ""),
+                feeType = obj.optString("feeType", "वार्षिक सदस्यता शुल्क"),
+                txCategory = obj.optString("txCategory", "membership"),
+                amount = obj.optDouble("amount", 500.0).coerceIn(1.0, 10000000.0),
+                mode = obj.optString("mode", "UPI"),
+                utr = obj.optString("utr", ""),
+                submittedAt = obj.optString("submittedAt", ""),
+                windowOpenedAt = obj.optString("windowOpenedAt", ""),
+                status = obj.optString("status", "pending")
+            )
+
+            val prev = existingById[docId]
+            val docRef = firestore.collection("pendingMemberFees").document(docId)
+            if (prev == null) {
+                docRef.set(incoming.toCreateMap(if (isAdmin) ownerUid else uid, isAdmin)).await()
+            } else if (
+                isAdmin && (
+                    prev.feeType != incoming.feeType ||
+                    prev.txCategory != incoming.txCategory ||
+                    prev.amount != incoming.amount ||
+                    prev.mode != incoming.mode ||
+                    prev.utr != incoming.utr ||
+                    prev.status != incoming.status
+                )
+            ) {
+                docRef.update(incoming.toUpdateMap()).await()
+            }
+        }
+
+        existingList.filter { it.id !in seenIds && (isAdmin || it.userId == uid) }.forEach { removed ->
+            firestore.collection("pendingMemberFees").document(removed.id).delete().await()
+        }
+    }
+
     // ==================== SAFE DOCUMENT PARSERS ====================
 
     private fun parsePortalConfig(doc: DocumentSnapshot): PortalConfigDoc {
@@ -853,6 +925,8 @@ class PortalRepository(
         val paymentInfo = data["paymentInfo"] as? Map<String, Any?> ?: emptyMap()
         @Suppress("UNCHECKED_CAST")
         val openingBalances = data["openingBalances"] as? Map<String, Any?> ?: emptyMap()
+        @Suppress("UNCHECKED_CAST")
+        val feeCollectionWindow = data["feeCollectionWindow"] as? Map<String, Any?> ?: emptyMap()
 
         return PortalConfigDoc(
             id = doc.id,
@@ -870,6 +944,7 @@ class PortalRepository(
             allowOldMemberSn = data["allowOldMemberSn"] as? Boolean ?: true,
             paymentInfo = paymentInfo,
             openingBalances = openingBalances,
+            feeCollectionWindow = feeCollectionWindow,
             updatedBy = data["updatedBy"] as? String ?: ""
         )
     }
@@ -979,6 +1054,26 @@ class PortalRepository(
         )
     }
 
+    private fun parsePendingMemberFee(doc: DocumentSnapshot): PendingMemberFeeDoc {
+        val data = doc.getData(DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) ?: emptyMap()
+        return PendingMemberFeeDoc(
+            id = doc.id,
+            userId = data["userId"] as? String ?: "",
+            memberId = data["memberId"] as? String ?: "",
+            memberSn = data["memberSn"] as? String ?: "",
+            memberName = data["memberName"] as? String ?: "",
+            memberLoginId = data["memberLoginId"] as? String ?: "",
+            feeType = data["feeType"] as? String ?: "वार्षिक सदस्यता शुल्क",
+            txCategory = data["txCategory"] as? String ?: "membership",
+            amount = (data["amount"] as? Number)?.toDouble() ?: 500.0,
+            mode = data["mode"] as? String ?: "UPI",
+            utr = data["utr"] as? String ?: "",
+            submittedAt = data["submittedAt"] as? String ?: "",
+            windowOpenedAt = data["windowOpenedAt"] as? String ?: "",
+            status = data["status"] as? String ?: "pending"
+        )
+    }
+
     private fun jsonObjectToMap(obj: JSONObject?): Map<String, Any?> {
         if (obj == null) return emptyMap()
         val map = mutableMapOf<String, Any?>()
@@ -989,9 +1084,26 @@ class PortalRepository(
             if (v == null || v == JSONObject.NULL) continue
             map[k] = when (v) {
                 is JSONObject -> jsonObjectToMap(v)
+                is JSONArray -> jsonArrayToList(v)
                 else -> v
             }
         }
         return map
+    }
+
+    private fun jsonArrayToList(arr: JSONArray): List<Any?> {
+        val list = mutableListOf<Any?>()
+        for (i in 0 until arr.length()) {
+            val v = arr.opt(i)
+            if (v == null || v == JSONObject.NULL) continue
+            list.add(
+                when (v) {
+                    is JSONObject -> jsonObjectToMap(v)
+                    is JSONArray -> jsonArrayToList(v)
+                    else -> v
+                }
+            )
+        }
+        return list
     }
 }

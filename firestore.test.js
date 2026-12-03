@@ -700,5 +700,152 @@ test("Gallery photos enforce community read, admin-only write/delete, and strict
   await assertSucceeds(admin.collection("gallery").doc("g1").delete());
 });
 
+function validPendingMemberFeePayload(uid, overrides = {}) {
+  return {
+    userId: uid,
+    memberId: "u3",
+    memberSn: "190",
+    memberName: "अमित कुमार कोस्टा",
+    memberLoginId: "NYKSS-1003",
+    feeType: "वार्षिक सदस्यता शुल्क",
+    txCategory: "membership",
+    amount: 500,
+    mode: "UPI",
+    utr: "UPI9988776655",
+    submittedAt: "2026-12-02T10:00:00.000Z",
+    windowOpenedAt: "2026-12-02T09:00:00.000Z",
+    status: "pending",
+    createdAt: pastDate(5000),
+    updatedAt: pastDate(5000),
+    ...overrides,
+  };
+}
 
+test("PortalConfig feeCollectionWindow updates validate strictly and block non-admins", async () => {
+  const admin = adminDb();
+  const alice = userDb("alice");
 
+  await assertSucceeds(
+    admin.collection("portal_config").doc("main").set({
+      ...validPortalConfigPayload("admin_uid"),
+      feeCollectionWindow: {
+        isOpen: true,
+        amount: 500,
+        message: "वार्षिक सदस्यता शुल्क जमा करें",
+        openedAt: "2026-12-02T09:00:00.000Z",
+        verifiedMemberIds: ["u3"],
+      },
+    })
+  );
+
+  // Member can read feeCollectionWindow via portal_config/main but cannot update it
+  await assertSucceeds(alice.collection("portal_config").doc("main").get());
+  await assertFails(
+    alice.collection("portal_config").doc("main").update({
+      feeCollectionWindow: {
+        isOpen: false,
+        amount: 0,
+        message: "hacked",
+        openedAt: "",
+        verifiedMemberIds: [],
+      },
+      updatedBy: "alice",
+      updatedAt: pastDate(1000),
+    })
+  );
+
+  // Admin update with invalid ghost key or negative amount in feeCollectionWindow is denied
+  await assertFails(
+    admin.collection("portal_config").doc("main").update({
+      feeCollectionWindow: {
+        isOpen: true,
+        amount: -100,
+        message: "bad",
+        openedAt: "",
+        verifiedMemberIds: [],
+      },
+      updatedBy: "admin_uid",
+      updatedAt: pastDate(1000),
+    })
+  );
+  await assertFails(
+    admin.collection("portal_config").doc("main").update({
+      feeCollectionWindow: {
+        isOpen: true,
+        amount: 500,
+        message: "ok",
+        openedAt: "",
+        verifiedMemberIds: [],
+        hackedKey: true,
+      },
+      updatedBy: "admin_uid",
+      updatedAt: pastDate(1000),
+    })
+  );
+});
+
+test("PendingMemberFees enforce owner create pending-only, cross-user isolation, and admin verify/delete", async () => {
+  const unauth = unauthDb();
+  const alice = userDb("alice");
+  const bob = userDb("bob");
+  const admin = adminDb();
+
+  // Unauthenticated denied
+  await assertFails(unauth.collection("pendingMemberFees").doc("pf1").set(validPendingMemberFeePayload("alice")));
+  await assertFails(unauth.collection("pendingMemberFees").get());
+
+  // Member creates valid pending payment
+  await assertSucceeds(alice.collection("pendingMemberFees").doc("pf1").set(validPendingMemberFeePayload("alice")));
+
+  // Member cannot create pre-verified payment, spoof userId, set 0 amount, or add ghost fields
+  await assertFails(
+    alice.collection("pendingMemberFees").doc("pf2").set(
+      validPendingMemberFeePayload("alice", { status: "verified" })
+    )
+  );
+  await assertFails(
+    alice.collection("pendingMemberFees").doc("pf3").set(
+      validPendingMemberFeePayload("bob")
+    )
+  );
+  await assertFails(
+    alice.collection("pendingMemberFees").doc("pf4").set(
+      validPendingMemberFeePayload("alice", { amount: 0 })
+    )
+  );
+  await assertFails(
+    alice.collection("pendingMemberFees").doc("pf5").set(
+      validPendingMemberFeePayload("alice", { ghostField: "x" })
+    )
+  );
+
+  // Member can list own pending fees via Kotlin-aligned query; unfiltered list fails
+  await assertSucceeds(alice.collection("pendingMemberFees").where("userId", "==", "alice").get());
+  await assertFails(alice.collection("pendingMemberFees").get());
+
+  // Cross-user read & member self-verify denied
+  await assertFails(bob.collection("pendingMemberFees").doc("pf1").get());
+  await assertFails(
+    alice.collection("pendingMemberFees").doc("pf1").update({
+      status: "verified",
+      updatedAt: pastDate(1000),
+    })
+  );
+
+  // Bootstrapped admin can list all, update status, and delete after approval
+  await assertSucceeds(admin.collection("pendingMemberFees").get());
+  await assertSucceeds(
+    admin.collection("pendingMemberFees").doc("pf1").update({
+      status: "verified",
+      updatedAt: pastDate(1000),
+    })
+  );
+  await assertFails(
+    admin.collection("pendingMemberFees").doc("pf1").update({
+      memberId: "tampered",
+      status: "verified",
+      updatedAt: pastDate(500),
+    })
+  );
+  await assertSucceeds(admin.collection("pendingMemberFees").doc("pf1").delete());
+});

@@ -358,6 +358,17 @@
             background-color: #2B121D !important;
             border-color: #881337 !important;
         }
+        body.dark-theme .member-fee-due-card {
+            background-color: rgba(136, 19, 55, 0.35) !important;
+            border-color: #FB7185 !important;
+        }
+        @keyframes feeNotifyGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); transform: scale(1); }
+            50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); transform: scale(1.03); }
+        }
+        .fee-notify-glow {
+            animation: feeNotifyGlow 1.7s ease-in-out infinite;
+        }
         body.dark-theme .bg-amber-50,
         body.dark-theme .bg-amber-50\/90 {
             background-color: #2A1E0C !important;
@@ -848,7 +859,7 @@
                             </div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    <h3 class="text-[13.5px] font-extrabold text-indigo-950 leading-tight">सदस्यता शुल्क एवं आवेदन</h3>
+                                    <h3 class="text-[13.5px] font-extrabold text-indigo-950 leading-tight">सदस्यता के लिए आवेदन करें</h3>
                                     <span id="public-mem-badge" class="px-1.5 py-0.5 rounded bg-indigo-100 text-[#1E3A8A] text-[9.5px] font-extrabold">नई सदस्यता</span>
                                 </div>
                                 <p id="public-mem-sub" class="text-[11px] text-indigo-900/85 mt-0.5">ऑनलाइन शुल्क जमा कर संगठन के सदस्य बनें</p>
@@ -1241,7 +1252,7 @@
                         </div>
                     </div>
 
-                    <!-- ADMIN-ONLY 2x2 SUMMARY BOX (Matches Sketch 1: कोष | कुल सदस्य / वै. प्रो. | छात्र) -->
+                    <!-- ADMIN-ONLY 2x2 SUMMARY BOX (कुल धनराशि | कुल सदस्य / वैवाहिक पंजीयन | छात्र छात्रा रजिस्ट्रेशन) -->
                     <div id="admin-summary-card" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-indigo-200">
                         <div class="flex items-center justify-between mb-3">
                             <h2 class="text-xs font-extrabold text-indigo-900 uppercase tracking-wider">समिति का सारांश</h2>
@@ -1249,19 +1260,19 @@
                         </div>
                         <div class="grid grid-cols-2 gap-2.5">
                             <button type="button" onclick="openView('accounts')" class="rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 p-3 text-center transition">
-                                <p class="text-xs font-extrabold text-emerald-800">कोष</p>
+                                <p class="text-[11.5px] font-extrabold text-emerald-800 leading-tight">कुल धनराशि</p>
                                 <p id="stat-balance" class="text-base font-extrabold text-emerald-950 mt-0.5 font-mono">₹0</p>
                             </button>
                             <button type="button" onclick="openView('members')" class="rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 p-3 text-center transition">
-                                <p class="text-xs font-extrabold text-indigo-800">कुल सदस्य</p>
+                                <p class="text-[11.5px] font-extrabold text-indigo-800 leading-tight">कुल सदस्य</p>
                                 <p id="stat-members" class="text-base font-extrabold text-indigo-950 mt-0.5 font-mono">0</p>
                             </button>
                             <button type="button" onclick="openView('matrimony')" class="rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 p-3 text-center transition">
-                                <p class="text-xs font-extrabold text-rose-800">वै. प्रो.</p>
+                                <p class="text-[11.5px] font-extrabold text-rose-800 leading-tight">वैवाहिक पंजीयन</p>
                                 <p id="stat-biodata" class="text-base font-extrabold text-rose-950 mt-0.5 font-mono">0</p>
                             </button>
                             <button type="button" onclick="openView('students')" class="rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 p-3 text-center transition">
-                                <p class="text-xs font-extrabold text-teal-800">छात्र</p>
+                                <p class="text-[11.5px] font-extrabold text-teal-800 leading-tight">छात्र छात्रा रजिस्ट्रेशन</p>
                                 <p id="stat-students" class="text-base font-extrabold text-teal-950 mt-0.5 font-mono">0</p>
                             </button>
                         </div>
@@ -1278,6 +1289,19 @@
                             </div>
                         </div>
                         <span class="text-[11px] font-extrabold text-emerald-800 shrink-0">जाँचें →</span>
+                    </button>
+
+                    <!-- Admin Quick Alert for Pending Member Fee Submissions -->
+                    <button id="dash-pending-member-fees-banner" type="button" onclick="openView('admin-fee-notify')"
+                        class="hidden w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-400 rounded-2xl p-3 flex items-center justify-between gap-2 text-left shadow-sm transition">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0" id="dash-pending-member-fees-count">0</span>
+                            <div>
+                                <p class="text-xs font-extrabold text-emerald-950">सदस्यों द्वारा जमा शुल्क वेरिफिकेशन लंबित है</p>
+                                <p class="text-[10.5px] text-emerald-800">1-क्लिक में वेरीफाई कर आय-व्यय में जोड़ें</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-extrabold text-emerald-800 shrink-0">वेरीफाई करें →</span>
                     </button>
 
                     <!-- Admin Quick Alert for Pending Membership Fee Verification -->
@@ -1313,7 +1337,7 @@
                         <span class="text-[11px] font-bold text-rose-800 shrink-0">जाँचें →</span>
                     </button>
 
-                    <!-- 2x3 MODULE BUTTON GRID (Matches Sketch 1 exact order) -->
+                    <!-- ADMIN SINGLE-COLUMN STACKED LIST (EXACT 8 TABS ORDER) -->
                     <div>
                         <div class="flex items-center justify-between mb-2.5 px-0.5">
                             <h2 id="dash-modules-heading" class="text-sm font-extrabold text-slate-800">प्रबंधन मॉड्यूल</h2>
@@ -1323,118 +1347,31 @@
                             </button>
                         </div>
 
-                        <div id="dashboard-grid" class="grid grid-cols-2 gap-3">
-                            <!-- Row 1 Left: आय - व्यय -->
-                            <button id="card-accounts" type="button" onclick="openView('accounts')" class="dashboard-card text-left flex items-center gap-3 min-h-[76px]">
-                                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                                        <line x1="2" y1="10" x2="22" y2="10"></line>
-                                    </svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-tight">आय - व्यय</h3>
-                                    <p class="text-[10.5px] text-slate-500 mt-0.5 truncate">हिसाब, शुल्क व बिल</p>
-                                </div>
-                            </button>
-
-                            <!-- Row 1 Right: विवाह पंजीकरण (ADMIN ONLY) -->
-                            <button id="card-matrimony" type="button" onclick="openView('matrimony')" class="dashboard-card text-left flex items-center gap-3 min-h-[76px]">
-                                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                                    </svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-tight">विवाह पंजीकरण</h3>
-                                    <p class="text-[10.5px] text-slate-500 mt-0.5 truncate">बायोडाटा व सत्यापन</p>
-                                </div>
-                            </button>
-
-                            <!-- Row 2 Left: छात्र - छात्रा (ADMIN ONLY) -->
-                            <button id="card-students" type="button" onclick="openView('students')" class="dashboard-card text-left flex items-center gap-3 min-h-[76px]">
-                                <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-                                        <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-                                    </svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1">
-                                        <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-tight">छात्र - छात्रा</h3>
-                                    </div>
-                                    <span id="dash-student-status-pill" class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9.5px] font-extrabold"></span>
-                                </div>
-                            </button>
-
-                            <!-- Row 2 Right: सदस्य निर्देशिका (ADMIN ONLY) -->
-                            <button id="card-members" type="button" onclick="openView('members')" class="dashboard-card text-left flex items-center gap-3 min-h-[76px]">
-                                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                        <circle cx="9" cy="7" r="4"></circle>
-                                    </svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-tight">सदस्य निर्देशिका</h3>
-                                        <span id="card-members-reset-badge" class="hidden px-1.5 py-0.5 rounded-full bg-[#EA580C] text-white text-[9.5px] font-extrabold leading-none">0</span>
-                                    </div>
-                                    <p class="text-[10.5px] text-slate-500 mt-0.5 truncate">ID, सूची व पासवर्ड रीसेट</p>
-                                </div>
-                            </button>
-
-                            <!-- Row 3 Left: आम सूचना -->
-                            <button id="card-notices" type="button" onclick="openView('notices')" class="dashboard-card text-left flex items-center gap-3 min-h-[76px]">
-                                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                                    </svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-tight">आम सूचना</h3>
-                                    <p class="text-[10.5px] text-slate-500 mt-0.5 truncate">बैठक व कार्यक्रम</p>
-                                </div>
-                            </button>
-
-                            <!-- Row 3 Right: पदाधिकारी -->
-                            <button id="card-committee" type="button" onclick="openView('committee')" class="dashboard-card text-left flex items-center gap-3 min-h-[76px]">
-                                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                                    </svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-tight">पदाधिकारी</h3>
-                                    <p class="text-[10.5px] text-slate-500 mt-0.5 truncate">कार्यकारिणी संपर्क</p>
-                                </div>
-                            </button>
-
-                            <!-- Row 4 Full: गैलरी (कार्यक्रम फ़ोटो प्रबंधन - ADMIN) -->
-                            <button id="card-gallery" type="button" onclick="openView('gallery')" class="dashboard-card col-span-2 text-left flex items-center justify-between gap-3 min-h-[72px]">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                        <div id="dashboard-grid" class="space-y-2.5">
+                            <!-- 1. शुल्क जमा (नोटिफिकेशन व लंबित शुल्क सत्यापन) -->
+                            <button id="card-fee-notify" type="button" onclick="openView('admin-fee-notify')" class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-orange-100 text-[#EA580C] flex items-center justify-center shrink-0">
                                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                                            <polyline points="21 15 16 10 5 21"></polyline>
+                                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                                         </svg>
                                     </div>
                                     <div class="min-w-0">
-                                        <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-tight">गैलरी (कार्यक्रम फ़ोटो)</h3>
-                                        <p class="text-[10.5px] text-slate-500 mt-0.5 truncate">कार्यक्रमों की फ़ोटो अपलोड व प्रबंधन करें</p>
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">शुल्क जमा</h3>
+                                            <span id="admin-fee-status-pill" class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-slate-200 text-slate-700">बंद है</span>
+                                            <span id="admin-fee-pending-badge" class="hidden px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#EA580C] text-white">0 लंबित</span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">सदस्य शुल्क नोटिफिकेशन ON/OFF व भुगतान वेरिफिकेशन</p>
                                     </div>
                                 </div>
-                                <span id="admin-gallery-count-pill" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold shrink-0">0 फ़ोटो</span>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
                             </button>
-                        </div>
 
-                        <!-- MEMBER-ONLY CLEAN 5-TAB DASHBOARD (EXACT ORDER) -->
-                        <div id="member-dashboard-grid" class="hidden space-y-2.5">
-                            <!-- 1. समिति का आय - व्यय -->
-                            <button id="member-tab-accounts" type="button" onclick="openView('accounts')"
-                                class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                            <!-- 2. आय - व्यय -->
+                            <button id="card-accounts" type="button" onclick="openView('accounts')" class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
                                 <div class="flex items-center gap-3.5 min-w-0">
                                     <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -1443,8 +1380,8 @@
                                         </svg>
                                     </div>
                                     <div class="min-w-0">
-                                        <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">समिति का आय - व्यय</h3>
-                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">समिति कोष का पारदर्शी हिसाब देखें (Read-Only)</p>
+                                        <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">आय - व्यय</h3>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">कोष हिसाब, रसीद, बैंक व बिल प्रबंधन</p>
                                     </div>
                                 </div>
                                 <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1452,7 +1389,132 @@
                                 </svg>
                             </button>
 
-                            <!-- 2. मेरा सदस्यता शुल्क विवरण -->
+                            <!-- 3. सदस्य विवरण -->
+                            <button id="card-members" type="button" onclick="openView('members')" class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="9" cy="7" r="4"></circle>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">सदस्य विवरण</h3>
+                                            <span id="card-members-reset-badge" class="hidden px-1.5 py-0.5 rounded-full bg-[#EA580C] text-white text-[9.5px] font-extrabold leading-none">0</span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">S.N., सदस्य सूची, शुल्क स्थिति व पासवर्ड रीसेट</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- 4. छात्र छात्रा रजिस्ट्रेशन -->
+                            <button id="card-students" type="button" onclick="openView('students')" class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">छात्र छात्रा रजिस्ट्रेशन</h3>
+                                            <span id="dash-student-status-pill" class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold"></span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">वार्षिक प्रतिभा सम्मान एवं छात्रवृत्ति सूची</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- 5. वैवाहिक पंजीयन -->
+                            <button id="card-matrimony" type="button" onclick="openView('matrimony')" class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">वैवाहिक पंजीयन</h3>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">वर-वधू बायोडाटा, आधार सत्यापन व संपर्क प्रबंधन</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- 6. गैलरी -->
+                            <button id="card-gallery" type="button" onclick="openView('gallery')" class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                            <polyline points="21 15 16 10 5 21"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">गैलरी</h3>
+                                            <span id="admin-gallery-count-pill" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[9.5px] font-extrabold">0 फ़ोटो</span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">कार्यक्रमों की फ़ोटो अपलोड व प्रबंधन करें</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- 7. आवश्यक सूचना -->
+                            <button id="card-notices" type="button" onclick="openView('notices')" class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">आवश्यक सूचना</h3>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">बैठक, उत्सव व आधिकारिक घोषणाएँ प्रकाशित करें</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- 8. संगठन के पदाधिकारी -->
+                            <button id="card-committee" type="button" onclick="openView('committee')" class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">संगठन के पदाधिकारी</h3>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">कार्यकारिणी पदाधिकारी एवं संपर्क विवरण</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- MEMBER-ONLY CLEAN 5-TAB DASHBOARD (EXACT ORDER) -->
+                        <div id="member-dashboard-grid" class="hidden space-y-2.5">
+                            <!-- 1. मेरा सदस्यता शुल्क विवरण -->
                             <button id="member-tab-my-fees" type="button" onclick="openView('my-fees')"
                                 class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
                                 <div class="flex items-center gap-3.5 min-w-0">
@@ -1466,7 +1528,29 @@
                                     </div>
                                     <div class="min-w-0">
                                         <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">मेरा सदस्यता शुल्क विवरण</h3>
-                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">मेरे द्वारा जमा कुल शुल्क, रसीदें व विवरण</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">मेरे द्वारा जमा कुल शुल्क, रसीदें व समय-वार विवरण</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- 2. शुल्क जमा (कोषाध्यक्ष/एडमिन नोटिफिकेशन आधारित) -->
+                            <button id="member-tab-fee-pay" type="button" onclick="openView('member-fee-pay')"
+                                class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[76px]">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div id="member-fee-icon-box" class="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">शुल्क जमा</h3>
+                                            <span id="member-fee-status-badge" class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-slate-200 text-slate-600">अभी बंद है</span>
+                                        </div>
+                                        <p id="member-fee-notice-preview" class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">कोषाध्यक्ष / एडमिन द्वारा नोटिफिकेशन चालू होने पर सक्रिय होगा</p>
                                     </div>
                                 </div>
                                 <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1927,6 +2011,16 @@
                             </button>
                         </div>
                     </div>
+                    <!-- Live Red-Member Fee Collection Window Tracking Banner (visible when feeCollectionWindow.isOpen) -->
+                    <div id="members-fee-window-summary" class="hidden rounded-2xl bg-rose-50 border-2 border-rose-300 px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+                        <div class="min-w-0">
+                            <p class="text-[11.5px] font-extrabold text-rose-950">शुल्क नोटिफिकेशन विंडो चालू है (Red-Tracking सक्रिय)</p>
+                            <p id="members-fee-window-counts" class="text-[11px] font-bold text-rose-800 mt-0.5">जमा: 0 • बकाया (लाल): 0</p>
+                        </div>
+                        <button type="button" onclick="openView('admin-fee-notify')" class="px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 text-[10.5px] font-extrabold shrink-0">
+                            वेरीफाई करें →
+                        </button>
+                    </div>
                     <div id="members-list" class="space-y-2.5"></div>
                 </section>
 
@@ -2259,6 +2353,175 @@
                     </div>
 
                     <div id="gallery-grid" class="grid grid-cols-2 gap-3"></div>
+                </section>
+
+                <!-- ==================== VIEW 13: एडमिन शुल्क जमा नोटिफिकेशन एवं लंबित सत्यापन ==================== -->
+                <section id="view-admin-fee-notify" class="hidden space-y-3.5 view-enter">
+                    <div class="bg-white rounded-2xl border-2 border-orange-200 shadow-sm overflow-hidden">
+                        <div class="banner-light-orange text-white px-4 py-3 flex items-center justify-between gap-2 rounded-none border-x-0 border-t-0">
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">सदस्य शुल्क जमा नोटिफिकेशन</h3>
+                                <p id="afn-opened-info" class="text-[10.5px] font-semibold text-amber-50">अभी बंद है</p>
+                            </div>
+                            <span id="afn-status-pill" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white/25 text-white shrink-0">बंद है</span>
+                        </div>
+
+                        <div class="p-4 space-y-3.5">
+                            <!-- 1-Click ON/OFF Toggle Button -->
+                            <button id="btn-toggle-fee-window" type="button" onclick="toggleFeeCollectionWindow()"
+                                class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-extrabold shadow-md flex items-center justify-center gap-2 transition">
+                                <span>शुल्क नोटिफिकेशन चालू करें (ON)</span>
+                            </button>
+
+                            <!-- Live Paid vs Due Tracking Summary -->
+                            <div id="afn-window-stats-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-[11px] font-extrabold text-rose-950">सदस्य विवरण में लाल (बकाया) ट्रैकिंग सक्रिय</p>
+                                    <p id="afn-window-stats" class="text-[11px] font-bold text-rose-800 mt-0.5">जमा: 0 • बकाया: 0</p>
+                                </div>
+                                <button type="button" onclick="openView('members')" class="px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 text-[10.5px] font-extrabold shrink-0">
+                                    सदस्य देखें →
+                                </button>
+                            </div>
+
+                            <!-- Notice Message & Fixed Fee Amount -->
+                            <div class="space-y-2.5 pt-1 border-t border-slate-100">
+                                <div>
+                                    <label for="fee-notify-amount" class="block text-xs font-extrabold text-slate-700 mb-1">निर्धारित सदस्यता शुल्क राशि (₹)</label>
+                                    <input id="fee-notify-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="500"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-extrabold text-[#1E3A8A] outline-none focus:border-[#1E3A8A]">
+                                </div>
+                                <div>
+                                    <label for="fee-notify-message" class="block text-xs font-extrabold text-slate-700 mb-1">सदस्यों के लिए नोटिस संदेश</label>
+                                    <textarea id="fee-notify-message" rows="3" placeholder="सभी सम्मानित सदस्यों से अनुरोध है कि कृपया अपना वार्षिक सदस्यता शुल्क समय पर जमा करें..."
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#1E3A8A]"></textarea>
+                                </div>
+                                <button id="btn-save-fee-settings" type="button" onclick="saveFeeCollectionSettings()"
+                                    class="w-full py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-sm transition">
+                                    नोटिफिकेशन संदेश व राशि सेव करें ✓
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Member Fee Payments awaiting Treasurer/Admin Verification -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">लंबित सदस्य शुल्क भुगतान (वेरिफिकेशन हेतु)</h3>
+                            <span id="afn-pending-count" class="px-2.5 py-0.5 rounded-full bg-orange-100 text-[#C2410C] text-[10.5px] font-extrabold">0 लंबित</span>
+                        </div>
+                        <div id="admin-pending-fees-list" class="space-y-2.5"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 14: सदस्य शुल्क जमा (MEMBER FEE PAYMENT) ==================== -->
+                <section id="view-member-fee-pay" class="hidden space-y-3.5 view-enter">
+                    <!-- Closed Banner -->
+                    <div id="mfp-closed-box" class="hidden bg-white rounded-2xl border-2 border-slate-200 p-5 text-center space-y-2 shadow-sm">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-sm font-extrabold text-slate-800">शुल्क जमा विंडो अभी बंद है</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">कोषाध्यक्ष / एडमिन द्वारा शुल्क जमा नोटिफिकेशन चालू किए जाने पर यहाँ भुगतान विकल्प अपने आप सक्रिय हो जाएगा।</p>
+                    </div>
+
+                    <!-- Open Payment Panel -->
+                    <div id="mfp-open-panel" class="hidden space-y-3.5">
+                        <!-- Treasurer Notification Card -->
+                        <div class="bg-white rounded-2xl border-2 border-emerald-300 shadow-sm overflow-hidden">
+                            <div class="banner-light-orange text-white px-4 py-3 flex items-center justify-between gap-2 rounded-none border-x-0 border-t-0">
+                                <div class="min-w-0">
+                                    <h3 class="text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">समिति शुल्क जमा सूचना</h3>
+                                    <p id="mfp-opened-date" class="text-[10.5px] font-semibold text-amber-50"></p>
+                                </div>
+                                <span id="mfp-fixed-amount-pill" class="px-2.5 py-1 rounded-full bg-white text-[#C2410C] text-xs font-mono font-extrabold shadow-sm shrink-0">₹500</span>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <p id="mfp-notice-text" class="text-xs font-semibold text-slate-700 leading-relaxed bg-emerald-50 border border-emerald-200 rounded-xl p-3"></p>
+
+                                <!-- Official Committee UPI / Bank / QR Details -->
+                                <div class="rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 space-y-2">
+                                    <p class="text-[11px] font-extrabold text-[#1E3A8A] uppercase tracking-wider">समिति का आधिकारिक UPI एवं बैंक खाता</p>
+                                    <div class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-2 border border-indigo-100">
+                                        <div class="min-w-0">
+                                            <p class="text-[10px] font-bold text-slate-500">UPI ID</p>
+                                            <p id="mfp-org-upi" class="text-xs font-mono font-extrabold text-[#1E3A8A] truncate"></p>
+                                        </div>
+                                        <button type="button" onclick="copyText(appData.paymentInfo.upiId, 'UPI ID')"
+                                            class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-[#1E3A8A] text-[10.5px] font-extrabold shrink-0">कॉपी</button>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-2 border border-indigo-100">
+                                        <div class="min-w-0">
+                                            <p class="text-[10px] font-bold text-slate-500">बैंक खाता संख्या एवं IFSC</p>
+                                            <p id="mfp-org-acc" class="text-xs font-mono font-extrabold text-slate-800 truncate"></p>
+                                            <p id="mfp-org-bank" class="text-[10.5px] text-slate-500 truncate"></p>
+                                        </div>
+                                        <button type="button" onclick="copyText(appData.paymentInfo.accountNo, 'खाता संख्या')"
+                                            class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-[#1E3A8A] text-[10.5px] font-extrabold shrink-0">कॉपी</button>
+                                    </div>
+                                    <div id="mfp-qr-box" class="hidden text-center pt-1">
+                                        <img id="mfp-qr-img" src="" alt="समिति UPI QR कोड" class="w-40 h-40 object-contain mx-auto rounded-xl border border-indigo-200 bg-white p-1.5 shadow-sm">
+                                        <p class="text-[10px] font-bold text-slate-500 mt-1">किसी भी UPI ऐप से स्कैन कर भुगतान करें</p>
+                                    </div>
+                                    <button type="button" onclick="payMemberFeeViaUpi()"
+                                        class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition">
+                                        1-टैप UPI से तुरंत भुगतान करें (PhonePe / GPay / Paytm) →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Payment Verification Form -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+                            <div>
+                                <h3 class="text-xs font-extrabold text-slate-900">भुगतान विवरण दर्ज करें (कोषाध्यक्ष वेरिफिकेशन हेतु)</h3>
+                                <p class="text-[11px] text-slate-500 mt-0.5">भुगतान करने के बाद नीचे विवरण भरकर सबमिट करें। वेरिफिकेशन होते ही रसीद आपके शुल्क विवरण में जुड़ जाएगी।</p>
+                            </div>
+                            <form id="form-member-fee-pay" class="space-y-3">
+                                <div>
+                                    <label for="mfp-fee-type" class="block text-xs font-bold text-slate-700 mb-1">शुल्क का प्रकार *</label>
+                                    <select id="mfp-fee-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 outline-none focus:border-[#1E3A8A]">
+                                        <option value="वार्षिक सदस्यता शुल्क">वार्षिक सदस्यता शुल्क</option>
+                                        <option value="अन्य सहयोग राशि">अन्य सहयोग राशि</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label for="mfp-amount" class="block text-xs font-bold text-slate-700 mb-1">राशि (₹) *</label>
+                                        <input id="mfp-amount" type="number" min="1" step="1" inputmode="numeric" required placeholder="500"
+                                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-extrabold text-[#1E3A8A] outline-none focus:border-[#1E3A8A]">
+                                    </div>
+                                    <div>
+                                        <label for="mfp-mode" class="block text-xs font-bold text-slate-700 mb-1">भुगतान माध्यम *</label>
+                                        <select id="mfp-mode" onchange="toggleMemberFeeUtrRequired()"
+                                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 outline-none focus:border-[#1E3A8A]">
+                                            <option value="UPI">UPI</option>
+                                            <option value="बैंक ट्रांसफर">बैंक ट्रांसफर</option>
+                                            <option value="नकद">नकद</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label id="mfp-utr-label" for="mfp-utr" class="block text-xs font-bold text-slate-700 mb-1">UTR / ट्रांज़ैक्शन नंबर *</label>
+                                    <input id="mfp-utr" type="text" required placeholder="जैसे: 432198765432"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:border-[#1E3A8A]">
+                                </div>
+                                <button type="submit"
+                                    class="w-full py-3 rounded-xl brand-gradient text-white text-sm font-extrabold shadow-md active:scale-[0.99] transition">
+                                    भुगतान विवरण वेरिफिकेशन हेतु भेजें ✓
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Member's Own Pending Fee Submissions -->
+                    <div id="mfp-my-pending-section" class="hidden bg-amber-50 rounded-2xl border border-amber-300 p-3.5 space-y-2.5">
+                        <h3 class="text-xs font-extrabold text-amber-950">मेरे लंबित भुगतान (कोषाध्यक्ष सत्यापन प्रतीक्षारत)</h3>
+                        <div id="mfp-my-pending-list" class="space-y-2"></div>
+                    </div>
                 </section>
 
             </main>
@@ -3969,6 +4232,14 @@
             },
             matrimonyWindow: { isOpen: true },
             membershipWindow: { isOpen: true },
+            feeCollectionWindow: {
+                isOpen: false,
+                amount: 500,
+                message: 'सभी सम्मानित सदस्यों से अनुरोध है कि कृपया अपना वार्षिक सदस्यता शुल्क समय पर जमा कर रसीद प्राप्त करें।',
+                openedAt: '',
+                verifiedMemberIds: []
+            },
+            pendingMemberFees: [],
             snConfig: { lastOfflineSn: 189, allowOldMemberSn: true },
             studentWindow: {
                 isOpen: true,
@@ -4344,6 +4615,21 @@
                     if (!appData.paymentInfo) appData.paymentInfo = JSON.parse(JSON.stringify(DEFAULT_DATA.paymentInfo));
                     if (!appData.matrimonyWindow) appData.matrimonyWindow = { isOpen: true };
                     if (!appData.membershipWindow) appData.membershipWindow = { isOpen: true };
+                    if (!appData.feeCollectionWindow || typeof appData.feeCollectionWindow !== 'object') {
+                        appData.feeCollectionWindow = JSON.parse(JSON.stringify(DEFAULT_DATA.feeCollectionWindow));
+                    }
+                    if (!Array.isArray(appData.feeCollectionWindow.verifiedMemberIds)) {
+                        appData.feeCollectionWindow.verifiedMemberIds = [];
+                    }
+                    if (typeof appData.feeCollectionWindow.isOpen !== 'boolean') {
+                        appData.feeCollectionWindow.isOpen = false;
+                    }
+                    if (!Number.isFinite(Number(appData.feeCollectionWindow.amount)) || Number(appData.feeCollectionWindow.amount) <= 0) {
+                        appData.feeCollectionWindow.amount = 500;
+                    }
+                    if (!Array.isArray(appData.pendingMemberFees)) {
+                        appData.pendingMemberFees = [];
+                    }
                     if (!appData.snConfig || typeof appData.snConfig !== 'object') {
                         appData.snConfig = { lastOfflineSn: 189, allowOldMemberSn: true };
                     }
@@ -4466,6 +4752,10 @@
                 renderMyFeesView();
             } else if (currentView === 'gallery') {
                 renderGalleryView();
+            } else if (currentView === 'admin-fee-notify') {
+                renderAdminFeeNotifyView();
+            } else if (currentView === 'member-fee-pay') {
+                renderMemberFeePayView();
             } else if (currentView === 'custom-tab' && activeCustomTabId) {
                 const tab = (appData.customTabs || []).find(t => t.id === activeCustomTabId);
                 if (tab) renderCustomTabView(tab);
@@ -4565,6 +4855,15 @@
                     if (cloud.config.nextMatrimonySeq) appData.nextMatrimonySeq = cloud.config.nextMatrimonySeq;
                     if (cloud.config.matrimonyWindow) appData.matrimonyWindow = cloud.config.matrimonyWindow;
                     if (cloud.config.membershipWindow) appData.membershipWindow = cloud.config.membershipWindow;
+                    if (cloud.config.feeCollectionWindow && typeof cloud.config.feeCollectionWindow === 'object') {
+                        appData.feeCollectionWindow = Object.assign(
+                            JSON.parse(JSON.stringify(DEFAULT_DATA.feeCollectionWindow)),
+                            cloud.config.feeCollectionWindow
+                        );
+                        if (!Array.isArray(appData.feeCollectionWindow.verifiedMemberIds)) {
+                            appData.feeCollectionWindow.verifiedMemberIds = [];
+                        }
+                    }
                     if (cloud.config.studentWindow) appData.studentWindow = cloud.config.studentWindow;
                     if (cloud.config.snConfig) appData.snConfig = cloud.config.snConfig;
                     if (cloud.config.paymentInfo && Object.keys(cloud.config.paymentInfo).length > 0) {
@@ -4627,6 +4926,18 @@
                 }
                 if (Array.isArray(cloud.gallery)) {
                     appData.gallery = cloud.gallery;
+                }
+                if (Array.isArray(cloud.pendingMemberFees)) {
+                    if (cloud.isCloudAdmin) {
+                        appData.pendingMemberFees = cloud.pendingMemberFees;
+                    } else if (cloud.pendingMemberFees.length > 0) {
+                        const feeById = {};
+                        (appData.pendingMemberFees || []).forEach(f => { if (f && f.id) feeById[f.id] = f; });
+                        cloud.pendingMemberFees.forEach(f => { if (f && f.id) feeById[f.id] = f; });
+                        appData.pendingMemberFees = Object.values(feeById).sort((a, b) =>
+                            String(b.submittedAt || '').localeCompare(String(a.submittedAt || ''))
+                        );
+                    }
                 }
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
             } catch (e) {
@@ -5110,7 +5421,10 @@
         // ==================== NAVIGATION ====================
         function openView(viewName, customId = null, fromHistory = false) {
             if (viewName === 'members' && !isAdmin()) {
-                return showToast('सदस्य निर्देशिका केवल पदाधिकारी / एडमिन हेतु उपलब्ध है');
+                return showToast('सदस्य विवरण केवल पदाधिकारी / एडमिन हेतु उपलब्ध है');
+            }
+            if (viewName === 'admin-fee-notify' && !isAdmin()) {
+                return openView('dashboard', null, true);
             }
 
             const prevView = currentView;
@@ -5121,9 +5435,13 @@
                 pushAppHistoryState({ navType: 'view', viewName: viewName, customId: customId });
             }
 
-            const views = ['dashboard', 'accounts', 'students', 'members', 'matrimony', 'notices', 'committee', 'custom-tab', 'membership', 'fee-tracker', 'my-fees', 'gallery'];
-            views.forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
-            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            const views = ['dashboard', 'accounts', 'students', 'members', 'matrimony', 'notices', 'committee', 'custom-tab', 'membership', 'fee-tracker', 'my-fees', 'gallery', 'admin-fee-notify', 'member-fee-pay'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+            const targetViewEl = document.getElementById(`view-${viewName}`);
+            if (targetViewEl) targetViewEl.classList.remove('hidden');
 
             const backBtn = document.getElementById('btn-header-back');
             const editTabBtn = document.getElementById('btn-header-edit-tab');
@@ -5165,15 +5483,17 @@
                 const verifiedMemberCount = (appData.users || []).filter(isDirectoryMember).length;
                 const meta = {
                     accounts: ['आय - व्यय', 'वार्षिक कोष विवरण, शुल्क, सहयोग, व्यय व बैंक'],
-                    students: ['छात्र-छात्रा रजिस्ट्रेशन', `वार्षिक छात्र पंजीकरण • सत्र ${appData.studentWindow.session}`],
-                    members: ['सदस्य निर्देशिका', `कुल ${verifiedMemberCount} सत्यापित सदस्य`],
-                    matrimony: ['विवाह पंजीकरण', 'गोपनीयता सुरक्षित वैवाहिक परिचय पोर्टल'],
-                    notices: ['सूचना एवं कार्यक्रम', 'समिति की आधिकारिक घोषणाएँ'],
-                    committee: ['पदाधिकारी एवं समिति', 'कार्यकारिणी संपर्क विवरण'],
-                    membership: ['सदस्यता शुल्क एवं आवेदन', 'ऑनलाइन शुल्क जमा कर संगठन के सदस्य बनें'],
+                    students: ['छात्र छात्रा रजिस्ट्रेशन', `वार्षिक छात्र पंजीकरण • सत्र ${appData.studentWindow.session}`],
+                    members: ['सदस्य विवरण', `कुल ${verifiedMemberCount} सत्यापित सदस्य`],
+                    matrimony: ['वैवाहिक पंजीयन', 'गोपनीयता सुरक्षित वैवाहिक परिचय पोर्टल'],
+                    notices: ['आवश्यक सूचना', 'समिति की आधिकारिक घोषणाएँ'],
+                    committee: ['संगठन के पदाधिकारी', 'कार्यकारिणी संपर्क विवरण'],
+                    membership: ['सदस्यता के लिए आवेदन करें', 'ऑनलाइन शुल्क जमा कर संगठन के सदस्य बनें'],
                     'fee-tracker': ['शुल्क ट्रैकर (जमा / बकाया)', `वार्षिक सदस्यता शुल्क स्थिति • वर्ष ${feeTrackerYear}`],
                     'my-fees': ['मेरा सदस्यता शुल्क विवरण', 'मेरे द्वारा जमा शुल्क व सहयोग का पूरा विवरण'],
-                    gallery: ['गैलरी', 'समिति के कार्यक्रमों एवं आयोजनों की फ़ोटो']
+                    gallery: ['गैलरी', 'समिति के कार्यक्रमों एवं आयोजनों की फ़ोटो'],
+                    'admin-fee-notify': ['शुल्क जमा', 'सदस्य शुल्क जमा नोटिफिकेशन एवं लंबित सत्यापन'],
+                    'member-fee-pay': ['शुल्क जमा', 'समिति का वार्षिक सदस्यता शुल्क एवं सहयोग जमा करें']
                 };
                 if (viewName === 'custom-tab') {
                     const tab = appData.customTabs.find(t => t.id === customId);
@@ -5198,6 +5518,8 @@
                     if (viewName === 'fee-tracker') renderFeeTracker();
                     if (viewName === 'my-fees') renderMyFeesView();
                     if (viewName === 'gallery') renderGalleryView();
+                    if (viewName === 'admin-fee-notify') renderAdminFeeNotifyView();
+                    if (viewName === 'member-fee-pay') renderMemberFeePayView();
                 }
             }
             const mainContentEl = document.getElementById('main-content');
@@ -5258,13 +5580,17 @@
             if (adminGrid) adminGrid.classList.toggle('hidden', !adminMode);
             if (memberGrid) memberGrid.classList.toggle('hidden', adminMode);
 
-            document.getElementById('card-students').classList.toggle('hidden', !adminMode);
-            document.getElementById('card-members').classList.toggle('hidden', !adminMode);
-            document.getElementById('card-matrimony').classList.toggle('hidden', !adminMode);
-            document.getElementById('card-accounts').classList.remove('col-span-2');
+            const cardStu = document.getElementById('card-students');
+            const cardMem = document.getElementById('card-members');
+            const cardMat = document.getElementById('card-matrimony');
+            const cardAcc = document.getElementById('card-accounts');
+            if (cardStu) cardStu.classList.toggle('hidden', !adminMode);
+            if (cardMem) cardMem.classList.toggle('hidden', !adminMode);
+            if (cardMat) cardMat.classList.toggle('hidden', !adminMode);
+            if (cardAcc) cardAcc.classList.remove('col-span-2');
 
             document.getElementById('dash-modules-heading').textContent = adminMode
-                ? 'प्रबंधन मॉड्यूल (एडमिन पैनल)'
+                ? 'प्रबंधन मॉड्यूल'
                 : 'सदस्य सेवाएँ';
 
             const adminGalleryPill = document.getElementById('admin-gallery-count-pill');
@@ -5272,6 +5598,9 @@
                 const galCount = (appData.gallery || []).length;
                 adminGalleryPill.textContent = `${galCount} फ़ोटो`;
             }
+
+            const feeWin = getFeeCollectionWindow();
+            const pendingFeeList = (appData.pendingMemberFees || []).filter(f => f && f.status !== 'approved' && f.status !== 'rejected');
 
             if (adminMode) {
                 const curYear = getCurrentSessionYear();
@@ -5283,12 +5612,86 @@
                 document.getElementById('dash-date-badge').textContent = todayFormatted;
 
                 const pill = document.getElementById('dash-student-status-pill');
-                if (appData.studentWindow.isOpen) {
-                    pill.textContent = 'चालू है';
-                    pill.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-100 text-emerald-800';
+                if (pill) {
+                    if (appData.studentWindow.isOpen) {
+                        pill.textContent = 'चालू है';
+                        pill.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-100 text-emerald-800';
+                    } else {
+                        pill.textContent = 'बंद है';
+                        pill.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-rose-100 text-rose-700';
+                    }
+                }
+
+                const adminFeePill = document.getElementById('admin-fee-status-pill');
+                if (adminFeePill) {
+                    if (feeWin.isOpen) {
+                        adminFeePill.textContent = 'चालू ✓';
+                        adminFeePill.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-600 text-white';
+                    } else {
+                        adminFeePill.textContent = 'बंद है';
+                        adminFeePill.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-slate-200 text-slate-700';
+                    }
+                }
+
+                const adminFeePendingBadge = document.getElementById('admin-fee-pending-badge');
+                if (adminFeePendingBadge) {
+                    if (pendingFeeList.length > 0) {
+                        adminFeePendingBadge.textContent = `${pendingFeeList.length} लंबित`;
+                        adminFeePendingBadge.classList.remove('hidden');
+                    } else {
+                        adminFeePendingBadge.classList.add('hidden');
+                    }
+                }
+            } else {
+                // Member Dashboard: Fee Pay Tab dynamic status
+                const mTab = document.getElementById('member-tab-fee-pay');
+                const mIconBox = document.getElementById('member-fee-icon-box');
+                const mBadge = document.getElementById('member-fee-status-badge');
+                const mPreview = document.getElementById('member-fee-notice-preview');
+
+                if (feeWin.isOpen) {
+                    if (mTab) {
+                        mTab.classList.add('border-2', 'border-emerald-400', 'bg-emerald-50/40');
+                    }
+                    if (mIconBox) {
+                        mIconBox.className = 'w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
+                    }
+                    if (mBadge) {
+                        mBadge.textContent = 'नया नोटिफिकेशन • खुला ✓';
+                        mBadge.className = 'px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-600 text-white fee-notify-glow';
+                    }
+                    if (mPreview) {
+                        const msgText = (feeWin.message || '').trim();
+                        const amtText = feeWin.amount ? `निर्धारित राशि: ₹${feeWin.amount}` : '';
+                        mPreview.textContent = msgText ? `${msgText}${amtText ? ' • ' + amtText : ''}` : (amtText || 'शुल्क जमा करने हेतु टैप करें');
+                        mPreview.className = 'text-[11px] font-semibold text-emerald-800 mt-0.5 line-clamp-2';
+                    }
                 } else {
-                    pill.textContent = 'बंद है';
-                    pill.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-rose-100 text-rose-700';
+                    if (mTab) {
+                        mTab.classList.remove('border-2', 'border-emerald-400', 'bg-emerald-50/40');
+                    }
+                    if (mIconBox) {
+                        mIconBox.className = 'w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0';
+                    }
+                    if (mBadge) {
+                        mBadge.textContent = 'अभी बंद है';
+                        mBadge.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-slate-200 text-slate-600';
+                    }
+                    if (mPreview) {
+                        mPreview.textContent = 'कोषाध्यक्ष / एडमिन द्वारा नोटिफिकेशन चालू होने पर सक्रिय होगा';
+                        mPreview.className = 'text-[11px] text-slate-500 mt-0.5 line-clamp-2';
+                    }
+                }
+            }
+
+            const pendingMemberFeesBanner = document.getElementById('dash-pending-member-fees-banner');
+            const pendingMemberFeesCountEl = document.getElementById('dash-pending-member-fees-count');
+            if (pendingMemberFeesBanner) {
+                if (adminMode && pendingFeeList.length > 0) {
+                    pendingMemberFeesBanner.classList.remove('hidden');
+                    if (pendingMemberFeesCountEl) pendingMemberFeesCountEl.textContent = pendingFeeList.length;
+                } else {
+                    pendingMemberFeesBanner.classList.add('hidden');
                 }
             }
 
@@ -5563,6 +5966,25 @@
             document.getElementById('modal-org-holder').textContent = p.accountHolder;
             document.getElementById('modal-org-bank').textContent = `${p.bankName}${p.branch ? ' (' + p.branch + ')' : ''}`;
             document.getElementById('modal-org-ifsc').textContent = p.ifsc;
+
+            const mfpUpi = document.getElementById('mfp-org-upi');
+            if (mfpUpi) {
+                mfpUpi.textContent = p.upiId;
+                const mfpAcc = document.getElementById('mfp-org-acc');
+                const mfpBank = document.getElementById('mfp-org-bank');
+                const mfpQrBox = document.getElementById('mfp-qr-box');
+                const mfpQrImg = document.getElementById('mfp-qr-img');
+                if (mfpAcc) mfpAcc.textContent = `${p.accountNo} • ${p.ifsc}`;
+                if (mfpBank) mfpBank.textContent = `${p.bankName}${p.branch ? ' (' + p.branch + ')' : ''}`;
+                if (mfpQrBox && mfpQrImg) {
+                    if (p.qrImage) {
+                        mfpQrImg.src = p.qrImage;
+                        mfpQrBox.classList.remove('hidden');
+                    } else {
+                        mfpQrBox.classList.add('hidden');
+                    }
+                }
+            }
         }
 
         function payViaUpiApp() {
@@ -6393,6 +6815,23 @@
                     : `कुल सत्यापित सदस्य: ${directoryUsers.length}`;
             }
 
+            const feeWin = getFeeCollectionWindow();
+            const feeSummaryBar = document.getElementById('members-fee-window-summary');
+            const feeSummaryCounts = document.getElementById('members-fee-window-counts');
+            if (feeSummaryBar) {
+                if (feeWin.isOpen) {
+                    const regularMembers = directoryUsers.filter(u => u.role === 'member');
+                    const paidCount = regularMembers.filter(u => isMemberPaidForCurrentFeeWindow(u)).length;
+                    const dueCount = regularMembers.length - paidCount;
+                    feeSummaryBar.classList.remove('hidden');
+                    if (feeSummaryCounts) {
+                        feeSummaryCounts.textContent = `शुल्क जमा (सफ़ेद): ${paidCount} • शुल्क बकाया (लाल): ${dueCount}`;
+                    }
+                } else {
+                    feeSummaryBar.classList.add('hidden');
+                }
+            }
+
             const list = document.getElementById('members-list');
             if (filtered.length === 0) {
                 list.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">कोई सदस्य नहीं मिला।</div>';
@@ -6401,26 +6840,41 @@
 
             list.innerHTML = filtered.map(u => {
                 const badge = getMemberBadgeInfo(u);
+                const isRegularMember = u.role === 'member';
+                const isPaidThisWindow = feeWin.isOpen && isRegularMember ? isMemberPaidForCurrentFeeWindow(u) : false;
+                const isRedDue = feeWin.isOpen && isRegularMember && !isPaidThisWindow;
+
+                const cardClasses = isRedDue
+                    ? 'bg-rose-50 member-fee-due-card rounded-2xl p-3.5 border-2 border-rose-400 shadow-sm space-y-2'
+                    : 'bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2';
+
+                const feeStatusBadgeHtml = feeWin.isOpen && isRegularMember
+                    ? (isPaidThisWindow
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 bg-emerald-100 text-emerald-800 border border-emerald-200">शुल्क जमा ✓</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 bg-rose-600 text-white">शुल्क बकाया</span>')
+                    : '';
+
                 return `
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2">
+                <div class="${cardClasses}">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <h4 class="text-sm font-extrabold text-slate-900 truncate">${u.sn ? `<span class="text-[#1E3A8A] font-mono">S.N. ${escapeHtml(u.sn)}</span> • ` : ''}${escapeHtml(u.name)}</h4>
+                                <h4 class="text-sm font-extrabold ${isRedDue ? 'text-rose-950' : 'text-slate-900'} truncate">${u.sn ? `<span class="${isRedDue ? 'text-rose-700' : 'text-[#1E3A8A]'} font-mono">S.N. ${escapeHtml(u.sn)}</span> • ` : ''}${escapeHtml(u.name)}</h4>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${badge.classes}">
                                     ${escapeHtml(badge.label)}
                                 </span>
+                                ${feeStatusBadgeHtml}
                             </div>
-                            <p class="text-xs font-mono font-extrabold text-[#1E3A8A] mt-0.5">${u.sn ? `S.N. ${escapeHtml(u.sn)} • ` : ''}लॉगिन ID: ${escapeHtml(u.loginId)}</p>
-                            <p class="text-xs text-slate-600">${escapeHtml(u.address)}</p>
-                            <p class="text-xs font-mono font-bold text-slate-700">+91 ${escapeHtml(u.mobile)}</p>
+                            <p class="text-xs font-mono font-extrabold ${isRedDue ? 'text-rose-800' : 'text-[#1E3A8A]'} mt-0.5">${u.sn ? `S.N. ${escapeHtml(u.sn)} • ` : ''}लॉगिन ID: ${escapeHtml(u.loginId)}</p>
+                            <p class="text-xs ${isRedDue ? 'text-rose-900/80' : 'text-slate-600'}">${escapeHtml(u.address)}</p>
+                            <p class="text-xs font-mono font-bold ${isRedDue ? 'text-rose-900' : 'text-slate-700'}">+91 ${escapeHtml(u.mobile)}</p>
                         </div>
                         <a href="tel:+91${escapeHtml(u.mobile)}" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">
                             कॉल करें
                         </a>
                     </div>
                     ${isAdmin() ? `
-                        <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+                        <div class="flex flex-wrap justify-end gap-2 pt-2 border-t ${isRedDue ? 'border-rose-200' : 'border-slate-100'}">
                             <button type="button" onclick="openEditMemberSnModal('${escapeHtml(u.id)}')"
                                 class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#1E3A8A] border border-indigo-200 text-[11px] font-bold">
                                 ${u.sn ? 'S.N. एडिट' : '+ S.N. जोड़ें'}
@@ -8272,6 +8726,8 @@
                 return;
             }
 
+            const activeFeeWin = getFeeCollectionWindow();
+            const isVerifiedMemberFee = isAdmin() && txType === 'income' && txCategory === 'membership';
             const seq = String(appData.transactions.length + 1).padStart(3, '0');
             const newTx = {
                 id: 'tx_' + Date.now(),
@@ -8287,9 +8743,16 @@
                 utr: utr || (isOnline ? 'ONLINE-' + seq : 'CASH-' + seq),
                 verified: isAdmin(),
                 billPhoto: txType === 'expense' ? (pendingTxBillDataUrl || '') : '',
-                date: document.getElementById('tx-date').value
+                date: document.getElementById('tx-date').value,
+                verifiedAt: isAdmin() ? new Date().toISOString() : '',
+                windowOpenedAt: (isVerifiedMemberFee && activeFeeWin.isOpen) ? (activeFeeWin.openedAt || '') : ''
             };
             appData.transactions.unshift(newTx);
+            if (isVerifiedMemberFee && activeFeeWin.isOpen && matchedUser && matchedUser.id) {
+                if (!activeFeeWin.verifiedMemberIds.includes(matchedUser.id)) {
+                    activeFeeWin.verifiedMemberIds.push(matchedUser.id);
+                }
+            }
             const txKindHindi = txType === 'expense' ? 'व्यय' : (txCategory === 'membership' ? 'सदस्यता शुल्क' : 'अन्य सहयोग');
             recordAuditLog('TX_ADD', `नई ${txKindHindi} प्रविष्टि (${newTx.receiptNo}): ${formatINR(amount)} • ${finalPerson} (${mode})`);
             saveData();
@@ -10120,6 +10583,435 @@
                 renderGalleryView();
                 if (currentView === 'dashboard') renderDashboard();
                 showToast('फ़ोटो गैलरी में सफलतापूर्वक अपलोड हो गई ✓');
+            });
+        }
+
+        // ==================== FEE COLLECTION NOTIFICATION & MEMBER FEE PAYMENT ====================
+        function getFeeCollectionWindow() {
+            if (!appData.feeCollectionWindow || typeof appData.feeCollectionWindow !== 'object') {
+                appData.feeCollectionWindow = {
+                    isOpen: false,
+                    amount: 500,
+                    message: 'सभी सम्मानित सदस्यों से अनुरोध है कि कृपया अपना वार्षिक सदस्यता शुल्क समय पर जमा कर रसीद प्राप्त करें।',
+                    openedAt: '',
+                    verifiedMemberIds: []
+                };
+            }
+            if (!Array.isArray(appData.feeCollectionWindow.verifiedMemberIds)) {
+                appData.feeCollectionWindow.verifiedMemberIds = [];
+            }
+            if (!Number.isFinite(Number(appData.feeCollectionWindow.amount)) || Number(appData.feeCollectionWindow.amount) <= 0) {
+                appData.feeCollectionWindow.amount = 500;
+            }
+            return appData.feeCollectionWindow;
+        }
+
+        function isMemberPaidForCurrentFeeWindow(member) {
+            if (!member) return false;
+            const feeWin = getFeeCollectionWindow();
+            if (!feeWin.isOpen) return false;
+
+            const verifiedIds = Array.isArray(feeWin.verifiedMemberIds) ? feeWin.verifiedMemberIds : [];
+            if (verifiedIds.includes(member.id) || (member.loginId && verifiedIds.includes(member.loginId))) {
+                return true;
+            }
+
+            if (feeWin.openedAt) {
+                const openedMs = Date.parse(feeWin.openedAt);
+                const txs = Array.isArray(appData.transactions) ? appData.transactions : [];
+                return txs.some(t => {
+                    if (!t || t.type === 'expense' || t.verified === false) return false;
+                    const matchesMember = (t.userId && t.userId === member.id)
+                        || (t.memberRefId && t.memberRefId === member.id)
+                        || (member.loginId && String(t.person || '').includes(member.loginId));
+                    if (!matchesMember) return false;
+                    if (t.windowOpenedAt && t.windowOpenedAt === feeWin.openedAt) return true;
+                    if (t.verifiedAt && Number.isFinite(openedMs)) {
+                        const vMs = Date.parse(t.verifiedAt);
+                        if (Number.isFinite(vMs) && vMs >= openedMs) return true;
+                    }
+                    return false;
+                });
+            }
+            return false;
+        }
+
+        function toggleFeeCollectionWindow() {
+            if (!isAdmin()) {
+                return showToast('शुल्क नोटिफिकेशन नियंत्रण केवल एडमिन / कोषाध्यक्ष हेतु है');
+            }
+            const feeWin = getFeeCollectionWindow();
+            const amountInput = document.getElementById('fee-notify-amount');
+            const messageInput = document.getElementById('fee-notify-message');
+            if (amountInput) {
+                const parsedAmt = parseInt(amountInput.value, 10);
+                if (Number.isInteger(parsedAmt) && parsedAmt > 0) {
+                    feeWin.amount = parsedAmt;
+                }
+            }
+            if (messageInput) {
+                const trimmedMsg = (messageInput.value || '').trim();
+                if (trimmedMsg) {
+                    feeWin.message = trimmedMsg;
+                }
+            }
+
+            feeWin.isOpen = !feeWin.isOpen;
+            if (feeWin.isOpen) {
+                feeWin.openedAt = new Date().toISOString();
+                feeWin.verifiedMemberIds = [];
+                recordAuditLog('FEE_WINDOW_OPEN', `सदस्य शुल्क जमा नोटिफिकेशन चालू किया गया (₹${feeWin.amount})`);
+            } else {
+                recordAuditLog('FEE_WINDOW_CLOSE', 'सदस्य शुल्क जमा नोटिफिकेशन बंद किया गया');
+            }
+
+            saveData();
+            renderAdminFeeNotifyView();
+            renderDashboard();
+            if (currentView === 'members') renderMembers();
+            showToast(feeWin.isOpen
+                ? 'सदस्य शुल्क नोटिफिकेशन चालू हो गया ✓ सभी सदस्यों को दिखाई देगा'
+                : 'सदस्य शुल्क नोटिफिकेशन बंद कर दिया गया');
+        }
+
+        function saveFeeCollectionSettings() {
+            if (!isAdmin()) return;
+            const feeWin = getFeeCollectionWindow();
+            const amountInput = document.getElementById('fee-notify-amount');
+            const messageInput = document.getElementById('fee-notify-message');
+            const parsedAmt = parseInt(amountInput ? amountInput.value : '', 10);
+            if (!Number.isInteger(parsedAmt) || parsedAmt <= 0) {
+                return showToast('कृपया सही निर्धारित शुल्क राशि (₹) दर्ज करें');
+            }
+            const msg = (messageInput ? messageInput.value : '').trim();
+            if (!msg) {
+                return showToast('कृपया सदस्यों के लिए नोटिफिकेशन संदेश लिखें');
+            }
+            feeWin.amount = parsedAmt;
+            feeWin.message = msg;
+            recordAuditLog('FEE_WINDOW_UPDATE', `शुल्क नोटिफिकेशन विवरण अपडेट: ₹${parsedAmt}`);
+            saveData();
+            renderAdminFeeNotifyView();
+            renderDashboard();
+            showToast('नोटिफिकेशन संदेश एवं शुल्क राशि सुरक्षित हो गई ✓');
+        }
+
+        function renderAdminFeeNotifyView() {
+            if (!isAdmin()) return;
+            const feeWin = getFeeCollectionWindow();
+
+            const openedInfoEl = document.getElementById('afn-opened-info');
+            const statusPillEl = document.getElementById('afn-status-pill');
+            const toggleBtn = document.getElementById('btn-toggle-fee-window');
+            const statsBox = document.getElementById('afn-window-stats-box');
+            const statsText = document.getElementById('afn-window-stats');
+            const amountInput = document.getElementById('fee-notify-amount');
+            const messageInput = document.getElementById('fee-notify-message');
+
+            if (amountInput && document.activeElement !== amountInput) {
+                amountInput.value = feeWin.amount || 500;
+            }
+            if (messageInput && document.activeElement !== messageInput) {
+                messageInput.value = feeWin.message || '';
+            }
+
+            if (feeWin.isOpen) {
+                const openedDateText = feeWin.openedAt ? formatDateHindi(feeWin.openedAt.slice(0, 10)) : 'आज';
+                if (openedInfoEl) openedInfoEl.textContent = `नोटिफिकेशन चालू • प्रारंभ: ${openedDateText}`;
+                if (statusPillEl) {
+                    statusPillEl.textContent = 'चालू ✓';
+                    statusPillEl.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-emerald-600 text-white shrink-0';
+                }
+                if (toggleBtn) {
+                    toggleBtn.textContent = 'शुल्क नोटिफिकेशन बंद करें (OFF)';
+                    toggleBtn.className = 'w-full py-3 rounded-xl font-extrabold text-sm shadow-sm transition active:scale-[0.99] bg-rose-600 hover:bg-rose-700 text-white';
+                }
+                if (statsBox) {
+                    const regularMembers = (appData.users || []).filter(u => isDirectoryMember(u) && u.role === 'member');
+                    const paidCount = regularMembers.filter(u => isMemberPaidForCurrentFeeWindow(u)).length;
+                    const dueCount = regularMembers.length - paidCount;
+                    statsBox.classList.remove('hidden');
+                    if (statsText) {
+                        statsText.textContent = `शुल्क जमा: ${paidCount} • शुल्क बकाया (लाल): ${dueCount}`;
+                    }
+                }
+            } else {
+                if (openedInfoEl) openedInfoEl.textContent = 'अभी बंद है — चालू करने पर सभी सदस्यों को "शुल्क जमा" सक्रिय दिखेगा';
+                if (statusPillEl) {
+                    statusPillEl.textContent = 'बंद है';
+                    statusPillEl.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white/25 text-white shrink-0';
+                }
+                if (toggleBtn) {
+                    toggleBtn.textContent = 'शुल्क नोटिफिकेशन चालू करें (ON) ✓';
+                    toggleBtn.className = 'w-full py-3 rounded-xl font-extrabold text-sm shadow-sm transition active:scale-[0.99] bg-emerald-600 hover:bg-emerald-700 text-white';
+                }
+                if (statsBox) statsBox.classList.add('hidden');
+            }
+
+            const pendingList = (appData.pendingMemberFees || []).filter(f => f && f.status !== 'approved' && f.status !== 'rejected');
+            const pendingCountEl = document.getElementById('afn-pending-count');
+            if (pendingCountEl) pendingCountEl.textContent = `${pendingList.length} लंबित`;
+
+            const listEl = document.getElementById('admin-pending-fees-list');
+            if (!listEl) return;
+
+            if (pendingList.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-2xl p-5 text-center border border-slate-200 shadow-xs space-y-1">
+                        <p class="text-xs font-extrabold text-slate-700">अभी कोई लंबित सदस्य शुल्क भुगतान नहीं है</p>
+                        <p class="text-[11px] text-slate-500">जब सदस्य "शुल्क जमा" से भुगतान विवरण भेजेंगे, तब सत्यापन हेतु यहाँ दिखाई देगा।</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = pendingList.map(req => {
+                const snBadge = req.memberSn
+                    ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-[#1E3A8A] text-[10px] font-mono font-extrabold">S.N. ${escapeHtml(req.memberSn)}</span>`
+                    : '';
+                return `
+                    <div class="bg-white rounded-2xl p-3.5 border border-orange-200 shadow-sm space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                                    ${snBadge}
+                                    <h4 class="text-xs font-extrabold text-slate-900">${escapeHtml(req.memberName || 'सदस्य')}</h4>
+                                </div>
+                                <p class="text-[11px] font-mono text-slate-500">ID: ${escapeHtml(req.memberLoginId || '—')}${req.memberMobile ? ' • +91 ' + escapeHtml(req.memberMobile) : ''}</p>
+                                <p class="text-xs font-bold text-slate-800 mt-1">${escapeHtml(req.feeType || 'वार्षिक सदस्यता शुल्क')}</p>
+                                <p class="text-[11px] text-slate-600">माध्यम: <strong>${escapeHtml(req.mode || 'UPI')}</strong>${req.utr ? ' • UTR: <span class="font-mono font-bold text-[#1E3A8A]">' + escapeHtml(req.utr) + '</span>' : ''}</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="text-base font-mono font-extrabold text-emerald-700">${formatINR(req.amount)}</p>
+                                <p class="text-[10px] text-slate-400 font-bold">${escapeHtml(formatDateHindi(req.submittedDate || (req.submittedAt || '').slice(0, 10)) || 'आज')}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-2 border-t border-slate-100">
+                            <button type="button" onclick="approvePendingMemberFee('${escapeHtml(req.id)}')"
+                                class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11.5px] font-extrabold shadow-xs transition">
+                                सत्यापित करें एवं खाता जोड़ें ✓
+                            </button>
+                            <button type="button" onclick="rejectPendingMemberFee('${escapeHtml(req.id)}')"
+                                class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11.5px] font-bold transition">
+                                अस्वीकृत
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function approvePendingMemberFee(feeId) {
+            if (!isAdmin()) return;
+            if (!Array.isArray(appData.pendingMemberFees)) return;
+            const idx = appData.pendingMemberFees.findIndex(f => f && f.id === feeId);
+            if (idx === -1) return;
+
+            const req = appData.pendingMemberFees[idx];
+            appData.pendingMemberFees.splice(idx, 1);
+
+            const feeWin = getFeeCollectionWindow();
+            const nowIso = new Date().toISOString();
+            const today = nowIso.slice(0, 10);
+            const memberObj = (appData.users || []).find(u =>
+                (req.memberId && u.id === req.memberId) || (req.memberLoginId && u.loginId === req.memberLoginId)
+            );
+            const resolvedMemberId = memberObj ? memberObj.id : (req.memberId || '');
+            const resolvedSn = memberObj && memberObj.sn ? memberObj.sn : (req.memberSn || '');
+            const resolvedName = memberObj ? memberObj.name : (req.memberName || 'सदस्य');
+            const resolvedLoginId = memberObj ? memberObj.loginId : (req.memberLoginId || '');
+            const personLabel = resolvedLoginId
+                ? `${formatNameWithSn(resolvedName, resolvedSn)} (${resolvedLoginId})`
+                : formatNameWithSn(resolvedName, resolvedSn);
+
+            const seq = String((appData.transactions || []).length + 1).padStart(3, '0');
+            const txCategory = req.feeType === 'अन्य सहयोग राशि' ? 'other' : 'membership';
+            const newTx = {
+                id: 'tx_' + Date.now(),
+                userId: resolvedMemberId,
+                memberRefId: resolvedMemberId,
+                memberSn: resolvedSn || undefined,
+                receiptNo: `NYKSS-${new Date().getFullYear()}-${seq}`,
+                type: 'income',
+                txCategory: txCategory,
+                amount: Number(req.amount) || 500,
+                person: personLabel,
+                purpose: req.feeType || 'वार्षिक सदस्यता शुल्क',
+                mode: req.mode || 'UPI',
+                utr: req.utr || 'VERIFIED',
+                verified: true,
+                date: req.submittedDate || today,
+                verifiedAt: nowIso,
+                windowOpenedAt: feeWin.openedAt || req.windowOpenedAt || ''
+            };
+            appData.transactions.unshift(newTx);
+
+            if (resolvedMemberId && !feeWin.verifiedMemberIds.includes(resolvedMemberId)) {
+                feeWin.verifiedMemberIds.push(resolvedMemberId);
+            }
+
+            recordAuditLog('MEMBER_FEE_VERIFY', `सदस्य शुल्क सत्यापित (${newTx.receiptNo}): ${personLabel} • ${formatINR(newTx.amount)} (${newTx.mode})`);
+            saveData();
+            renderAdminFeeNotifyView();
+            renderDashboard();
+            if (currentView === 'members') renderMembers();
+            showToast(`शुल्क सत्यापित ✓ रसीद ${newTx.receiptNo} जारी एवं सदस्य सामान्य (सफ़ेद) हो गया`);
+        }
+
+        function rejectPendingMemberFee(feeId) {
+            if (!isAdmin()) return;
+            if (!Array.isArray(appData.pendingMemberFees)) return;
+            const req = appData.pendingMemberFees.find(f => f && f.id === feeId);
+            if (!req) return;
+            showConfirmModal(`क्या आप ${req.memberName || 'इस सदस्य'} का ₹${req.amount} का लंबित शुल्क विवरण अस्वीकृत कर हटाना चाहते हैं?`, () => {
+                appData.pendingMemberFees = appData.pendingMemberFees.filter(f => f && f.id !== feeId);
+                recordAuditLog('MEMBER_FEE_REJECT', `लंबित सदस्य शुल्क अस्वीकृत: ${req.memberName || 'सदस्य'} • ₹${req.amount}`);
+                saveData();
+                renderAdminFeeNotifyView();
+                renderDashboard();
+                showToast('लंबित शुल्क विवरण अस्वीकृत कर हटाया गया');
+            });
+        }
+
+        function toggleMemberFeeUtrRequired() {
+            const modeEl = document.getElementById('mfp-mode');
+            const utrEl = document.getElementById('mfp-utr');
+            const labelEl = document.getElementById('mfp-utr-label');
+            if (!modeEl || !utrEl) return;
+            const isCash = modeEl.value === 'नकद';
+            utrEl.required = !isCash;
+            if (labelEl) {
+                labelEl.textContent = isCash ? 'रसीद / नकद संदर्भ (वैकल्पिक)' : 'UTR / ट्रांज़ैक्शन नंबर *';
+            }
+            utrEl.placeholder = isCash ? 'जैसे: कोषाध्यक्ष को नकद दिया' : 'जैसे: 432198765432';
+        }
+
+        function payMemberFeeViaUpi() {
+            const p = appData.paymentInfo || DEFAULT_DATA.paymentInfo;
+            const amtEl = document.getElementById('mfp-amount');
+            const typeEl = document.getElementById('mfp-fee-type');
+            const amount = Number(amtEl ? amtEl.value : 0) || Number(getFeeCollectionWindow().amount) || 500;
+            const note = `${typeEl ? typeEl.value : 'Sadasyata Shulk'} ${currentUser && currentUser.loginId ? currentUser.loginId : 'NYKSS'}`.trim();
+            let upiUrl = `upi://pay?pa=${encodeURIComponent(p.upiId)}&pn=${encodeURIComponent(p.accountHolder)}&cu=INR&tn=${encodeURIComponent(note)}`;
+            if (amount > 0) {
+                upiUrl += `&am=${encodeURIComponent(amount)}`;
+            }
+            showToast('UPI ऐप खोला जा रहा है... भुगतान के बाद UTR नंबर भरकर सबमिट करें');
+            window.location.href = upiUrl;
+        }
+
+        function renderMemberFeePayView() {
+            const feeWin = getFeeCollectionWindow();
+            renderOrgPaymentDetails();
+
+            const closedBox = document.getElementById('mfp-closed-box');
+            const openPanel = document.getElementById('mfp-open-panel');
+
+            if (feeWin.isOpen) {
+                if (closedBox) closedBox.classList.add('hidden');
+                if (openPanel) openPanel.classList.remove('hidden');
+
+                const openedDateEl = document.getElementById('mfp-opened-date');
+                const fixedAmtPill = document.getElementById('mfp-fixed-amount-pill');
+                const noticeTextEl = document.getElementById('mfp-notice-text');
+                const amtInput = document.getElementById('mfp-amount');
+
+                if (openedDateEl) {
+                    const dt = feeWin.openedAt ? formatDateHindi(feeWin.openedAt.slice(0, 10)) : '';
+                    openedDateEl.textContent = dt ? `जारी तिथि: ${dt}` : 'कोषाध्यक्ष / एडमिन द्वारा सक्रिय';
+                }
+                if (fixedAmtPill) fixedAmtPill.textContent = formatINR(feeWin.amount || 500);
+                if (noticeTextEl) {
+                    noticeTextEl.textContent = feeWin.message || 'सभी सम्मानित सदस्यों से अनुरोध है कि कृपया अपना वार्षिक सदस्यता शुल्क समय पर जमा करें।';
+                }
+                if (amtInput && !amtInput.value) {
+                    amtInput.value = feeWin.amount || 500;
+                }
+                toggleMemberFeeUtrRequired();
+            } else {
+                if (closedBox) closedBox.classList.remove('hidden');
+                if (openPanel) openPanel.classList.add('hidden');
+            }
+
+            const myPendingSec = document.getElementById('mfp-my-pending-section');
+            const myPendingList = document.getElementById('mfp-my-pending-list');
+            if (myPendingSec && myPendingList && currentUser) {
+                const mine = (appData.pendingMemberFees || []).filter(f =>
+                    f && f.status !== 'approved' && f.status !== 'rejected' &&
+                    ((f.memberId && f.memberId === currentUser.id) || (f.memberLoginId && f.memberLoginId === currentUser.loginId))
+                );
+                if (mine.length > 0) {
+                    myPendingSec.classList.remove('hidden');
+                    myPendingList.innerHTML = mine.map(f => `
+                        <div class="bg-white rounded-xl p-3 border border-amber-200 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold text-slate-900">${escapeHtml(f.feeType || 'वार्षिक सदस्यता शुल्क')}</p>
+                                <p class="text-[11px] text-slate-500">${escapeHtml(f.mode || 'UPI')}${f.utr ? ' • UTR: ' + escapeHtml(f.utr) : ''} • ${escapeHtml(formatDateHindi(f.submittedDate || (f.submittedAt || '').slice(0, 10)) || 'आज')}</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="text-sm font-mono font-extrabold text-emerald-700">${formatINR(f.amount)}</p>
+                                <span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">सत्यापन लंबित</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    myPendingSec.classList.add('hidden');
+                }
+            }
+        }
+
+        const memberFeePayForm = document.getElementById('form-member-fee-pay');
+        if (memberFeePayForm) {
+            memberFeePayForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!currentUser) return showToast('कृपया पहले लॉगिन करें');
+                const feeWin = getFeeCollectionWindow();
+                if (!feeWin.isOpen) {
+                    return showToast('शुल्क जमा नोटिफिकेशन अभी बंद है');
+                }
+
+                const feeType = (document.getElementById('mfp-fee-type').value || 'वार्षिक सदस्यता शुल्क').trim();
+                const amount = parseInt(document.getElementById('mfp-amount').value, 10);
+                const mode = (document.getElementById('mfp-mode').value || 'UPI').trim();
+                const utr = (document.getElementById('mfp-utr').value || '').trim();
+
+                if (!Number.isInteger(amount) || amount <= 0) {
+                    return showToast('कृपया सही राशि (₹) दर्ज करें');
+                }
+                if (mode !== 'नकद' && utr.length < 4) {
+                    return showToast('कृपया सही UTR / ट्रांज़ैक्शन नंबर दर्ज करें');
+                }
+
+                const nowIso = new Date().toISOString();
+                const cleanName = String(currentUser.name || '').replace(/^S\.N\.\s*\d+\s*•\s*/i, '').trim();
+                const pendingRecord = {
+                    id: 'pf_' + Date.now(),
+                    memberId: currentUser.id,
+                    memberLoginId: currentUser.loginId || '',
+                    memberName: cleanName || currentUser.name || 'सदस्य',
+                    memberSn: currentUser.sn || '',
+                    memberMobile: currentUser.mobile || '',
+                    feeType: feeType,
+                    amount: amount,
+                    mode: mode,
+                    utr: utr || 'CASH',
+                    status: 'pending',
+                    submittedAt: nowIso,
+                    submittedDate: nowIso.slice(0, 10),
+                    windowOpenedAt: feeWin.openedAt || '',
+                    ownerUid: latestCloudAuth.googleUid || ''
+                };
+
+                if (!Array.isArray(appData.pendingMemberFees)) appData.pendingMemberFees = [];
+                appData.pendingMemberFees.unshift(pendingRecord);
+                saveData();
+                memberFeePayForm.reset();
+                const amtEl = document.getElementById('mfp-amount');
+                if (amtEl) amtEl.value = feeWin.amount || 500;
+                toggleMemberFeeUtrRequired();
+                renderMemberFeePayView();
+                renderDashboard();
+                showToast('भुगतान विवरण कोषाध्यक्ष सत्यापन हेतु भेज दिया गया ✓');
             });
         }
 

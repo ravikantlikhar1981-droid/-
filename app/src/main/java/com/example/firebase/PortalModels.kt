@@ -33,6 +33,7 @@ data class PortalConfigDoc(
     val allowOldMemberSn: Boolean = true,
     val paymentInfo: Map<String, Any?> = emptyMap(),
     val openingBalances: Map<String, Any?> = emptyMap(),
+    val feeCollectionWindow: Map<String, Any?> = emptyMap(),
     val updatedBy: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
@@ -52,6 +53,7 @@ data class PortalConfigDoc(
         put("allowOldMemberSn", allowOldMemberSn)
         put("paymentInfo", sanitizePaymentInfo(paymentInfo))
         put("openingBalances", sanitizeOpeningBalances(openingBalances))
+        put("feeCollectionWindow", sanitizeFeeCollectionWindow(feeCollectionWindow))
         put("updatedBy", uid)
         put("createdAt", FieldValue.serverTimestamp())
         put("updatedAt", FieldValue.serverTimestamp())
@@ -71,6 +73,7 @@ data class PortalConfigDoc(
         put("allowOldMemberSn", allowOldMemberSn)
         put("paymentInfo", sanitizePaymentInfo(paymentInfo))
         put("openingBalances", sanitizeOpeningBalances(openingBalances))
+        put("feeCollectionWindow", sanitizeFeeCollectionWindow(feeCollectionWindow))
         put("updatedBy", uid)
         put("updatedAt", FieldValue.serverTimestamp())
     }
@@ -557,6 +560,55 @@ data class GalleryPhotoDoc(
     )
 }
 
+@Keep
+@IgnoreExtraProperties
+data class PendingMemberFeeDoc(
+    @DocumentId val id: String = "",
+    val userId: String = "",
+    val memberId: String = "",
+    val memberSn: String = "",
+    val memberName: String = "",
+    val memberLoginId: String = "",
+    val feeType: String = "वार्षिक सदस्यता शुल्क",
+    val txCategory: String = "membership",
+    val amount: Double = 500.0,
+    val mode: String = "UPI",
+    val utr: String = "",
+    val submittedAt: String = "",
+    val windowOpenedAt: String = "",
+    val status: String = "pending",
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+) {
+    fun toCreateMap(ownerUid: String, allowVerified: Boolean): Map<String, Any> = mapOf(
+        "userId" to ownerUid,
+        "memberId" to memberId.trim().ifEmpty { ownerUid }.take(80),
+        "memberSn" to memberSn.take(40),
+        "memberName" to memberName.trim().ifEmpty { "सदस्य" }.take(160),
+        "memberLoginId" to memberLoginId.take(60),
+        "feeType" to feeType.trim().ifEmpty { "वार्षिक सदस्यता शुल्क" }.take(120),
+        "txCategory" to (if (txCategory in VALID_FEE_CATEGORIES) txCategory else "membership"),
+        "amount" to amount.coerceIn(1.0, 10000000.0),
+        "mode" to mode.trim().ifEmpty { "UPI" }.take(60),
+        "utr" to utr.take(120),
+        "submittedAt" to submittedAt.trim().ifEmpty { "2026-01-01T00:00:00Z" }.take(60),
+        "windowOpenedAt" to windowOpenedAt.take(60),
+        "status" to (if (allowVerified && status == "verified") "verified" else "pending"),
+        "createdAt" to FieldValue.serverTimestamp(),
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
+
+    fun toUpdateMap(): Map<String, Any> = mapOf(
+        "feeType" to feeType.trim().ifEmpty { "वार्षिक सदस्यता शुल्क" }.take(120),
+        "txCategory" to (if (txCategory in VALID_FEE_CATEGORIES) txCategory else "membership"),
+        "amount" to amount.coerceIn(1.0, 10000000.0),
+        "mode" to mode.trim().ifEmpty { "UPI" }.take(60),
+        "utr" to utr.take(120),
+        "status" to (if (status == "verified") "verified" else "pending"),
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
+}
+
 data class PortalCloudState(
     val config: PortalConfigDoc? = null,
     val notices: List<NoticeDoc> = emptyList(),
@@ -569,6 +621,7 @@ data class PortalCloudState(
     val biodata: List<BiodataRecordDoc> = emptyList(),
     val passwordResetRequests: List<PasswordResetRequestDoc> = emptyList(),
     val auditLogs: List<AuditLogDoc> = emptyList(),
+    val pendingMemberFees: List<PendingMemberFeeDoc> = emptyList(),
     val googleUid: String = "",
     val googleEmail: String = "",
     val googleDisplayName: String = "",
@@ -604,6 +657,7 @@ data class PortalCloudState(
                 })
                 put("paymentInfo", mapToJsonObject(cfg.paymentInfo))
                 put("openingBalances", mapToJsonObject(cfg.openingBalances))
+                put("feeCollectionWindow", mapToJsonObject(sanitizeFeeCollectionWindow(cfg.feeCollectionWindow)))
             }
             root.put("config", cfgObj)
         }
@@ -790,6 +844,27 @@ data class PortalCloudState(
             }
         })
 
+        root.put("pendingMemberFees", JSONArray().apply {
+            pendingMemberFees.sortedByDescending { it.submittedAt }.forEach { fee ->
+                put(JSONObject().apply {
+                    put("id", fee.id)
+                    put("cloudOwnerUid", fee.userId)
+                    put("memberId", fee.memberId)
+                    put("memberSn", fee.memberSn)
+                    put("memberName", fee.memberName)
+                    put("memberLoginId", fee.memberLoginId)
+                    put("feeType", fee.feeType)
+                    put("txCategory", fee.txCategory)
+                    put("amount", fee.amount)
+                    put("mode", fee.mode)
+                    put("utr", fee.utr)
+                    put("submittedAt", fee.submittedAt)
+                    put("windowOpenedAt", fee.windowOpenedAt)
+                    put("status", fee.status)
+                })
+            }
+        })
+
         return root.toString()
     }
 }
@@ -797,6 +872,7 @@ data class PortalCloudState(
 private val VALID_MEMBER_ROLES = setOf("member", "subadmin", "admin", "president", "master")
 private val VALID_TX_TYPES = setOf("income", "expense")
 private val VALID_TX_CATEGORIES = setOf("membership", "other", "expense")
+private val VALID_FEE_CATEGORIES = setOf("membership", "other")
 private val VALID_BIODATA_TYPES = setOf("वर", "वधू")
 private val VALID_VERIFICATION_STATUSES = setOf("pending", "verified")
 private val VALID_PAYMENT_KEYS = setOf("accountHolder", "upiId", "bankName", "accountNo", "ifsc", "branch", "qrImage")
@@ -830,6 +906,24 @@ fun sanitizeOpeningBalances(raw: Map<String, Any?>): Map<String, Any> {
         }
     }
     return result
+}
+
+fun sanitizeFeeCollectionWindow(raw: Map<String, Any?>): Map<String, Any> {
+    val isOpen = raw["isOpen"] as? Boolean ?: false
+    val amount = ((raw["amount"] as? Number)?.toDouble() ?: 500.0).coerceIn(0.0, 10000000.0)
+    val message = (raw["message"]?.toString() ?: "").take(1000)
+    val openedAt = (raw["openedAt"]?.toString() ?: "").take(60)
+    val rawIds = raw["verifiedMemberIds"] as? List<*> ?: emptyList<Any>()
+    val verifiedMemberIds = rawIds.mapNotNull { it?.toString()?.trim()?.take(80)?.ifEmpty { null } }
+        .distinct()
+        .take(500)
+    return mapOf(
+        "isOpen" to isOpen,
+        "amount" to amount,
+        "message" to message,
+        "openedAt" to openedAt,
+        "verifiedMemberIds" to verifiedMemberIds
+    )
 }
 
 fun sanitizeBoundedMap(raw: Map<String, Any?>, maxEntries: Int): Map<String, Any> {
