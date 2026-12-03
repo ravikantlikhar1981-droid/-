@@ -1977,19 +1977,6 @@
                         <div id="pending-members-list" class="space-y-2.5"></div>
                     </div>
 
-                    <!-- Annual Membership Fee Tracker Quick Bar (Admin / President / Master) -->
-                    <button id="btn-members-fee-tracker" type="button" onclick="openFeeTracker('members')"
-                        class="w-full py-2.5 px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold flex items-center justify-between gap-2 shadow-sm transition">
-                        <span class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-[#EA580C] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M9 11l3 3L22 4"></path>
-                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                            </svg>
-                            <span>वार्षिक शुल्क ट्रैकर (जमा / बकाया) + WhatsApp रिमाइंडर</span>
-                        </span>
-                        <span class="text-[11px] font-extrabold text-[#C2410C] shrink-0">खोलें →</span>
-                    </button>
-
                     <div class="flex items-center gap-2">
                         <input id="member-search" type="text" oninput="renderMembers()" placeholder="S.N., नाम, लॉगिन ID, मोबाइल या मोहल्ला खोजें..."
                             class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-[#1E3A8A]">
@@ -5291,7 +5278,7 @@
 
         function isDirectoryMember(u) {
             if (!u) return false;
-            return u.role !== 'master' && String(u.loginId || '').trim().toUpperCase() !== 'NYKSS-MASTER';
+            return u.role === 'member' && String(u.loginId || '').trim().toUpperCase() !== 'NYKSS-MASTER';
         }
 
         function getMemberBadgeInfo(u) {
@@ -6840,19 +6827,24 @@
 
             list.innerHTML = filtered.map(u => {
                 const badge = getMemberBadgeInfo(u);
-                const isRegularMember = u.role === 'member';
-                const isPaidThisWindow = feeWin.isOpen && isRegularMember ? isMemberPaidForCurrentFeeWindow(u) : false;
-                const isRedDue = feeWin.isOpen && isRegularMember && !isPaidThisWindow;
+                const isPaidThisWindow = feeWin.isOpen ? isMemberPaidForCurrentFeeWindow(u) : false;
+                const isRedDue = feeWin.isOpen && !isPaidThisWindow;
 
                 const cardClasses = isRedDue
-                    ? 'bg-rose-50 member-fee-due-card rounded-2xl p-3.5 border-2 border-rose-400 shadow-sm space-y-2'
-                    : 'bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2';
+                    ? 'bg-rose-50 member-fee-due-card rounded-2xl p-3.5 border-2 border-rose-400 shadow-sm space-y-2.5'
+                    : (isPaidThisWindow
+                        ? 'bg-white rounded-2xl p-3.5 border-2 border-emerald-400 shadow-sm space-y-2.5'
+                        : 'bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5');
 
-                const feeStatusBadgeHtml = feeWin.isOpen && isRegularMember
+                const feeStatusBadgeHtml = feeWin.isOpen
                     ? (isPaidThisWindow
-                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 bg-emerald-100 text-emerald-800 border border-emerald-200">शुल्क जमा ✓</span>'
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 bg-emerald-600 text-white">शुल्क जमा ✓</span>'
                         : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 bg-rose-600 text-white">शुल्क बकाया</span>')
                     : '';
+
+                const waBtnClasses = isRedDue
+                    ? 'w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition'
+                    : 'w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] text-emerald-800 border border-emerald-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition';
 
                 return `
                 <div class="${cardClasses}">
@@ -6874,6 +6866,12 @@
                         </a>
                     </div>
                     ${isAdmin() ? `
+                        <button type="button" onclick="sendMemberFeeWhatsAppReminder('${escapeHtml(u.id)}')" class="${waBtnClasses}">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.461 3.477 1.336 4.992L2 22l5.188-1.359c1.469.805 3.125 1.234 4.844 1.234 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.828 14.078c-.242.688-1.422 1.313-1.977 1.391-.508.07-1.156.102-1.867-.125-.43-.141-.984-.32-1.695-.633-2.984-1.289-4.93-4.32-5.078-4.523-.148-.203-1.211-1.609-1.211-3.07s.766-2.18 1.039-2.477c.273-.297.594-.375.797-.375.203 0 .398.008.578.016.188.008.438-.07.688.523.25.594.859 2.094.938 2.25.078.156.125.336.023.539-.102.203-.148.336-.297.508-.148.172-.313.391-.445.523-.148.148-.305.313-.133.609.172.297.766 1.266 1.648 2.047 1.133 1.008 2.086 1.32 2.383 1.469.297.148.469.125.641-.078.172-.203.742-.867.938-1.164.195-.297.398-.25.664-.148.273.102 1.719.813 2.016.961.297.148.492.219.563.344.078.125.078.719-.164 1.406z"/>
+                            </svg>
+                            <span>${isRedDue ? 'WhatsApp पर शुल्क रिमाइंडर भेजें' : 'WhatsApp रिमाइंडर / संदेश भेजें'}</span>
+                        </button>
                         <div class="flex flex-wrap justify-end gap-2 pt-2 border-t ${isRedDue ? 'border-rose-200' : 'border-slate-100'}">
                             <button type="button" onclick="openEditMemberSnModal('${escapeHtml(u.id)}')"
                                 class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#1E3A8A] border border-indigo-200 text-[11px] font-bold">
@@ -6894,6 +6892,33 @@
                 </div>
             `;
             }).join('');
+        }
+
+        function sendMemberFeeWhatsAppReminder(userId) {
+            if (!isAdmin()) return;
+            const u = (appData.users || []).find(x => x && x.id === userId);
+            if (!u) return showToast('सदस्य विवरण नहीं मिला');
+            const mob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
+            if (mob.length !== 10) {
+                return showToast('इस सदस्य का मान्य 10-अंकीय मोबाइल नंबर दर्ज नहीं है');
+            }
+
+            const feeWin = getFeeCollectionWindow();
+            const p = appData.paymentInfo || DEFAULT_DATA.paymentInfo;
+            const cleanName = String(u.name || '').replace(/^S\.N\.\s*\d+\s*•\s*/i, '').trim() || 'सम्मानित सदस्य';
+            const snPart = u.sn ? ` (S.N. ${u.sn})` : '';
+            const loginPart = u.loginId ? `\nलॉगिन ID: ${u.loginId}` : '';
+            const amountLine = feeWin.amount ? `\nनिर्धारित शुल्क राशि: ₹${feeWin.amount}` : '';
+            const customNotice = (feeWin.message || '').trim() || 'आपका वार्षिक सदस्यता शुल्क जमा करने हेतु विनम्र अनुरोध है। कृपया समय पर शुल्क जमा कर समिति को सहयोग प्रदान करें।';
+            const upiLine = p && p.upiId ? `\nसमिति UPI ID: ${p.upiId}` : '';
+
+            const text = `सादर नमस्ते ${cleanName}${snPart},${loginPart}\n\nयुवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) की ओर से सदस्यता शुल्क रिमाइंडर:\n\n${customNotice}${amountLine}${upiLine}\n\nऑनलाइन शुल्क जमा करने व रसीद प्राप्त करने हेतु पोर्टल खोलें:\nhttps://uva-kosta-samaj-jhansi.vercel.app\n\n(पोर्टल में लॉगिन कर "शुल्क जमा" टैब से भुगतान व UTR विवरण सबमिट करें।)\n\nधन्यवाद।\n— युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)`;
+
+            const waUrl = `https://wa.me/91${mob}?text=${encodeURIComponent(text)}`;
+            const win = window.open(waUrl, '_blank');
+            if (!win) {
+                window.location.href = waUrl;
+            }
         }
 
         function updatePendingMemberSn(reqId) {
