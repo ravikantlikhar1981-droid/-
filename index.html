@@ -1292,7 +1292,7 @@
                     </button>
 
                     <!-- Admin Quick Alert for Pending Member Fee Submissions -->
-                    <button id="dash-pending-member-fees-banner" type="button" onclick="openView('admin-fee-notify')"
+                    <button id="dash-pending-member-fees-banner" type="button" onclick="openView('members')"
                         class="hidden w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-400 rounded-2xl p-3 flex items-center justify-between gap-2 text-left shadow-sm transition">
                         <div class="flex items-center gap-2.5">
                             <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0" id="dash-pending-member-fees-count">0</span>
@@ -1348,7 +1348,7 @@
                         </div>
 
                         <div id="dashboard-grid" class="space-y-2.5">
-                            <!-- 1. शुल्क जमा (नोटिफिकेशन व लंबित शुल्क सत्यापन) -->
+                            <!-- 1. सदस्यता शुल्क/ सहयोग सूचना (On/Off) -->
                             <button id="card-fee-notify" type="button" onclick="openView('admin-fee-notify')" class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
                                 <div class="flex items-center gap-3.5 min-w-0">
                                     <div class="w-11 h-11 rounded-xl bg-orange-100 text-[#EA580C] flex items-center justify-center shrink-0">
@@ -1358,11 +1358,10 @@
                                     </div>
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-1.5 flex-wrap">
-                                            <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">शुल्क जमा</h3>
+                                            <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">सदस्यता शुल्क/ सहयोग सूचना (On/Off)</h3>
                                             <span id="admin-fee-status-pill" class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-slate-200 text-slate-700">बंद है</span>
-                                            <span id="admin-fee-pending-badge" class="hidden px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#EA580C] text-white">0 लंबित</span>
                                         </div>
-                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">सदस्य शुल्क नोटिफिकेशन ON/OFF व भुगतान वेरिफिकेशन</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">सदस्यों हेतु शुल्क एवं सहयोग नोटिफिकेशन चालू / बंद करें</p>
                                     </div>
                                 </div>
                                 <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1401,6 +1400,7 @@
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-1.5 flex-wrap">
                                             <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">सदस्य विवरण</h3>
+                                            <span id="admin-fee-pending-badge" class="hidden px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-600 text-white">0 लंबित</span>
                                             <span id="card-members-reset-badge" class="hidden px-1.5 py-0.5 rounded-full bg-[#EA580C] text-white text-[9.5px] font-extrabold leading-none">0</span>
                                         </div>
                                         <p class="text-[11px] text-slate-500 mt-0.5 truncate">S.N., सदस्य सूची, शुल्क स्थिति व पासवर्ड रीसेट</p>
@@ -1985,28 +1985,13 @@
                             + सदस्य जोड़ें
                         </button>
                     </div>
-                    <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm">
-                        <span id="members-count-label" class="text-[11px] font-extrabold text-slate-600">कुल सदस्य: 0</span>
-                        <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg">
-                            <button id="member-sort-recent" type="button" onclick="setMemberSortMode('recent')"
-                                class="px-2.5 py-1 rounded-md text-[10.5px] font-extrabold transition brand-gradient text-white shadow-sm">
-                                नवीनतम
-                            </button>
-                            <button id="member-sort-sn" type="button" onclick="setMemberSortMode('sn')"
-                                class="px-2.5 py-1 rounded-md text-[10.5px] font-extrabold transition text-slate-600">
-                                S.N. क्रम (1→N)
-                            </button>
+                    <!-- Pending Member Fee Payments Verification Box (Shown only when pending fees exist) -->
+                    <div id="members-pending-fees-section" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-xs font-extrabold text-emerald-950">लंबित सदस्य शुल्क भुगतान (वेरिफिकेशन हेतु)</h3>
+                            <span id="afn-pending-count" class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10.5px] font-extrabold">0 लंबित</span>
                         </div>
-                    </div>
-                    <!-- Live Red-Member Fee Collection Window Tracking Banner (visible when feeCollectionWindow.isOpen) -->
-                    <div id="members-fee-window-summary" class="hidden rounded-2xl bg-rose-50 border-2 border-rose-300 px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
-                        <div class="min-w-0">
-                            <p class="text-[11.5px] font-extrabold text-rose-950">शुल्क नोटिफिकेशन विंडो चालू है (Red-Tracking सक्रिय)</p>
-                            <p id="members-fee-window-counts" class="text-[11px] font-bold text-rose-800 mt-0.5">जमा: 0 • बकाया (लाल): 0</p>
-                        </div>
-                        <button type="button" onclick="openView('admin-fee-notify')" class="px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 text-[10.5px] font-extrabold shrink-0">
-                            वेरीफाई करें →
-                        </button>
+                        <div id="admin-pending-fees-list" class="space-y-2.5"></div>
                     </div>
                     <div id="members-list" class="space-y-2.5"></div>
                 </section>
@@ -2360,17 +2345,6 @@
                                 <span>शुल्क नोटिफिकेशन चालू करें (ON)</span>
                             </button>
 
-                            <!-- Live Paid vs Due Tracking Summary -->
-                            <div id="afn-window-stats-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 flex items-center justify-between gap-2">
-                                <div class="min-w-0">
-                                    <p class="text-[11px] font-extrabold text-rose-950">सदस्य विवरण में लाल (बकाया) ट्रैकिंग सक्रिय</p>
-                                    <p id="afn-window-stats" class="text-[11px] font-bold text-rose-800 mt-0.5">जमा: 0 • बकाया: 0</p>
-                                </div>
-                                <button type="button" onclick="openView('members')" class="px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 text-[10.5px] font-extrabold shrink-0">
-                                    सदस्य देखें →
-                                </button>
-                            </div>
-
                             <!-- Notice Message & Fixed Fee Amount -->
                             <div class="space-y-2.5 pt-1 border-t border-slate-100">
                                 <div>
@@ -2389,15 +2363,6 @@
                                 </button>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Pending Member Fee Payments awaiting Treasurer/Admin Verification -->
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">लंबित सदस्य शुल्क भुगतान (वेरिफिकेशन हेतु)</h3>
-                            <span id="afn-pending-count" class="px-2.5 py-0.5 rounded-full bg-orange-100 text-[#C2410C] text-[10.5px] font-extrabold">0 लंबित</span>
-                        </div>
-                        <div id="admin-pending-fees-list" class="space-y-2.5"></div>
                     </div>
                 </section>
 
@@ -5471,7 +5436,7 @@
                 const meta = {
                     accounts: ['आय - व्यय', 'वार्षिक कोष विवरण, शुल्क, सहयोग, व्यय व बैंक'],
                     students: ['छात्र छात्रा रजिस्ट्रेशन', `वार्षिक छात्र पंजीकरण • सत्र ${appData.studentWindow.session}`],
-                    members: ['सदस्य विवरण', `कुल ${verifiedMemberCount} सत्यापित सदस्य`],
+                    members: ['सदस्य शुल्क भुगतान सत्यापन', `कुल ${verifiedMemberCount} सत्यापित सदस्य`],
                     matrimony: ['वैवाहिक पंजीयन', 'गोपनीयता सुरक्षित वैवाहिक परिचय पोर्टल'],
                     notices: ['आवश्यक सूचना', 'समिति की आधिकारिक घोषणाएँ'],
                     committee: ['संगठन के पदाधिकारी', 'कार्यकारिणी संपर्क विवरण'],
@@ -5479,7 +5444,7 @@
                     'fee-tracker': ['शुल्क ट्रैकर (जमा / बकाया)', `वार्षिक सदस्यता शुल्क स्थिति • वर्ष ${feeTrackerYear}`],
                     'my-fees': ['मेरा सदस्यता शुल्क विवरण', 'मेरे द्वारा जमा शुल्क व सहयोग का पूरा विवरण'],
                     gallery: ['गैलरी', 'समिति के कार्यक्रमों एवं आयोजनों की फ़ोटो'],
-                    'admin-fee-notify': ['शुल्क जमा', 'सदस्य शुल्क जमा नोटिफिकेशन एवं लंबित सत्यापन'],
+                    'admin-fee-notify': ['सदस्यता शुल्क/ सहयोग सूचना (On/Off)', 'सदस्य शुल्क एवं सहयोग नोटिफिकेशन नियंत्रण'],
                     'member-fee-pay': ['शुल्क जमा', 'समिति का वार्षिक सदस्यता शुल्क एवं सहयोग जमा करें']
                 };
                 if (viewName === 'custom-tab') {
@@ -6686,6 +6651,7 @@
         // ==================== MEMBERS DIRECTORY & FEE VERIFICATION (ADMIN) ====================
         function renderMembers() {
             renderPendingResetRequestsSection();
+            renderPendingMemberFeesList();
             const pendingSec = document.getElementById('pending-members-section');
             const pendingList = document.getElementById('pending-members-list');
             if (isAdmin() && appData.pendingMembers.length > 0) {
@@ -10751,15 +10717,6 @@
                     toggleBtn.textContent = 'शुल्क नोटिफिकेशन बंद करें (OFF)';
                     toggleBtn.className = 'w-full py-3 rounded-xl font-extrabold text-sm shadow-sm transition active:scale-[0.99] bg-rose-600 hover:bg-rose-700 text-white';
                 }
-                if (statsBox) {
-                    const regularMembers = (appData.users || []).filter(u => isDirectoryMember(u) && u.role === 'member');
-                    const paidCount = regularMembers.filter(u => isMemberPaidForCurrentFeeWindow(u)).length;
-                    const dueCount = regularMembers.length - paidCount;
-                    statsBox.classList.remove('hidden');
-                    if (statsText) {
-                        statsText.textContent = `शुल्क जमा: ${paidCount} • शुल्क बकाया (लाल): ${dueCount}`;
-                    }
-                }
             } else {
                 if (openedInfoEl) openedInfoEl.textContent = 'अभी बंद है — चालू करने पर सभी सदस्यों को "शुल्क जमा" सक्रिय दिखेगा';
                 if (statusPillEl) {
@@ -10770,32 +10727,32 @@
                     toggleBtn.textContent = 'शुल्क नोटिफिकेशन चालू करें (ON) ✓';
                     toggleBtn.className = 'w-full py-3 rounded-xl font-extrabold text-sm shadow-sm transition active:scale-[0.99] bg-emerald-600 hover:bg-emerald-700 text-white';
                 }
-                if (statsBox) statsBox.classList.add('hidden');
             }
+            renderPendingMemberFeesList();
+        }
 
-            const pendingList = (appData.pendingMemberFees || []).filter(f => f && f.status !== 'approved' && f.status !== 'rejected');
+        function renderPendingMemberFeesList() {
+            const sectionEl = document.getElementById('members-pending-fees-section');
             const pendingCountEl = document.getElementById('afn-pending-count');
-            if (pendingCountEl) pendingCountEl.textContent = `${pendingList.length} लंबित`;
-
             const listEl = document.getElementById('admin-pending-fees-list');
-            if (!listEl) return;
+            const pendingList = (appData.pendingMemberFees || []).filter(f => f && f.status !== 'approved' && f.status !== 'rejected');
 
-            if (pendingList.length === 0) {
-                listEl.innerHTML = `
-                    <div class="bg-white rounded-2xl p-5 text-center border border-slate-200 shadow-xs space-y-1">
-                        <p class="text-xs font-extrabold text-slate-700">अभी कोई लंबित सदस्य शुल्क भुगतान नहीं है</p>
-                        <p class="text-[11px] text-slate-500">जब सदस्य "शुल्क जमा" से भुगतान विवरण भेजेंगे, तब सत्यापन हेतु यहाँ दिखाई देगा।</p>
-                    </div>
-                `;
+            if (pendingCountEl) pendingCountEl.textContent = `${pendingList.length} लंबित`;
+            if (!sectionEl || !listEl) return;
+
+            if (!isAdmin() || pendingList.length === 0) {
+                sectionEl.classList.add('hidden');
+                listEl.innerHTML = '';
                 return;
             }
 
+            sectionEl.classList.remove('hidden');
             listEl.innerHTML = pendingList.map(req => {
                 const snBadge = req.memberSn
                     ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-[#1E3A8A] text-[10px] font-mono font-extrabold">S.N. ${escapeHtml(req.memberSn)}</span>`
                     : '';
                 return `
-                    <div class="bg-white rounded-2xl p-3.5 border border-orange-200 shadow-sm space-y-2.5">
+                    <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm space-y-2.5">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
