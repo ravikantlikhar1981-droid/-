@@ -1315,7 +1315,7 @@
                     </button>
 
                     <!-- Admin Quick Alert for Pending Password Reset Requests (Real-Time Firestore) -->
-                    <button id="dash-pending-reset-banner" type="button" onclick="openView('members')"
+                    <button id="dash-pending-reset-banner" type="button" onclick="openPendingResetRequestsView()"
                         class="hidden w-full bg-orange-50 hover:bg-orange-100 border-2 border-orange-300 rounded-2xl p-3 flex items-center justify-between gap-2 text-left shadow-sm transition">
                         <div class="flex items-center gap-2.5">
                             <span class="w-7 h-7 rounded-full bg-[#EA580C] text-white font-extrabold text-xs flex items-center justify-center shrink-0" id="dash-pending-reset-count">0</span>
@@ -2480,7 +2480,7 @@
         </div>
 
         <!-- ==================== TOAST NOTIFICATION ==================== -->
-        <div id="toast-box" class="hidden fixed bottom-5 left-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-xl whitespace-nowrap max-w-[92vw] truncate toast-pop"></div>
+        <div id="toast-box" class="hidden fixed bottom-5 left-1/2 z-[120] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-xl whitespace-nowrap max-w-[92vw] truncate toast-pop"></div>
 
     </div>
 
@@ -2664,7 +2664,7 @@
     </div>
 
     <!-- MODAL: IN-PAGE CONFIRMATION DIALOG -->
-    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+    <div id="modal-confirm" class="hidden fixed inset-0 z-[95] bg-slate-900/65 flex items-center justify-center p-4">
         <div class="w-full max-w-[380px] bg-white rounded-2xl p-5 shadow-2xl space-y-4">
             <h3 id="confirm-modal-title" class="text-base font-extrabold text-slate-900">पुष्टि करें</h3>
             <p id="confirm-modal-msg" class="text-xs text-slate-600 leading-relaxed"></p>
@@ -2907,6 +2907,15 @@
                 + नई ID / एडमिन बनाएँ (सभी पद)
             </button>
 
+            <!-- Master Admin Pending Password Reset Requests (Admins, Officers & Members) -->
+            <div id="master-pending-reset-section" class="hidden bg-orange-50 border-2 border-orange-300 rounded-xl p-3 space-y-2 shrink-0 max-h-[38vh] overflow-y-auto">
+                <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-xs font-extrabold text-orange-950">लंबित पासवर्ड रीसेट अनुरोध</h4>
+                    <span id="master-pending-reset-count" class="px-2 py-0.5 rounded-full bg-[#EA580C] text-white text-[10px] font-extrabold">0</span>
+                </div>
+                <div id="master-pending-reset-list" class="space-y-2"></div>
+            </div>
+
             <div id="master-admins-list" class="flex-1 overflow-y-auto space-y-2 min-h-[140px] pr-0.5"></div>
 
             <div class="pt-2 border-t border-slate-100 flex justify-end shrink-0">
@@ -2916,7 +2925,7 @@
     </div>
 
     <!-- MODAL: MASTER ADMIN — CREATE NEW ADMIN VIA GMAIL -->
-    <div id="modal-create-admin" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+    <div id="modal-create-admin" class="hidden fixed inset-0 z-[75] bg-slate-900/65 flex items-center justify-center p-4">
         <div class="w-full max-w-[420px] bg-white rounded-2xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-purple-100 pb-2">
                 <div>
@@ -2969,7 +2978,7 @@
     </div>
 
     <!-- MODAL A: GENERATED LOGIN ID & TEMPORARY PASSWORD CARD (FOR ADMIN) -->
-    <div id="modal-credentials" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+    <div id="modal-credentials" class="hidden fixed inset-0 z-[90] bg-slate-900/65 flex items-center justify-center p-4">
         <div class="w-full max-w-[420px] bg-white rounded-2xl p-5 shadow-2xl space-y-4">
             <div class="text-center space-y-1">
                 <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-xl">✓</div>
@@ -4716,6 +4725,10 @@
             if (auditModal && !auditModal.classList.contains('hidden')) {
                 renderAuditLogList();
             }
+            const adminMgrModal = document.getElementById('modal-admin-manager');
+            if (adminMgrModal && !adminMgrModal.classList.contains('hidden') && isMasterAdmin()) {
+                renderMasterAdminPanel();
+            }
         }
 
         window.__onFirestoreConnecting = function (email) {
@@ -4857,15 +4870,32 @@
                     appData.biodata = cloud.biodata;
                 }
                 if (Array.isArray(cloud.passwordResetRequests)) {
+                    const cloudIds = new Set(cloud.passwordResetRequests.map(r => r && r.id).filter(Boolean));
+                    const unsyncedLocal = (appData.passwordResetRequests || []).filter(r =>
+                        r && r.status === 'pending' && r._unsyncedCloud && !cloudIds.has(r.id)
+                    );
                     if (cloud.isCloudAdmin) {
-                        appData.passwordResetRequests = cloud.passwordResetRequests;
-                    } else if (cloud.passwordResetRequests.length > 0) {
+                        appData.passwordResetRequests = [...unsyncedLocal, ...cloud.passwordResetRequests].sort((a, b) =>
+                            String(b.requestedAt || '').localeCompare(String(a.requestedAt || ''))
+                        );
+                    } else if (cloud.passwordResetRequests.length > 0 || unsyncedLocal.length > 0) {
                         const byId = {};
-                        (appData.passwordResetRequests || []).forEach(r => { byId[r.id] = r; });
-                        cloud.passwordResetRequests.forEach(r => { byId[r.id] = r; });
+                        (appData.passwordResetRequests || []).forEach(r => { if (r && r.id) byId[r.id] = r; });
+                        cloud.passwordResetRequests.forEach(r => { if (r && r.id) byId[r.id] = r; });
                         appData.passwordResetRequests = Object.values(byId).sort((a, b) =>
                             String(b.requestedAt || '').localeCompare(String(a.requestedAt || ''))
                         );
+                    }
+                    if (unsyncedLocal.length > 0 && cloud.googleUid && window.AndroidFirestore && typeof window.AndroidFirestore.submitPasswordResetRequest === 'function') {
+                        unsyncedLocal.forEach(req => {
+                            try {
+                                req.userId = cloud.googleUid;
+                                req._unsyncedCloud = false;
+                                window.AndroidFirestore.submitPasswordResetRequest(JSON.stringify(req));
+                            } catch (err) {
+                                req._unsyncedCloud = true;
+                            }
+                        });
                     }
                 }
                 if (Array.isArray(cloud.auditLogs) && cloud.auditLogs.length > 0) {
@@ -7949,10 +7979,17 @@
         }
 
         // ==================== MODAL & PRINT HELPERS ====================
+        let modalTopZIndex = 60;
+
         function openModal(id) {
             const el = document.getElementById(id);
             if (!el) return;
             const wasHidden = el.classList.contains('hidden');
+            modalTopZIndex += 1;
+            const targetZ = id === 'modal-confirm'
+                ? Math.max(modalTopZIndex, 100)
+                : (id === 'modal-credentials' ? Math.max(modalTopZIndex, 90) : modalTopZIndex);
+            el.style.zIndex = String(targetZ);
             el.classList.remove('hidden');
             modalStack = modalStack.filter(m => m !== id);
             modalStack.push(id);
@@ -7963,8 +8000,14 @@
 
         function closeModal(id, fromHistory = false) {
             const el = document.getElementById(id);
-            if (el) el.classList.add('hidden');
+            if (el) {
+                el.classList.add('hidden');
+                el.style.zIndex = '';
+            }
             modalStack = modalStack.filter(m => m !== id);
+            if (modalStack.length === 0) {
+                modalTopZIndex = 60;
+            }
             ensurePageScrollUnlocked();
             if (id === 'modal-credentials' && pendingLogoutAfterCredModal) {
                 pendingLogoutAfterCredModal = false;
@@ -8145,8 +8188,11 @@
 
         function findUserForResetRequest(req) {
             const users = appData.users || [];
+            const nonMasterUsers = users.filter(u => u && u.role !== 'master');
             if (req.targetMemberId) {
-                const byId = users.find(u => u.id === req.targetMemberId);
+                const byIdNonMaster = nonMasterUsers.find(u => u.id === req.targetMemberId);
+                if (byIdNonMaster) return byIdNonMaster;
+                const byId = users.find(u => u && u.id === req.targetMemberId);
                 if (byId) return byId;
             }
             const idLower = String(req.loginId || '').trim().toLowerCase();
@@ -8155,7 +8201,7 @@
             const rawLower = String(req.identifier || '').trim().toLowerCase();
             const rawDigits = rawLower.replace(/\D/g, '').slice(-10);
 
-            return users.find(u => {
+            const matchInPool = (pool) => pool.find(u => {
                 const uLogin = String(u.loginId || '').trim().toLowerCase();
                 const uEmail = String(u.email || '').trim().toLowerCase();
                 const uMob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
@@ -8165,6 +8211,8 @@
                     (rawLower && (uLogin === rawLower || (uEmail && uEmail === rawLower))) ||
                     (rawDigits.length === 10 && uMob === rawDigits);
             }) || null;
+
+            return matchInPool(nonMasterUsers) || matchInPool(users);
         }
 
         function getVisiblePendingResetRequests() {
@@ -8179,6 +8227,16 @@
                 const effectiveRole = matched ? matched.role : (r.role || 'member');
                 return effectiveRole === 'member';
             });
+        }
+
+        function openPendingResetRequestsView() {
+            if (!isAdmin()) return;
+            if (isMasterAdmin()) {
+                renderMasterAdminPanel();
+                openModal('modal-admin-manager');
+            } else {
+                openView('members');
+            }
         }
 
         function openForgotPasswordModal() {
@@ -8218,36 +8276,48 @@
             }
 
             const normalized = rawInput.toLowerCase();
-            const digitsOnly = rawInput.replace(/\D/g, '');
-            const matchedUser = (appData.users || []).find(u => {
+            const digitsOnly = rawInput.replace(/\D/g, '').slice(-10);
+            const allUsers = appData.users || [];
+            const nonMasterUsers = allUsers.filter(u => u && u.role !== 'master');
+            const masterUser = allUsers.find(u => u && u.role === 'master');
+
+            // Prioritize non-master accounts first so an Admin sharing Gmail/mobile with Master Admin is never skipped
+            const matchedUser = nonMasterUsers.find(u => {
                 const uLogin = String(u.loginId || '').trim().toLowerCase();
                 const uEmail = String(u.email || '').trim().toLowerCase();
                 const uMob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
                 return uLogin === normalized ||
                     (uEmail && uEmail === normalized) ||
                     (digitsOnly.length === 10 && uMob === digitsOnly);
-            });
+            }) || null;
 
-            // Save request to Firestore ONLY for valid non-master accounts OR on scoped member devices
-            // Never expose whether an account matched or leak any other member's details on screen!
-            const shouldDispatchToCloud = (matchedUser && matchedUser.role !== 'master') ||
-                (!matchedUser && window.AndroidFirestore && !latestCloudAuth.isCloudAdmin);
+            const isExplicitMasterLoginId = !matchedUser && (
+                normalized === 'nykss-master' ||
+                (masterUser && String(masterUser.loginId || '').trim().toLowerCase() === normalized)
+            );
 
-            if (shouldDispatchToCloud) {
+            // Always dispatch for any non-master account (Admin / President / Subadmin / Member) or unmatched non-master identifier
+            if (!isExplicitMasterLoginId) {
+                const canPushNow = !!(window.AndroidFirestore && typeof window.AndroidFirestore.submitPasswordResetRequest === 'function' && latestCloudAuth.googleUid);
+                const inferredRole = matchedUser
+                    ? matchedUser.role
+                    : (normalized.includes('adm') ? 'admin' : (normalized.includes('pres') ? 'president' : 'member'));
+
                 const reqObj = {
                     id: 'pr_' + Date.now(),
                     userId: latestCloudAuth.googleUid || 'local',
                     targetMemberId: matchedUser ? matchedUser.id : '',
                     identifier: rawInput.slice(0, 160),
-                    name: matchedUser ? matchedUser.name : (latestCloudAuth.googleDisplayName || 'सदस्य अनुरोध'),
+                    name: matchedUser ? matchedUser.name : (latestCloudAuth.googleDisplayName || 'सदस्य / एडमिन अनुरोध'),
                     loginId: matchedUser ? matchedUser.loginId : (!rawInput.includes('@') && digitsOnly.length !== 10 ? rawInput.toUpperCase() : ''),
-                    role: matchedUser ? matchedUser.role : 'member',
+                    role: inferredRole,
                     mobile: matchedUser ? (matchedUser.mobile || '') : (digitsOnly.length === 10 ? digitsOnly : ''),
                     email: matchedUser ? (matchedUser.email || '') : (rawInput.includes('@') ? rawInput : (latestCloudAuth.googleEmail || '')),
                     requestedAt: new Date().toISOString(),
                     status: 'pending',
                     resolvedBy: '',
-                    resolvedAt: ''
+                    resolvedAt: '',
+                    _unsyncedCloud: !canPushNow
                 };
 
                 if (!Array.isArray(appData.passwordResetRequests)) appData.passwordResetRequests = [];
@@ -8256,10 +8326,11 @@
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
                 } catch (err) {}
 
-                if (window.AndroidFirestore && typeof window.AndroidFirestore.submitPasswordResetRequest === 'function') {
+                if (canPushNow) {
                     try {
                         window.AndroidFirestore.submitPasswordResetRequest(JSON.stringify(reqObj));
                     } catch (err) {
+                        reqObj._unsyncedCloud = true;
                         console.error('Failed to submit reset request to Firestore:', err);
                     }
                 }
@@ -8267,7 +8338,7 @@
 
             // Always show uniform, non-enumerating confirmation message (never leaks passwords or member info)
             resBox.className = 'rounded-xl p-3 text-xs leading-relaxed font-semibold border bg-emerald-50 border-emerald-200 text-emerald-900';
-            resBox.textContent = 'आपका पासवर्ड रीसेट अनुरोध समिति एडमिन को भेज दिया गया है। वेरीफिकेशन के बाद आपको नया अस्थायी पासवर्ड WhatsApp/Gmail पर प्राप्त होगा।';
+            resBox.textContent = 'आपका पासवर्ड रीसेट अनुरोध समिति एडमिन / सुपर एडमिन को भेज दिया गया है। वेरीफिकेशन के बाद आपको नया अस्थायी पासवर्ड WhatsApp/Gmail पर प्राप्त होगा।';
             resBox.classList.remove('hidden');
             document.getElementById('fp-identifier').value = '';
         });
@@ -8370,22 +8441,9 @@
         });
 
         function renderPendingResetRequestsSection() {
-            const sec = document.getElementById('pending-reset-section');
-            const list = document.getElementById('pending-reset-list');
-            const countEl = document.getElementById('pending-reset-section-count');
-            if (!sec || !list) return;
-
             const visibleReqs = getVisiblePendingResetRequests();
-            if (!isAdmin() || visibleReqs.length === 0) {
-                sec.classList.add('hidden');
-                list.innerHTML = '';
-                return;
-            }
 
-            sec.classList.remove('hidden');
-            if (countEl) countEl.textContent = visibleReqs.length;
-
-            list.innerHTML = visibleReqs.map(req => {
+            const cardsHtml = visibleReqs.map(req => {
                 const matched = findUserForResetRequest(req);
                 const displayName = matched ? getUserDisplayName(matched) : (req.name || 'सदस्य अनुरोध');
                 const displayLoginId = matched ? matched.loginId : (req.loginId || req.identifier || '—');
@@ -8423,6 +8481,34 @@
                     </div>
                 </div>`;
             }).join('');
+
+            const sec = document.getElementById('pending-reset-section');
+            const list = document.getElementById('pending-reset-list');
+            const countEl = document.getElementById('pending-reset-section-count');
+            if (sec && list) {
+                if (!isAdmin() || visibleReqs.length === 0) {
+                    sec.classList.add('hidden');
+                    list.innerHTML = '';
+                } else {
+                    sec.classList.remove('hidden');
+                    if (countEl) countEl.textContent = visibleReqs.length;
+                    list.innerHTML = cardsHtml;
+                }
+            }
+
+            const masterSec = document.getElementById('master-pending-reset-section');
+            const masterList = document.getElementById('master-pending-reset-list');
+            const masterCountEl = document.getElementById('master-pending-reset-count');
+            if (masterSec && masterList) {
+                if (!isMasterAdmin() || visibleReqs.length === 0) {
+                    masterSec.classList.add('hidden');
+                    masterList.innerHTML = '';
+                } else {
+                    masterSec.classList.remove('hidden');
+                    if (masterCountEl) masterCountEl.textContent = visibleReqs.length;
+                    masterList.innerHTML = cardsHtml;
+                }
+            }
         }
 
         function resolvePasswordResetRequest(reqId) {
@@ -8450,6 +8536,7 @@
             req.status = 'resolved';
             req.resolvedBy = resolvedBy;
             req.resolvedAt = resolvedAt;
+            req._unsyncedCloud = false;
 
             recordAuditLog('PASSWORD_RESET', `रीसेट अनुरोध पर ${getUserDisplayName(targetUser)} (${targetUser.loginId}) का नया अस्थायी पासवर्ड जारी किया गया`);
             saveData();
@@ -8463,6 +8550,7 @@
             }
 
             renderMembers();
+            if (isMasterAdmin()) renderMasterAdminPanel();
             if (currentView === 'dashboard') renderDashboard();
             openCredentialsModal(targetUser, 'नया अस्थायी पासवर्ड तैयार है ✓');
             showToast('अस्थायी पासवर्ड बन गया — अब WhatsApp या Gmail पर भेजें ✓');
@@ -8478,6 +8566,7 @@
             req.status = 'resolved';
             req.resolvedBy = resolvedBy;
             req.resolvedAt = resolvedAt;
+            req._unsyncedCloud = false;
 
             saveData();
 
@@ -8490,6 +8579,7 @@
             }
 
             renderMembers();
+            if (isMasterAdmin()) renderMasterAdminPanel();
             if (currentView === 'dashboard') renderDashboard();
             showToast('पासवर्ड रीसेट अनुरोध बंद कर दिया गया');
         }
@@ -9007,6 +9097,7 @@
 
         function renderMasterAdminPanel() {
             if (!isMasterAdmin()) return;
+            renderPendingResetRequestsSection();
 
             const admins = appData.users.filter(u => ['president', 'admin', 'subadmin', 'member'].includes(u.role));
             const list = document.getElementById('master-admins-list');
