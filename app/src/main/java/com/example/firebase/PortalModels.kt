@@ -869,7 +869,7 @@ data class PortalCloudState(
     }
 }
 
-private val VALID_MEMBER_ROLES = setOf("member", "subadmin", "admin", "president", "master")
+private val VALID_MEMBER_ROLES = setOf("member", "support", "subadmin", "admin", "president", "master")
 private val VALID_TX_TYPES = setOf("income", "expense")
 private val VALID_TX_CATEGORIES = setOf("membership", "other", "expense")
 private val VALID_FEE_CATEGORIES = setOf("membership", "other")
@@ -913,6 +913,7 @@ fun sanitizeFeeCollectionWindow(raw: Map<String, Any?>): Map<String, Any> {
     val amount = ((raw["amount"] as? Number)?.toDouble() ?: 500.0).coerceIn(0.0, 10000000.0)
     val message = (raw["message"]?.toString() ?: "").take(1000)
     val openedAt = (raw["openedAt"]?.toString() ?: "").take(60)
+    val sentAt = (raw["sentAt"]?.toString() ?: "").take(60)
     val rawIds = raw["verifiedMemberIds"] as? List<*> ?: emptyList<Any>()
     val verifiedMemberIds = rawIds.mapNotNull { it?.toString()?.trim()?.take(80)?.ifEmpty { null } }
         .distinct()
@@ -922,6 +923,7 @@ fun sanitizeFeeCollectionWindow(raw: Map<String, Any?>): Map<String, Any> {
         "amount" to amount,
         "message" to message,
         "openedAt" to openedAt,
+        "sentAt" to sentAt,
         "verifiedMemberIds" to verifiedMemberIds
     )
 }

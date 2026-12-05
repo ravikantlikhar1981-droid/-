@@ -85,11 +85,12 @@ service cloud.firestore {
 
     function isValidFeeCollectionWindowMap(m) {
       return m is map
-        && m.keys().hasOnly(['isOpen', 'amount', 'message', 'openedAt', 'verifiedMemberIds'])
+        && m.keys().hasOnly(['isOpen', 'amount', 'message', 'openedAt', 'sentAt', 'verifiedMemberIds'])
         && (!('isOpen' in m) || m.isOpen is bool)
         && (!('amount' in m) || (m.amount is number && m.amount >= 0 && m.amount <= 10000000))
         && (!('message' in m) || isBoundedString(m.message, 0, 1000))
         && (!('openedAt' in m) || isBoundedString(m.openedAt, 0, 60))
+        && (!('sentAt' in m) || isBoundedString(m.sentAt, 0, 60))
         && (!('verifiedMemberIds' in m) || (m.verifiedMemberIds is list && m.verifiedMemberIds.size() <= 500));
     }
 
@@ -180,7 +181,7 @@ service cloud.firestore {
         && isBoundedString(data.mobile, 0, 30)
         && isBoundedString(data.email, 0, 160)
         && isBoundedString(data.address, 0, 400)
-        && data.role in ['member', 'subadmin', 'admin', 'president', 'master']
+        && data.role in ['member', 'support', 'subadmin', 'admin', 'president', 'master']
         && isBoundedString(data.joined, 0, 40)
         && data.extra is map && data.extra.size() <= 20
         && isValidTimestamp(data.createdAt)
@@ -273,7 +274,7 @@ service cloud.firestore {
         && isBoundedString(data.identifier, 1, 160)
         && isBoundedString(data.name, 1, 160)
         && isBoundedString(data.loginId, 0, 60)
-        && data.role in ['member', 'subadmin', 'admin', 'president', 'master']
+        && data.role in ['member', 'support', 'subadmin', 'admin', 'president', 'master']
         && isBoundedString(data.mobile, 0, 30)
         && isBoundedString(data.email, 0, 160)
         && isBoundedString(data.requestedAt, 1, 50)
@@ -295,7 +296,7 @@ service cloud.firestore {
         ])
         && isBoundedString(data.userId, 1, 128)
         && isBoundedString(data.actorName, 1, 160)
-        && data.actorRole in ['member', 'subadmin', 'admin', 'president', 'master']
+        && data.actorRole in ['member', 'support', 'subadmin', 'admin', 'president', 'master']
         && isBoundedString(data.actorRoleLabel, 1, 80)
         && isBoundedString(data.actionType, 1, 80)
         && isBoundedString(data.summary, 1, 500)

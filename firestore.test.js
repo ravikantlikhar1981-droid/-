@@ -849,3 +849,43 @@ test("PendingMemberFees enforce owner create pending-only, cross-user isolation,
   );
   await assertSucceeds(admin.collection("pendingMemberFees").doc("pf1").delete());
 });
+
+test("Support helpdesk role and feeCollectionWindow.sentAt satisfy schema and security rules", async () => {
+  const admin = adminDb();
+  const alice = userDb("alice");
+
+  await assertSucceeds(admin.collection("portal_config").doc("main").set(validPortalConfigPayload("admin_uid")));
+  await assertSucceeds(
+    admin.collection("portal_config").doc("main").update({
+      feeCollectionWindow: {
+        isOpen: true,
+        amount: 500,
+        message: "वार्षिक सदस्यता शुल्क सूचना",
+        openedAt: "2026-12-04T10:00:00.000Z",
+        sentAt: "2026-12-04T10:15:00.000Z",
+        verifiedMemberIds: [],
+      },
+      updatedBy: "admin_uid",
+      updatedAt: pastDate(1000),
+    })
+  );
+
+  // Admin can create a support helpdesk account; regular member cannot self-escalate to support
+  await assertSucceeds(admin.collection("members").doc("sup1").set(validMemberPayload("admin_uid", "support")));
+  await assertFails(alice.collection("members").doc("sup2").set(validMemberPayload("alice", "support")));
+
+  // Admin can record audit log with actorRole 'support'
+  await assertSucceeds(
+    admin.collection("auditLogs").doc("log_sup_1").set({
+      userId: "admin_uid",
+      actorName: "हेल्पडेस्क एडमिन",
+      actorRole: "support",
+      actorRoleLabel: "पासवर्ड / हेल्पडेस्क एडमिन",
+      actionType: "PASSWORD_RESET",
+      summary: "सदस्य का पासवर्ड रीसेट किया गया",
+      timestampIso: "2026-12-04T10:20:00.000Z",
+      createdAt: pastDate(1000),
+    })
+  );
+});
+
