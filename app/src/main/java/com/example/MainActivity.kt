@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -34,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.firebase.GoogleAuthHelper
 import com.example.firebase.GoogleAuthOutcome
 import com.example.firebase.PortalCloudState
+import com.example.firebase.PortalMainStateSync
 import com.example.firebase.PortalRepository
 import com.example.firebase.PortalViewModel
 import com.example.firebase.UiState
@@ -119,6 +121,7 @@ private fun AppContent() {
                 .padding(innerPadding)
         ) {
             PortalWebScreen(
+                databaseId = databaseId,
                 currentUser = user,
                 viewModel = activeViewModel,
                 cloudUiState = cloudUiState,
@@ -145,6 +148,7 @@ private class AndroidFirestoreJsBridge(
     private val onSignInRequested: () -> Unit,
     private val onSignOutRequested: () -> Unit,
     private val onReadyRequested: () -> Unit,
+    private val onFetchMainStateRequested: () -> Unit,
     private val onSubmitResetRequest: (String) -> Unit,
     private val onResolveResetRequest: (String, String, String) -> Unit,
     private val onAppendAuditLog: (String) -> Unit,
@@ -169,6 +173,11 @@ private class AndroidFirestoreJsBridge(
     @JavascriptInterface
     fun requestCloudState() {
         onReadyRequested()
+    }
+
+    @JavascriptInterface
+    fun fetchMainStateNow() {
+        onFetchMainStateRequested()
     }
 
     @JavascriptInterface
@@ -200,6 +209,7 @@ private class AndroidFirestoreJsBridge(
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun PortalWebScreen(
+    databaseId: String,
     currentUser: FirebaseUser?,
     viewModel: PortalViewModel?,
     cloudUiState: UiState<PortalCloudState>?,
@@ -210,6 +220,9 @@ private fun PortalWebScreen(
     val context = LocalContext.current
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
+    val mainStateSync = remember(context, databaseId) {
+        PortalMainStateSync(context, databaseId)
+    }
 
     val latestUser by rememberUpdatedState(currentUser)
     val latestViewModel by rememberUpdatedState(viewModel)
@@ -270,6 +283,55 @@ private fun PortalWebScreen(
         pushStateToWeb(wv, currentUser, cloudUiState)
     }
 
+    DisposableEffect(mainStateSync, isPageFinished, webViewRef) {
+        val wv = webViewRef
+        if (wv == null || !isPageFinished) {
+            onDispose {}
+        } else {
+            val registration = mainStateSync.observeMainState(
+                onRemoteState = { stateJson ->
+                    wv.post {
+                        if (stateJson.isNotBlank()) {
+                            val jsLiteral = JSONObject.quote(stateJson)
+                            wv.evaluateJavascript(
+                                "window.__applyWebFirestoreState && window.__applyWebFirestoreState(JSON.parse($jsLiteral));",
+                                null
+                            )
+                        }
+                        wv.evaluateJavascript(
+                            "window.__setWebSyncStatus && window.__setWebSyncStatus('live');",
+                            null
+                        )
+                    }
+                },
+                onRemoteEmpty = {
+                    wv.post {
+                        wv.evaluateJavascript(
+                            "window.__onCloudMainStateEmpty && window.__onCloudMainStateEmpty();",
+                            null
+                        )
+                        wv.evaluateJavascript(
+                            "window.__setWebSyncStatus && window.__setWebSyncStatus('live');",
+                            null
+                        )
+                    }
+                },
+                onError = { errCode ->
+                    val errLit = JSONObject.quote("⚠️ Firebase क्लाउड सिंक त्रुटि ($errCode) • स्थानीय बैकअप सक्रिय")
+                    wv.post {
+                        wv.evaluateJavascript(
+                            "window.__setWebSyncStatus && window.__setWebSyncStatus('error', $errLit);",
+                            null
+                        )
+                    }
+                }
+            )
+            onDispose {
+                registration.remove()
+            }
+        }
+    }
+
     BackHandler(enabled = true) {
         val wv = webViewRef
         if (wv != null && isPageFinished) {
@@ -304,7 +366,21 @@ private fun PortalWebScreen(
                 addJavascriptInterface(
                     AndroidFirestoreJsBridge(
                         onSyncRequested = { payload ->
-                            post { latestViewModel?.syncFromWebJson(payload) }
+                            post {
+                                latestViewModel?.syncFromWebJson(payload)
+                                scope.launch {
+                                    val res = mainStateSync.pushMainState(payload)
+                                    val wv = webViewRef ?: return@launch
+                                    wv.post {
+                                        if (res.isSuccess) {
+                                            wv.evaluateJavascript(
+                                                "window.__setWebSyncStatus && window.__setWebSyncStatus('live');",
+                                                null
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         },
                         onSignInRequested = {
                             post { latestOnSignIn() }
@@ -314,6 +390,32 @@ private fun PortalWebScreen(
                         },
                         onReadyRequested = {
                             post { pushStateToWeb(this, latestUser, latestUiState) }
+                        },
+                        onFetchMainStateRequested = {
+                            post {
+                                scope.launch {
+                                    val remoteJson = mainStateSync.fetchLatestFromServer()
+                                    val wv = webViewRef ?: return@launch
+                                    wv.post {
+                                        if (!remoteJson.isNullOrBlank()) {
+                                            val jsLiteral = JSONObject.quote(remoteJson)
+                                            wv.evaluateJavascript(
+                                                "window.__applyWebFirestoreState && window.__applyWebFirestoreState(JSON.parse($jsLiteral));",
+                                                null
+                                            )
+                                            wv.evaluateJavascript(
+                                                "window.__setWebSyncStatus && window.__setWebSyncStatus('live');",
+                                                null
+                                            )
+                                        }
+                                        val okFlag = if (!remoteJson.isNullOrBlank()) "true" else "false"
+                                        wv.evaluateJavascript(
+                                            "window.__onAndroidMainStateFetchDone && window.__onAndroidMainStateFetchDone($okFlag);",
+                                            null
+                                        )
+                                    }
+                                }
+                            }
                         },
                         onSubmitResetRequest = { payload ->
                             post { latestViewModel?.submitPasswordResetRequest(payload) }
