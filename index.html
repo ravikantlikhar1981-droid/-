@@ -4502,9 +4502,12 @@
             membershipWindow: { isOpen: true },
             feeCollectionWindow: {
                 isOpen: false,
+                cycleId: '',
                 amount: 500,
+                defaultAmount: 500,
                 message: 'सभी सम्मानित सदस्यों से अनुरोध है कि कृपया अपना वार्षिक सदस्यता शुल्क समय पर जमा कर रसीद प्राप्त करें।',
                 openedAt: '',
+                sentAt: '',
                 verifiedMemberIds: []
             },
             pendingMemberFees: [],
@@ -6788,9 +6791,9 @@
                     }
                 }
             } else {
-                // Member Dashboard: Blinking Urgent Fee Notice Card (only when window is open & member is unpaid for current year)
-                const isMemberPaid = currentUser ? isMemberFeePaidForCurrentYear(currentUser) : false;
-                const showUrgentFeeNotice = !!(currentUser && feeWin.isOpen && !isMemberPaid);
+                // Member Dashboard: Blinking Urgent Fee Notice Card (ALWAYS shown when fee window is open & member is NOT verified for this exact cycleId)
+                const isVerifiedThisCycle = currentUser ? isMemberVerifiedForActiveCycle(currentUser, feeWin) : false;
+                const showUrgentFeeNotice = !!(currentUser && feeWin.isOpen && !isVerifiedThisCycle);
                 if (urgentCard) {
                     urgentCard.classList.toggle('hidden', !showUrgentFeeNotice);
                     if (showUrgentFeeNotice) {
@@ -6802,7 +6805,8 @@
                         if (uMeta) {
                             const issuedIso = feeWin.sentAt || feeWin.openedAt || '';
                             const formattedIssued = issuedIso ? formatDateTimeHindi(issuedIso) : todayFormatted;
-                            uMeta.textContent = `निर्धारित राशि: ₹${feeWin.amount || 500} • जारी: ${formattedIssued}`;
+                            const displayAmt = feeWin.defaultAmount || feeWin.amount || 500;
+                            uMeta.textContent = `निर्धारित राशि: ₹${displayAmt} • जारी: ${formattedIssued}`;
                         }
                     }
                 }
@@ -8008,13 +8012,14 @@
                     (tx.memberSn && Number(u.sn) === Number(tx.memberSn))
                 );
                 if (matchedUser) {
+                    if (feeWin.cycleId) matchedUser.lastFeeCycleId = feeWin.cycleId;
                     if (feeWin.openedAt) matchedUser.lastFeeCyclePaidAt = feeWin.openedAt;
                     if (matchedUser.id && !feeWin.verifiedMemberIds.includes(matchedUser.id)) {
                         feeWin.verifiedMemberIds.push(matchedUser.id);
                     }
                 }
             }
-            saveData();
+            saveData(true);
             renderAccounts();
             if (currentView === 'members') renderMembers();
             if (currentView === 'fee-tracker') renderFeeTracker();
@@ -10401,6 +10406,9 @@
             };
             appData.transactions.unshift(newTx);
             if (isVerifiedMemberFee && matchedUser && matchedUser.id) {
+                if (activeFeeWin.cycleId) {
+                    matchedUser.lastFeeCycleId = activeFeeWin.cycleId;
+                }
                 if (activeFeeWin.openedAt) {
                     matchedUser.lastFeeCyclePaidAt = activeFeeWin.openedAt;
                 }
@@ -12556,7 +12564,9 @@
             if (!appData.feeCollectionWindow || typeof appData.feeCollectionWindow !== 'object') {
                 appData.feeCollectionWindow = {
                     isOpen: false,
+                    cycleId: '',
                     amount: 500,
+                    defaultAmount: 500,
                     message: 'सभी सम्मानित सदस्यों से अनुरोध है कि कृपया अपना वार्षिक सदस्यता शुल्क समय पर जमा कर रसीद प्राप्त करें।',
                     openedAt: '',
                     sentAt: '',
@@ -12569,14 +12579,41 @@
             if (typeof appData.feeCollectionWindow.sentAt !== 'string') {
                 appData.feeCollectionWindow.sentAt = appData.feeCollectionWindow.openedAt || '';
             }
-            if (!Number.isFinite(Number(appData.feeCollectionWindow.amount)) || Number(appData.feeCollectionWindow.amount) <= 0) {
-                appData.feeCollectionWindow.amount = 500;
+            const resolvedAmt = Number(appData.feeCollectionWindow.defaultAmount) > 0
+                ? Number(appData.feeCollectionWindow.defaultAmount)
+                : (Number(appData.feeCollectionWindow.amount) > 0 ? Number(appData.feeCollectionWindow.amount) : 500);
+            appData.feeCollectionWindow.amount = resolvedAmt;
+            appData.feeCollectionWindow.defaultAmount = resolvedAmt;
+            if (typeof appData.feeCollectionWindow.cycleId !== 'string') {
+                appData.feeCollectionWindow.cycleId = '';
+            }
+            if (appData.feeCollectionWindow.isOpen && !appData.feeCollectionWindow.cycleId) {
+                appData.feeCollectionWindow.cycleId = appData.feeCollectionWindow.openedAt
+                    ? ('fc_' + appData.feeCollectionWindow.openedAt)
+                    : 'fc_active';
             }
             return appData.feeCollectionWindow;
         }
 
+        function isMemberVerifiedForActiveCycle(member, feeWin = getFeeCollectionWindow()) {
+            if (!member || !feeWin || !feeWin.isOpen) return false;
+            const activeCycleId = String(feeWin.cycleId || '').trim();
+            if (activeCycleId && String(member.lastFeeCycleId || '').trim() === activeCycleId) {
+                return true;
+            }
+            const verifiedIds = Array.isArray(feeWin.verifiedMemberIds) ? feeWin.verifiedMemberIds : [];
+            if (member.id && verifiedIds.includes(member.id)) {
+                return true;
+            }
+            return false;
+        }
+
         function isMemberPaidForCurrentFeeWindow(member) {
             if (!member) return false;
+            const feeWin = getFeeCollectionWindow();
+            if (feeWin.isOpen) {
+                return isMemberVerifiedForActiveCycle(member, feeWin);
+            }
             return isMemberFeePaidForCurrentYear(member, new Date().getFullYear());
         }
 
@@ -12591,6 +12628,7 @@
                 const parsedAmt = parseInt(amountInput.value, 10);
                 if (Number.isInteger(parsedAmt) && parsedAmt > 0) {
                     feeWin.amount = parsedAmt;
+                    feeWin.defaultAmount = parsedAmt;
                 }
             }
             if (messageInput) {
@@ -12603,15 +12641,16 @@
             feeWin.isOpen = !feeWin.isOpen;
             if (feeWin.isOpen) {
                 const nowIso = new Date().toISOString();
+                feeWin.cycleId = 'fc_' + Date.now();
                 feeWin.openedAt = nowIso;
                 feeWin.sentAt = nowIso;
                 feeWin.verifiedMemberIds = [];
-                recordAuditLog('FEE_WINDOW_OPEN', `सदस्य शुल्क जमा नोटिफिकेशन चालू किया गया (₹${feeWin.amount})`);
+                recordAuditLog('FEE_WINDOW_OPEN', `सदस्य शुल्क जमा नोटिफिकेशन चालू किया गया (₹${feeWin.defaultAmount})`);
             } else {
                 recordAuditLog('FEE_WINDOW_CLOSE', 'सदस्य शुल्क जमा नोटिफिकेशन बंद किया गया');
             }
 
-            saveData();
+            saveData(true);
             renderAdminFeeNotifyView();
             renderDashboard();
             if (currentView === 'members') renderMembers();
@@ -12634,9 +12673,10 @@
                 return showToast('कृपया सदस्यों के लिए नोटिफिकेशन संदेश लिखें');
             }
             feeWin.amount = parsedAmt;
+            feeWin.defaultAmount = parsedAmt;
             feeWin.message = msg;
             recordAuditLog('FEE_WINDOW_UPDATE', `शुल्क नोटिफिकेशन विवरण अपडेट: ₹${parsedAmt}`);
-            saveData();
+            saveData(true);
             renderAdminFeeNotifyView();
             renderDashboard();
             showToast('नोटिफिकेशन संदेश एवं शुल्क राशि सुरक्षित हो गई ✓');
@@ -12659,15 +12699,14 @@
             }
 
             const nowIso = new Date().toISOString();
-            const wasClosed = !feeWin.isOpen;
-            feeWin.amount = parsedAmt;
-            feeWin.message = msg;
-            feeWin.isOpen = true;
+            feeWin.cycleId = 'fc_' + Date.now();
+            feeWin.openedAt = nowIso;
             feeWin.sentAt = nowIso;
-            if (wasClosed || !feeWin.openedAt) {
-                feeWin.openedAt = nowIso;
-                feeWin.verifiedMemberIds = [];
-            }
+            feeWin.isOpen = true;
+            feeWin.amount = parsedAmt;
+            feeWin.defaultAmount = parsedAmt;
+            feeWin.message = msg;
+            feeWin.verifiedMemberIds = [];
 
             if (!Array.isArray(appData.notices)) appData.notices = [];
             appData.notices.unshift({
@@ -12679,8 +12718,8 @@
                 body: `${msg}\n\nनिर्धारित शुल्क राशि: ₹${parsedAmt}`
             });
 
-            recordAuditLog('FEE_NOTIFY_SEND', `सदस्यों को शुल्क नोटिफिकेशन व आवश्यक सूचना भेजी गई (₹${parsedAmt})`);
-            saveData();
+            recordAuditLog('FEE_NOTIFY_SEND', `सदस्यों को नया शुल्क नोटिफिकेशन व आवश्यक सूचना भेजी गई (₹${parsedAmt})`);
+            saveData(true);
             renderAdminFeeNotifyView();
             renderDashboard();
             if (currentView === 'members') renderMembers();
@@ -12849,15 +12888,16 @@
             };
             appData.transactions.unshift(newTx);
 
-            if (memberObj && feeWin.openedAt) {
-                memberObj.lastFeeCyclePaidAt = feeWin.openedAt;
+            if (memberObj) {
+                if (feeWin.cycleId) memberObj.lastFeeCycleId = feeWin.cycleId;
+                if (feeWin.openedAt) memberObj.lastFeeCyclePaidAt = feeWin.openedAt;
             }
             if (resolvedMemberId && !feeWin.verifiedMemberIds.includes(resolvedMemberId)) {
                 feeWin.verifiedMemberIds.push(resolvedMemberId);
             }
 
             recordAuditLog('MEMBER_FEE_VERIFY', `सदस्य शुल्क सत्यापित (${newTx.receiptNo}): ${personLabel} • ${formatINR(newTx.amount)} (${newTx.mode})`);
-            saveData();
+            saveData(true);
             renderAdminFeeNotifyView();
             renderDashboard();
             if (currentView === 'members') renderMembers();
