@@ -1425,17 +1425,14 @@
 
                         <!-- MEMBER-ONLY BLINKING URGENT FEE NOTICE CARD (SHOWN ABOVE 5 TABS WHEN FEE WINDOW OPEN & UNPAID) -->
                         <div id="member-urgent-fee-card"
-                            class="hidden mb-3 rounded-2xl bg-gradient-to-b from-orange-50 via-amber-50/90 to-orange-50/80 border-2 border-orange-300 p-4 text-center shadow-sm space-y-2">
+                            class="hidden mb-3 bg-amber-50/70 border border-amber-300 rounded-2xl p-3.5 text-center shadow-sm space-y-1.5">
                             <div class="flex justify-center">
-                                <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold tracking-wide shadow-sm urgent-blink-badge">
+                                <span class="inline-flex items-center justify-center px-3 py-0.5 rounded-full bg-rose-600 text-white text-[10.5px] font-extrabold tracking-wide shadow-sm urgent-blink-badge">
                                     अति आवश्यक सूचना
                                 </span>
                             </div>
-                            <p id="member-urgent-fee-message" class="text-xs font-bold text-slate-800 leading-relaxed"></p>
-                            <div class="flex items-center justify-center gap-2 flex-wrap pt-0.5">
-                                <span id="member-urgent-fee-amount" class="px-3 py-1 rounded-full bg-white border border-orange-300 text-[#C2410C] text-xs font-mono font-extrabold shadow-xs"></span>
-                            </div>
-                            <p id="member-urgent-fee-time" class="text-[10.5px] font-semibold text-amber-900/80"></p>
+                            <p id="member-urgent-fee-message" class="text-xs font-extrabold text-slate-900 leading-relaxed"></p>
+                            <p id="member-urgent-fee-meta" class="text-[11px] font-bold text-amber-950/90"></p>
                         </div>
 
                         <!-- MEMBER-ONLY CLEAN 5-TAB DASHBOARD (EXACT ORDER) -->
@@ -1605,17 +1602,9 @@
                         <div class="subpage-calm-header bg-orange-50/90 border-b border-orange-200 text-orange-950 px-4 py-3 flex items-center justify-between gap-2">
                             <h3 class="text-sm font-extrabold tracking-wide text-orange-950">विवरण</h3>
                             <div class="flex items-center">
-                                <label id="btn-mobile-cal-picker" for="acc-mobile-cal-input" title="मोबाइल कैलेंडर से वर्ष चुनें"
-                                    class="cursor-pointer px-2.5 py-1 rounded-lg bg-white hover:bg-orange-100/80 border border-orange-300 text-orange-950 text-xs font-extrabold shadow-xs flex items-center gap-1.5 shrink-0 transition">
-                                    <svg class="w-3.5 h-3.5 text-[#EA580C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                                    </svg>
-                                    <span id="acc-cal-year-label">2026</span>
-                                </label>
-                                <input id="acc-mobile-cal-input" type="date" class="sr-only" onchange="syncSessionFromMobileDate(this.value)">
+                                <select id="acc-year-select" onchange="onAccountYearSelectChange(this.value)" title="वर्ष चुनें (2024–2050)"
+                                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-orange-100/80 border border-orange-300 text-orange-950 text-xs font-extrabold shadow-xs outline-none cursor-pointer">
+                                </select>
                             </div>
                         </div>
 
@@ -1937,7 +1926,7 @@
                     </div>
 
                     <!-- CHECK OWN SLIP -->
-                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
+                    <div id="stu-slip-lookup-card" class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
                         <p class="text-xs font-extrabold text-slate-700">अपनी पंजीकरण पावती (Slip) खोजें</p>
                         <div class="flex gap-2">
                             <input id="stu-slip-lookup" type="tel" maxlength="10" placeholder="पंजीकृत 10 अंकों का मोबाइल नंबर"
@@ -1949,15 +1938,23 @@
                         </div>
                     </div>
 
-                    <!-- ADMIN-ONLY FULL REGISTERED STUDENTS LIST -->
-                    <div id="admin-students-list-section" class="hidden space-y-2.5 pt-2">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-extrabold text-slate-800">पंजीकृत छात्र-छात्रा सूची (एडमिन व्यू)</h3>
-                            <span id="admin-student-count-badge" class="text-[11px] font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-full">0</span>
+                    <!-- ADMIN-ONLY FULL REGISTERED STUDENTS LIST (FIXED SEARCH + SCROLLABLE CARDS) -->
+                    <div id="admin-students-list-section" class="hidden flex-col flex-1 min-h-0 space-y-2.5">
+                        <div class="shrink-0 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-xs font-extrabold text-slate-800">पंजीकृत छात्र-छात्रा सूची</h3>
+                                <div class="flex items-center gap-1.5">
+                                    <span id="admin-student-count-badge" class="text-[11px] font-bold text-teal-800 bg-teal-100 px-2.5 py-0.5 rounded-full">0</span>
+                                    <button id="btn-export-students-csv" type="button" onclick="exportStudentsCSV()"
+                                        class="px-2.5 py-1 rounded-lg bg-white border border-teal-300 text-teal-900 text-[10.5px] font-extrabold shadow-xs">
+                                        CSV
+                                    </button>
+                                </div>
+                            </div>
+                            <input id="stu-admin-search" type="text" oninput="renderAdminStudentsList()" placeholder="छात्र का नाम, कक्षा, मोबाइल या सत्र खोजें..."
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-teal-600">
                         </div>
-                        <input id="stu-admin-search" type="text" oninput="renderAdminStudentsList()" placeholder="छात्र का नाम, कक्षा, मोबाइल या सत्र खोजें..."
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm outline-none">
-                        <div id="students-list" class="space-y-2.5"></div>
+                        <div id="students-list" class="subpage-scroll-list space-y-2.5 pb-4"></div>
                     </div>
                 </section>
 
@@ -1972,12 +1969,8 @@
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     <select id="members-year-select" onchange="onMembersFeeYearChange(this.value)"
-                                        class="px-2 py-1 rounded-lg bg-white border border-orange-300 text-orange-950 text-xs font-extrabold outline-none cursor-pointer">
+                                        class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-orange-950 text-xs font-extrabold outline-none cursor-pointer">
                                     </select>
-                                    <button id="btn-add-member" type="button" onclick="openAddMemberModal()"
-                                        class="hidden px-2.5 py-1 rounded-lg brand-gradient text-white text-[11px] font-extrabold shadow-xs shrink-0">
-                                        + सदस्य
-                                    </button>
                                 </div>
                             </div>
 
@@ -2051,7 +2044,7 @@
                     </div>
 
                     <!-- Privacy & Consent Info Banner -->
-                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-2">
+                    <div id="mat-privacy-banner" class="bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-2 shrink-0">
                         <div class="flex items-start gap-2.5">
                             <div class="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -2071,38 +2064,42 @@
                         <div id="mat-active-party-bar" class="bg-white rounded-xl p-2.5 border border-rose-200/80"></div>
                     </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex bg-white rounded-xl p-1 border border-slate-200 shadow-sm text-xs font-bold">
-                            <button type="button" onclick="setMatrimonyFilter('all')" id="mat-filter-all" class="px-3 py-1.5 rounded-lg bg-rose-700 text-white">सभी</button>
-                            <button type="button" onclick="setMatrimonyFilter('वर')" id="mat-filter-groom" class="px-3 py-1.5 rounded-lg text-slate-600">वर (लड़का)</button>
-                            <button type="button" onclick="setMatrimonyFilter('वधू')" id="mat-filter-bride" class="px-3 py-1.5 rounded-lg text-slate-600">वधू (लड़की)</button>
+                    <div id="mat-top-controls" class="shrink-0 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex bg-white rounded-xl p-1 border border-slate-200 shadow-sm text-xs font-bold">
+                                <button type="button" onclick="setMatrimonyFilter('all')" id="mat-filter-all" class="px-3 py-1.5 rounded-lg bg-rose-700 text-white">सभी</button>
+                                <button type="button" onclick="setMatrimonyFilter('वर')" id="mat-filter-groom" class="px-3 py-1.5 rounded-lg text-slate-600">वर (लड़का)</button>
+                                <button type="button" onclick="setMatrimonyFilter('वधू')" id="mat-filter-bride" class="px-3 py-1.5 rounded-lg text-slate-600">वधू (लड़की)</button>
+                            </div>
+                            <button id="btn-add-biodata" type="button" onclick="openAddBiodataModal()"
+                                class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold shadow-sm">
+                                + बायोडाटा जोड़ें
+                            </button>
                         </div>
-                        <button id="btn-add-biodata" type="button" onclick="openAddBiodataModal()"
-                            class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold shadow-sm">
-                            + बायोडाटा जोड़ें
-                        </button>
+
+                        <input id="matrimony-search" type="text" oninput="renderMatrimony()" placeholder="नाम, प्रोफ़ाइल ID, शिक्षा, गोत्र, जॉब या पिता का नाम खोजें..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-rose-700">
                     </div>
 
-                    <input id="matrimony-search" type="text" oninput="renderMatrimony()" placeholder="नाम, प्रोफ़ाइल ID, शिक्षा, गोत्र, जॉब या पिता का नाम खोजें..."
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-rose-700">
-
-                    <!-- Logged-in Matrimony Owner Pending Status Banner -->
-                    <div id="mat-own-pending-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 text-xs text-amber-950 space-y-1">
-                        <p class="font-extrabold">⏳ आपकी प्रोफ़ाइल एडमिन सत्यापन हेतु लंबित है</p>
-                        <p class="text-[11px] leading-relaxed">फेक अकाउंट रोकने हेतु एडमिन आपके व माता-पिता के आधार एवं दस्तावेज़ की जाँच करेंगे। <strong>वेरीफाइड ✓</strong> होते ही आपकी प्रोफ़ाइल समाज को दिखेगी और आप संपर्क रिक्वेस्ट भेज सकेंगे।</p>
-                    </div>
-
-                    <!-- ADMIN-ONLY: Pending Matrimony Verification Queue -->
-                    <div id="admin-pending-matrimony-section" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-xs font-extrabold text-amber-950">लंबित वैवाहिक सत्यापन (आधार व दस्तावेज़ जाँच)</h3>
-                            <span id="admin-pending-mat-badge" class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 text-[10px] font-extrabold">0</span>
+                    <div id="matrimony-scroll-body" class="space-y-3">
+                        <!-- Logged-in Matrimony Owner Pending Status Banner -->
+                        <div id="mat-own-pending-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 text-xs text-amber-950 space-y-1">
+                            <p class="font-extrabold">⏳ आपकी प्रोफ़ाइल एडमिन सत्यापन हेतु लंबित है</p>
+                            <p class="text-[11px] leading-relaxed">फेक अकाउंट रोकने हेतु एडमिन आपके व माता-पिता के आधार एवं दस्तावेज़ की जाँच करेंगे। <strong>वेरीफाइड ✓</strong> होते ही आपकी प्रोफ़ाइल समाज को दिखेगी और आप संपर्क रिक्वेस्ट भेज सकेंगे।</p>
                         </div>
-                        <p class="text-[10.5px] text-amber-900">सत्यापन करने के बाद ही ये प्रोफ़ाइल सार्वजनिक सूची में दिखेंगी।</p>
-                        <div id="admin-pending-matrimony-list" class="space-y-2.5"></div>
-                    </div>
 
-                    <div id="matrimony-list" class="space-y-3"></div>
+                        <!-- ADMIN-ONLY: Pending Matrimony Verification Queue -->
+                        <div id="admin-pending-matrimony-section" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-xs font-extrabold text-amber-950">लंबित वैवाहिक सत्यापन (आधार व दस्तावेज़ जाँच)</h3>
+                                <span id="admin-pending-mat-badge" class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 text-[10px] font-extrabold">0</span>
+                            </div>
+                            <p class="text-[10.5px] text-amber-900">सत्यापन करने के बाद ही ये प्रोफ़ाइल सार्वजनिक सूची में दिखेंगी।</p>
+                            <div id="admin-pending-matrimony-list" class="space-y-2.5"></div>
+                        </div>
+
+                        <div id="matrimony-list" class="space-y-3 pb-4"></div>
+                    </div>
                 </section>
 
                 <!-- ==================== VIEW 6: सूचना एवं कार्यक्रम ==================== -->
@@ -2119,6 +2116,13 @@
 
                 <!-- ==================== VIEW 7: पदाधिकारी एवं समिति ==================== -->
                 <section id="view-committee" class="hidden subpage-fixed-layout view-enter">
+                    <div id="committee-master-bar" class="hidden shrink-0 flex items-center justify-between gap-2 pb-1">
+                        <p class="text-xs font-bold text-slate-600">समिति पदाधिकारी प्रबंधन</p>
+                        <button id="btn-add-committee" type="button" onclick="openCommitteeMemberModal()"
+                            class="px-3.5 py-2 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-sm shrink-0">
+                            + पदाधिकारी जोड़ें
+                        </button>
+                    </div>
                     <div id="committee-list" class="subpage-scroll-list space-y-2.5 pb-4"></div>
                 </section>
 
@@ -2758,18 +2762,37 @@
         </div>
     </div>
 
-    <!-- MODAL: PRINTABLE ANNUAL ACCOUNT STATEMENT (WITH WHATSAPP SHARE) -->
+    <!-- MODAL: PRINTABLE A4 ACCOUNT REPORTS (3 SEPARATE PDF REPORTS + WHATSAPP SHARE) -->
     <div id="modal-statement" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-3 overflow-y-auto">
-        <div class="w-full max-w-[460px] max-h-[92vh] overflow-y-auto bg-white rounded-2xl p-4 shadow-2xl space-y-4 my-auto">
+        <div class="w-full max-w-[540px] max-h-[92vh] overflow-y-auto bg-white rounded-2xl p-4 shadow-2xl space-y-3.5 my-auto">
+            <!-- 3-Report Switcher (No-Print) -->
+            <div id="stmt-report-tabs" class="no-print space-y-1.5">
+                <p class="text-[11px] font-extrabold text-slate-600">A4 PDF रिपोर्ट प्रकार चुनें:</p>
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button id="stmt-tab-membership" type="button" onclick="switchAccountPdfReport('membership')"
+                        class="py-2 px-1.5 rounded-lg text-[10.5px] font-extrabold text-slate-700 transition leading-tight text-center">
+                        1. प्राप्त सदस्यता शुल्क PDF
+                    </button>
+                    <button id="stmt-tab-expense" type="button" onclick="switchAccountPdfReport('expense')"
+                        class="py-2 px-1.5 rounded-lg text-[10.5px] font-extrabold text-slate-700 transition leading-tight text-center">
+                        2. कुल व्यय (खर्च) PDF
+                    </button>
+                    <button id="stmt-tab-full" type="button" onclick="switchAccountPdfReport('full')"
+                        class="py-2 px-1.5 rounded-lg text-[10.5px] font-extrabold brand-gradient text-white shadow-xs transition leading-tight text-center">
+                        3. संपूर्ण वार्षिक आय-व्यय PDF
+                    </button>
+                </div>
+            </div>
+
             <div id="printable-statement" class="border-2 border-[#1E3A8A] rounded-xl p-4 bg-white space-y-3">
                 <div class="text-center border-b-2 border-indigo-100 pb-2.5">
-                    <p class="text-[10.5px] font-bold text-indigo-700">|| वार्षिक आय-व्यय पारदर्शी विवरण ||</p>
+                    <p id="stmt-report-title" class="text-[11px] font-extrabold text-[#EA580C]">|| संपूर्ण वार्षिक आय-व्यय पारदर्शी विवरण ||</p>
                     <h3 class="text-base font-extrabold text-[#1E3A8A]">युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</h3>
                     <p class="text-[10.5px] font-bold text-indigo-800">रजिस्ट्रेशन संख्या - JHA/04043/2025-26</p>
                     <p id="stmt-period-label" class="text-[11px] font-bold text-slate-600 mt-1"></p>
                 </div>
 
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 divide-y divide-dashed divide-slate-200 text-xs">
+                <div id="stmt-summary-card" class="bg-slate-50 border border-slate-200 rounded-xl p-3 divide-y divide-dashed divide-slate-200 text-xs">
                     <div class="flex justify-between py-1.5">
                         <span id="stmt-opening-label" class="font-semibold text-slate-700">प्रारंभिक अवशेष</span>
                         <span id="stmt-opening" class="font-mono font-extrabold text-slate-900">₹0</span>
@@ -2792,14 +2815,17 @@
                     </div>
                 </div>
 
-                <div id="stmt-rows" class="divide-y divide-slate-200 border border-slate-200 rounded-lg text-[11px]"></div>
+                <div id="stmt-rows" class="overflow-x-auto border border-slate-200 rounded-lg text-[11px]"></div>
 
-                <div class="pt-4 flex justify-between items-end text-[10.5px] text-slate-600">
-                    <div>
+                <div class="pt-6 space-y-2 text-[10.5px] text-slate-600">
+                    <div class="flex justify-between items-center text-[10px]">
                         <p class="font-semibold">निर्गत तिथि: <span id="stmt-gen-date"></span></p>
-                        <p class="text-[10px] text-slate-400">सभी सदस्यों हेतु पारदर्शी प्रति</p>
+                        <p class="text-slate-400">समिति रिकॉर्ड हेतु अधिकृत A4 प्रति</p>
                     </div>
-                    <p class="font-extrabold text-[#1E3A8A] border-t border-slate-400 pt-1 px-2">कोषाध्यक्ष / अध्यक्ष हस्ताक्षर</p>
+                    <div class="pt-6 flex justify-between items-end gap-4">
+                        <p class="font-extrabold text-[#1E3A8A] border-t border-slate-500 pt-1 px-3 text-center">कोषाध्यक्ष हस्ताक्षर</p>
+                        <p class="font-extrabold text-[#1E3A8A] border-t border-slate-500 pt-1 px-3 text-center">अध्यक्ष हस्ताक्षर</p>
+                    </div>
                 </div>
             </div>
 
@@ -2808,7 +2834,7 @@
                     WhatsApp पर भेजें
                 </button>
                 <button type="button" onclick="printSection('statement')" class="flex-1 py-2.5 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm">
-                    प्रिंट / PDF
+                    प्रिंट / A4 PDF
                 </button>
                 <button type="button" onclick="closeModal('modal-statement')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
                     बंद करें
@@ -2916,6 +2942,93 @@
                     </button>
                     <button type="button" onclick="closeModal('modal-edit-member-sn')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
                         रद्द करें
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: MASTER ADMIN — ADD / EDIT COMMITTEE OFFICE BEARER -->
+    <div id="modal-committee-member" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-[420px] bg-white rounded-2xl p-5 shadow-2xl space-y-4 my-auto">
+            <div class="flex items-center justify-between border-b border-orange-100 pb-2">
+                <div>
+                    <h3 id="cm-modal-title" class="text-base font-extrabold text-[#1E3A8A]">नया पदाधिकारी जोड़ें</h3>
+                    <p class="text-[11px] text-slate-500">सभी 5 विवरण भरना अनिवार्य है (Firebase में लाइव सिंक होगा)</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-committee-member')" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none px-1">&times;</button>
+            </div>
+            <form id="form-committee-member" class="space-y-2.5">
+                <input type="hidden" id="cm-edit-index" value="-1">
+                <div>
+                    <label for="cm-name" class="block text-xs font-bold text-slate-700 mb-1">1. पदाधिकारी का पूरा नाम <span class="text-rose-500">*</span></label>
+                    <input id="cm-name" type="text" required placeholder="उदा. श्री राजेश कोस्टा"
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#EA580C]">
+                </div>
+                <div>
+                    <label for="cm-father" class="block text-xs font-bold text-slate-700 mb-1">2. पिता का नाम <span class="text-rose-500">*</span></label>
+                    <input id="cm-father" type="text" required placeholder="उदा. श्री रामप्रसाद कोस्टा"
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#EA580C]">
+                </div>
+                <div>
+                    <label for="cm-post" class="block text-xs font-bold text-slate-700 mb-1">3. पदनाम <span class="text-rose-500">*</span></label>
+                    <input id="cm-post" type="text" required placeholder="उदा. अध्यक्ष / उपाध्यक्ष / महामंत्री / संगठन मंत्री"
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#EA580C]">
+                </div>
+                <div>
+                    <label for="cm-mobile" class="block text-xs font-bold text-slate-700 mb-1">4. मोबाइल नंबर (10 अंक) <span class="text-rose-500">*</span></label>
+                    <input id="cm-mobile" type="tel" maxlength="10" inputmode="numeric" required placeholder="9876543210"
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:border-[#EA580C]">
+                </div>
+                <div>
+                    <label for="cm-address" class="block text-xs font-bold text-slate-700 mb-1">5. पूरा पता <span class="text-rose-500">*</span></label>
+                    <input id="cm-address" type="text" required placeholder="उदा. बड़ा बाज़ार, महानगर झाँसी (उ.प्र.)"
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#EA580C]">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-md">
+                        पदाधिकारी सहेजें ✓
+                    </button>
+                    <button type="button" onclick="closeModal('modal-committee-member')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+                        रद्द करें
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: MASTER ADMIN — ASSIGN / UPDATE MEMBER DESIGNATION -->
+    <div id="modal-member-designation" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+        <div class="w-full max-w-[400px] bg-white rounded-2xl p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between border-b border-amber-100 pb-2">
+                <div class="min-w-0">
+                    <h3 class="text-base font-extrabold text-[#1E3A8A]">पदनाम नियुक्त करें / बदलें</h3>
+                    <p id="md-member-subtitle" class="text-[11px] text-slate-500 truncate"></p>
+                </div>
+                <button type="button" onclick="closeModal('modal-member-designation')" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none px-1">&times;</button>
+            </div>
+            <form id="form-member-designation" class="space-y-3">
+                <input type="hidden" id="md-user-id">
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="document.getElementById('md-input').value='उपाध्यक्ष'" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">उपाध्यक्ष</button>
+                    <button type="button" onclick="document.getElementById('md-input').value='महामंत्री'" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">महामंत्री</button>
+                    <button type="button" onclick="document.getElementById('md-input').value='संगठन मंत्री'" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">संगठन मंत्री</button>
+                    <button type="button" onclick="document.getElementById('md-input').value='संयुक्त मंत्री'" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">संयुक्त मंत्री</button>
+                    <button type="button" onclick="document.getElementById('md-input').value='प्रचार मंत्री'" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">प्रचार मंत्री</button>
+                    <button type="button" onclick="document.getElementById('md-input').value='कार्यकारिणी सदस्य'" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">कार्यकारिणी सदस्य</button>
+                </div>
+                <div>
+                    <label for="md-input" class="block text-xs font-bold text-slate-700 mb-1">पदनाम (खाली छोड़ने पर सामान्य सदस्य रहेगा)</label>
+                    <input id="md-input" type="text" placeholder="उदा. उपाध्यक्ष / महामंत्री"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 outline-none focus:border-[#EA580C]">
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-md">
+                        पदनाम सेव करें ✓
+                    </button>
+                    <button type="button" onclick="document.getElementById('md-input').value=''; document.getElementById('form-member-designation').requestSubmit();"
+                        class="px-3 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">
+                        हटाएँ
                     </button>
                 </div>
             </form>
@@ -3108,13 +3221,14 @@
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:border-[#1E3A8A]">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">नया पासवर्ड (कम से कम 4 अक्षर/अंक) *</label>
-                    <input id="cp-new" type="password" required minlength="4" placeholder="अपना नया पासवर्ड लिखें"
+                    <label class="block text-xs font-bold text-slate-700 mb-1">नया मजबूत पासवर्ड (अल्फाबेट + नंबर + सिंबल, कम से कम 6 अक्षर) *</label>
+                    <input id="cp-new" type="password" required minlength="6" placeholder="उदा. Kosta@2026"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:border-[#1E3A8A]">
+                    <p class="text-[10.5px] font-semibold text-slate-500 mt-1">नियम: अल्फाबेट (A-Z), नंबर (0-9) व सिंबल (@, #, $, ! आदि) तीनों अनिवार्य हैं।</p>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">नए पासवर्ड की पुष्टि *</label>
-                    <input id="cp-confirm" type="password" required minlength="4" placeholder="नया पासवर्ड दोबारा लिखें"
+                    <input id="cp-confirm" type="password" required minlength="6" placeholder="नया पासवर्ड दोबारा लिखें"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:border-[#1E3A8A]">
                 </div>
 
@@ -4216,12 +4330,22 @@
             <button type="button" onclick="closeProfileMenu()" aria-label="मेन्यू बंद करें"
                 class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-base flex items-center justify-center transition">✕</button>
             <div class="flex flex-col items-start">
-                <div class="w-16 h-16 rounded-full bg-white border-2 border-orange-200 shadow-sm p-1 flex items-center justify-center overflow-hidden">
-                    <img id="drawer-committee-logo" src="icon-192.png" alt="समिति लोगो" class="w-full h-full object-contain rounded-full">
-                </div>
+                <button type="button" onclick="triggerDrawerDpPicker()" title="प्रोफ़ाइल फ़ोटो (DP) बदलें"
+                    class="relative w-16 h-16 rounded-full bg-white border-2 border-orange-300 shadow-sm flex items-center justify-center overflow-visible group focus:outline-none">
+                    <span class="w-full h-full rounded-full overflow-hidden flex items-center justify-center bg-white">
+                        <img id="drawer-committee-logo" src="icon-192.png" alt="प्रोफ़ाइल फ़ोटो" class="w-full h-full object-contain rounded-full">
+                    </span>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#1E3A8A] text-white border-2 border-white shadow flex items-center justify-center">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                            <circle cx="12" cy="13" r="4"></circle>
+                        </svg>
+                    </span>
+                </button>
+                <input id="drawer-dp-input" type="file" accept="image/*" class="hidden" onchange="handleDrawerDpUpload(event)">
                 <p id="pm-user-name" class="text-sm font-extrabold text-slate-900 mt-2.5 leading-snug break-words w-full"></p>
-                <p id="pm-user-id" class="text-[11px] font-mono font-semibold text-slate-500 mt-0.5 break-all w-full"></p>
-                <p id="pm-user-mobile" class="text-[11px] font-mono font-semibold text-slate-500 mt-0.5"></p>
+                <p id="pm-user-id" class="text-[11.5px] font-mono font-extrabold text-[#1E3A8A] mt-0.5 break-all w-full"></p>
+                <p id="pm-user-mobile" class="text-[11.5px] font-mono font-bold text-slate-800 mt-0.5"></p>
                 <p id="pm-user-role" class="text-[11.5px] font-extrabold text-emerald-700 mt-1.5"></p>
             </div>
         </div>
@@ -4415,7 +4539,10 @@
             auditLogs: [],
             gallery: [],
             users: [
-                { id: 'u_master', loginId: 'NYKSS-MASTER', email: 'master.nykss@gmail.com', password: 'master123', mustChangePassword: false, name: 'मास्टर एडमिन (समिति नियंत्रण)', mobile: '9999900000', address: 'मुख्य कार्यालय, झांसी', role: 'master', joined: '2024-01-01' }
+                { id: 'u_master', loginId: 'admin', email: 'master.nykss@gmail.com', password: 'Master@2026', mustChangePassword: false, name: 'मास्टर एडमिन (समिति नियंत्रण)', mobile: '9999900000', address: 'मुख्य कार्यालय, झांसी', role: 'master', joined: '2024-01-01' },
+                { id: 'u_demo_president', sn: 1, loginId: 'admin', email: 'president.nykss@gmail.com', password: 'Pres@2026', mustChangePassword: false, name: 'अध्यक्ष (समिति)', designation: 'अध्यक्ष', mobile: '9999900001', address: 'महानगर, झाँसी', role: 'president', joined: '2024-01-01' },
+                { id: 'u_demo_admin', sn: 2, loginId: 'admin', email: 'treasurer.nykss@gmail.com', password: 'Treas@2026', mustChangePassword: false, name: 'कोषाध्यक्ष / एडमिन', designation: 'कोषाध्यक्ष', mobile: '9999900002', address: 'महानगर, झाँसी', role: 'admin', joined: '2024-01-01' },
+                { id: 'u_demo_support', loginId: 'admin', email: 'support.nykss@gmail.com', password: 'Help@2026', mustChangePassword: false, name: 'हेल्पडेस्क एडमिन', designation: 'हेल्पडेस्क एडमिन', mobile: '9999900003', address: 'मुख्य कार्यालय, झाँसी', role: 'support', joined: '2024-01-01' }
             ],
             transactions: [
                 { id: 't1', userId: 'u1', receiptNo: 'NYKSS-2026-001', type: 'income', txCategory: 'other', amount: 11000, person: 'श्री राजेश कोस्टा', purpose: 'वार्षिक समाज उत्सव सहयोग राशि', mode: 'UPI', utr: '428612904511', verified: true, date: '2026-10-12' },
@@ -4662,7 +4789,7 @@
 
         function generateTempPassword() {
             const rand = Math.floor(1000 + Math.random() * 9000);
-            return `KS${rand}`;
+            return `YKSS@${rand}`;
         }
 
         function showToast(msg) {
@@ -5272,10 +5399,11 @@
                     prevLocalUsers.forEach(lu => {
                         if (!lu || !lu.id || DEFAULT_SAMPLE_USER_IDS.has(lu.id) || mergedDeleted.has(lu.id)) return;
                         const luLogin = (lu.loginId || '').toLowerCase();
-                        if (!remoteIdSet.has(lu.id) && (!luLogin || !remoteLoginSet.has(luLogin))) {
+                        const isSharedAdminId = luLogin === 'admin';
+                        if (!remoteIdSet.has(lu.id) && (!luLogin || isSharedAdminId || !remoteLoginSet.has(luLogin))) {
                             clonedUsers.unshift(lu);
                             remoteIdSet.add(lu.id);
-                            if (luLogin) remoteLoginSet.add(luLogin);
+                            if (luLogin && !isSharedAdminId) remoteLoginSet.add(luLogin);
                             shouldPushMergedLocalUsers = true;
                         }
                     });
@@ -5300,10 +5428,14 @@
                 if (Array.isArray(remote.pendingMemberFees)) appData.pendingMemberFees = remote.pendingMemberFees;
 
                 if (currentUser && Array.isArray(appData.users)) {
-                    const freshMe = appData.users.find(u =>
-                        (currentUser.id && u.id === currentUser.id) ||
-                        (currentUser.loginId && u.loginId && u.loginId.toLowerCase() === currentUser.loginId.toLowerCase())
-                    );
+                    let freshMe = currentUser.id
+                        ? appData.users.find(u => u && u.id === currentUser.id)
+                        : null;
+                    if (!freshMe && currentUser.loginId && String(currentUser.loginId).trim().toLowerCase() !== 'admin') {
+                        freshMe = appData.users.find(u =>
+                            u && u.loginId && u.loginId.toLowerCase() === currentUser.loginId.toLowerCase()
+                        );
+                    }
                     if (freshMe) {
                         currentUser = freshMe;
                     }
@@ -5607,6 +5739,57 @@
             return !isGuestMode && currentUser && currentUser.role === 'support';
         }
 
+        function isCoreAdmin() {
+            return !isGuestMode && currentUser && ['master', 'president', 'admin'].includes(currentUser.role);
+        }
+
+        function isAdminRole(role) {
+            return ['master', 'president', 'admin', 'subadmin', 'support'].includes(String(role || '').trim().toLowerCase());
+        }
+
+        const STRONG_PASSWORD_ERROR_MSG = 'पासवर्ड कम से कम 6 अक्षरों का हो तथा उसमें अल्फाबेट (A-Z), नंबर (0-9) और सिंबल (@, #, $, ! आदि) तीनों होना अनिवार्य है';
+
+        function isStrongPassword(pwd) {
+            return /(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,}/.test(String(pwd || ''));
+        }
+
+        function isDuplicateAdminPassword(candidatePass, excludeUserId = '') {
+            const target = String(candidatePass || '').trim();
+            if (!target) return false;
+            return (appData.users || []).some(u =>
+                u && u.id !== excludeUserId && isAdminRole(u.role) && String(u.password || '').trim() === target
+            );
+        }
+
+        function generateUniqueStrongAdminPassword() {
+            const symbols = ['@', '#', '$', '!'];
+            for (let i = 0; i < 40; i++) {
+                const sym = symbols[Math.floor(Math.random() * symbols.length)];
+                const digits = Math.floor(1000 + Math.random() * 9000);
+                const candidate = `YKSS${sym}${digits}`;
+                if (isStrongPassword(candidate) && !isDuplicateAdminPassword(candidate)) {
+                    return candidate;
+                }
+            }
+            return `YKSS@${String(Date.now()).slice(-4)}`;
+        }
+
+        function getUserEffectiveDesignation(u) {
+            if (!u) return '';
+            const direct = String(u.designation || u.post || '').trim();
+            if (direct) return direct;
+            if (u.role === 'member' && Array.isArray(appData && appData.committee)) {
+                const uMob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
+                if (uMob.length === 10) {
+                    const match = appData.committee.find(c =>
+                        c && String(c.mobile || '').replace(/\D/g, '').slice(-10) === uMob && String(c.post || '').trim()
+                    );
+                    if (match) return String(match.post).trim();
+                }
+            }
+            return '';
+        }
+
         function isAdmin() {
             return !isGuestMode && currentUser && ['master', 'president', 'admin', 'subadmin'].includes(currentUser.role);
         }
@@ -5808,8 +5991,11 @@
             const trimmedPass = rawPass.trim();
             const findMatchingUser = () => (appData.users || []).find(u => {
                 if (!u) return false;
-                const idMatch = (u.loginId && String(u.loginId).trim().toLowerCase() === rawInput) ||
-                    (u.email && String(u.email).trim().toLowerCase() === rawInput);
+                const userLoginLower = String(u.loginId || '').trim().toLowerCase();
+                const userEmailLower = String(u.email || '').trim().toLowerCase();
+                const idMatch = (userLoginLower && userLoginLower === rawInput) ||
+                    (userEmailLower && userEmailLower === rawInput) ||
+                    (rawInput === 'admin' && isAdminRole(u.role));
                 const passMatch = (u.password === rawPass) || (trimmedPass.length > 0 && String(u.password || '').trim() === trimmedPass);
                 return idMatch && passMatch;
             });
@@ -5860,9 +6046,9 @@
             const demoAccounts = {
                 master: {
                     id: 'u_master',
-                    loginId: 'NYKSS-MASTER',
+                    loginId: 'admin',
                     email: 'master.nykss@gmail.com',
-                    password: 'master123',
+                    password: 'Master@2026',
                     mustChangePassword: false,
                     name: 'मास्टर एडमिन (समिति नियंत्रण)',
                     mobile: '9999900000',
@@ -5873,9 +6059,9 @@
                 president: {
                     id: 'u_demo_president',
                     sn: 1,
-                    loginId: 'NYKSS-PRESIDENT',
+                    loginId: 'admin',
                     email: 'president.nykss@gmail.com',
-                    password: 'pres123',
+                    password: 'Pres@2026',
                     mustChangePassword: false,
                     name: 'अध्यक्ष (डेमो)',
                     designation: 'अध्यक्ष',
@@ -5887,9 +6073,9 @@
                 admin: {
                     id: 'u_demo_admin',
                     sn: 2,
-                    loginId: 'NYKSS-ADMIN',
+                    loginId: 'admin',
                     email: 'treasurer.nykss@gmail.com',
-                    password: 'admin123',
+                    password: 'Treas@2026',
                     mustChangePassword: false,
                     name: 'कोषाध्यक्ष / एडमिन (डेमो)',
                     designation: 'कोषाध्यक्ष',
@@ -5900,9 +6086,9 @@
                 },
                 support: {
                     id: 'u_demo_support',
-                    loginId: 'NYKSS-SUPPORT',
+                    loginId: 'admin',
                     email: 'support.nykss@gmail.com',
-                    password: 'sup123',
+                    password: 'Help@2026',
                     mustChangePassword: false,
                     name: 'हेल्पडेस्क एडमिन (डेमो)',
                     designation: 'हेल्पडेस्क एडमिन',
@@ -5916,10 +6102,10 @@
                     sn: 190,
                     loginId: 'NYKSS-1001',
                     email: 'member1001.nykss@gmail.com',
-                    password: 'kosta123',
+                    password: 'Kosta@123',
                     mustChangePassword: false,
                     name: 'सदस्य (डेमो)',
-                    designation: 'सदस्य',
+                    designation: '',
                     mobile: '9999900190',
                     address: 'महानगर, झाँसी',
                     role: 'member',
@@ -5931,19 +6117,25 @@
             if (!preset) return;
 
             if (!Array.isArray(appData.users)) appData.users = [];
-            const targetLoginUpper = preset.loginId.toUpperCase();
-            let account = appData.users.find(u => u && String(u.loginId || '').trim().toUpperCase() === targetLoginUpper);
+            let account = null;
+            if (isAdminRole(role)) {
+                account = appData.users.find(u => u && (u.id === preset.id || u.role === role));
+            } else {
+                const targetLoginUpper = preset.loginId.toUpperCase();
+                account = appData.users.find(u => u && String(u.loginId || '').trim().toUpperCase() === targetLoginUpper);
+            }
             if (!account) {
                 account = { ...preset, mustChangePassword: false };
                 appData.users.push(account);
             }
 
+            const loginDisplayId = isAdminRole(account.role) ? 'admin' : account.loginId;
             const loginInput = document.getElementById('signin-loginid');
             const passInput = document.getElementById('signin-password');
-            if (loginInput) loginInput.value = account.loginId;
+            if (loginInput) loginInput.value = loginDisplayId;
             if (passInput) passInput.value = account.password;
 
-            attemptLogin(account.loginId, account.password);
+            attemptLogin(loginDisplayId, account.password);
         }
 
         function openChangePasswordModal(isForced = false) {
@@ -6051,14 +6243,14 @@
                 'btn-add-custom-tab',
                 'btn-edit-payment-info',
                 'btn-set-opening',
-                'btn-add-member',
-                'btn-add-notice',
                 'btn-add-custom-entry'
             ];
             adminControls.forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.toggle('hidden', !isAdmin());
             });
+            const addNoticeBtn = document.getElementById('btn-add-notice');
+            if (addNoticeBtn) addNoticeBtn.classList.toggle('hidden', !isCoreAdmin());
             const obBtn = document.getElementById('btn-set-opening');
             if (obBtn) obBtn.classList.toggle('hidden', !isTreasurerAdmin());
 
@@ -6487,9 +6679,12 @@
                 if (welcomeNameEl) welcomeNameEl.textContent = cleanName || currentUser.name || '';
                 if (verifiedBadgeEl) verifiedBadgeEl.classList.toggle('hidden', currentUser.role !== 'member');
                 if (loginIdEl) {
-                    loginIdEl.textContent = currentUser.sn
-                        ? `S.N. ${currentUser.sn} • ID: ${currentUser.loginId}`
-                        : `ID: ${currentUser.loginId}`;
+                    const effectivePost = getUserEffectiveDesignation(currentUser);
+                    const idLineParts = [];
+                    if (currentUser.sn) idLineParts.push(`S.N. ${currentUser.sn}`);
+                    if (effectivePost && currentUser.role === 'member') idLineParts.push(effectivePost);
+                    idLineParts.push(`ID: ${currentUser.loginId}`);
+                    loginIdEl.textContent = idLineParts.join(' • ');
                 }
             } else {
                 if (welcomeNameEl) welcomeNameEl.textContent = '';
@@ -6600,18 +6795,14 @@
                     urgentCard.classList.toggle('hidden', !showUrgentFeeNotice);
                     if (showUrgentFeeNotice) {
                         const uMsg = document.getElementById('member-urgent-fee-message');
-                        const uAmt = document.getElementById('member-urgent-fee-amount');
-                        const uTime = document.getElementById('member-urgent-fee-time');
+                        const uMeta = document.getElementById('member-urgent-fee-meta');
                         if (uMsg) {
                             uMsg.textContent = (feeWin.message || '').trim() || 'सभी सम्मानित सदस्यों से अनुरोध है कि कृपया अपना वार्षिक सदस्यता शुल्क समय पर जमा करें।';
                         }
-                        if (uAmt) {
-                            uAmt.textContent = `निर्धारित शुल्क राशि: ₹${feeWin.amount || 500}`;
-                        }
-                        if (uTime) {
+                        if (uMeta) {
                             const issuedIso = feeWin.sentAt || feeWin.openedAt || '';
                             const formattedIssued = issuedIso ? formatDateTimeHindi(issuedIso) : todayFormatted;
-                            uTime.textContent = `जारी समय: ${formattedIssued}`;
+                            uMeta.textContent = `निर्धारित राशि: ₹${feeWin.amount || 500} • जारी: ${formattedIssued}`;
                         }
                     }
                 }
@@ -6750,21 +6941,44 @@
         // ==================== STUDENT REGISTRATION MODULE ====================
         function renderStudentsView() {
             const sw = appData.studentWindow;
+            const isStaffView = isAdmin() || isSupportAdmin();
+
+            const viewEl = document.getElementById('view-students');
+            if (viewEl) {
+                viewEl.classList.toggle('subpage-fixed-layout', isStaffView);
+                viewEl.classList.toggle('space-y-3.5', !isStaffView);
+            }
 
             const adminCtrl = document.getElementById('admin-student-control');
             const adminListSec = document.getElementById('admin-students-list-section');
-            adminCtrl.classList.toggle('hidden', !isAdmin());
-            adminListSec.classList.toggle('hidden', !isAdmin());
+            const banner = document.getElementById('student-status-banner');
+            const formCard = document.getElementById('student-form-card');
+            const closedBox = document.getElementById('student-closed-box');
+            const slipLookupCard = document.getElementById('stu-slip-lookup-card');
 
-            if (isAdmin()) {
-
-                document.getElementById('stu-set-session').value = sw.session || '';
-                document.getElementById('stu-set-deadline').value = sw.deadline || '';
-                document.getElementById('stu-set-note').value = sw.note || '';
+            if (isStaffView) {
+                // Admin / President / Treasurer / Support: Registered student cards ONLY (no registration or window form)
+                if (adminCtrl) adminCtrl.classList.add('hidden');
+                if (banner) banner.classList.add('hidden');
+                if (formCard) formCard.classList.add('hidden');
+                if (closedBox) closedBox.classList.add('hidden');
+                if (slipLookupCard) slipLookupCard.classList.add('hidden');
+                if (adminListSec) {
+                    adminListSec.classList.remove('hidden');
+                    adminListSec.classList.add('flex');
+                }
                 renderAdminStudentsList();
+                return;
             }
 
-            const banner = document.getElementById('student-status-banner');
+            if (adminCtrl) adminCtrl.classList.add('hidden');
+            if (adminListSec) {
+                adminListSec.classList.add('hidden');
+                adminListSec.classList.remove('flex');
+            }
+            if (banner) banner.classList.remove('hidden');
+            if (slipLookupCard) slipLookupCard.classList.remove('hidden');
+
             const badge = document.getElementById('student-banner-badge');
             const sess = document.getElementById('student-banner-session');
             const note = document.getElementById('student-banner-note');
@@ -6785,8 +6999,8 @@
                 deadline.textContent = 'अगली घोषणा पर एडमिन द्वारा विंडो पुनः खोली जाएगी';
             }
 
-            document.getElementById('student-form-card').classList.toggle('hidden', !sw.isOpen);
-            document.getElementById('student-closed-box').classList.toggle('hidden', sw.isOpen);
+            if (formCard) formCard.classList.toggle('hidden', !sw.isOpen);
+            if (closedBox) closedBox.classList.toggle('hidden', sw.isOpen);
         }
 
         function toggleStudentWindow() {
@@ -6801,7 +7015,8 @@
         }
 
         function renderAdminStudentsList() {
-            if (!isAdmin()) return;
+            if (!isAdmin() && !isSupportAdmin()) return;
+            const canDelete = isMasterAdmin();
             const q = (document.getElementById('stu-admin-search').value || '').trim().toLowerCase();
             const filtered = appData.students.filter(s =>
                 !q || `${s.name} ${s.father} ${s.studentClass} ${s.mobile} ${s.session} ${s.regNo}`.toLowerCase().includes(q)
@@ -6832,10 +7047,12 @@
                             class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 text-[11.5px] font-bold">
                             पावती देखें / प्रिंट
                         </button>
-                        <button type="button" onclick="deleteStudent('${escapeHtml(s.id)}')"
-                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11.5px] font-bold">
-                            हटाएँ
-                        </button>
+                        ${canDelete ? `
+                            <button type="button" onclick="deleteStudent('${escapeHtml(s.id)}')"
+                                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11.5px] font-bold">
+                                हटाएँ
+                            </button>
+                        ` : ''}
                     </div>
                 </div>
             `).join('');
@@ -6866,7 +7083,6 @@
                     <span class="font-bold text-slate-900 text-right">${escapeHtml(v)}</span>
                 </div>
             `).join('');
-
             openModal('modal-student-slip');
         }
 
@@ -6879,7 +7095,7 @@
         }
 
         function deleteStudent(stuId) {
-            if (!isAdmin()) return;
+            if (!isMasterAdmin()) return showToast('छात्र पंजीकरण हटाने का अधिकार केवल मास्टर एडमिन को है');
             showConfirmModal('क्या आप इस छात्र पंजीकरण को हटाना चाहते हैं?', () => {
                 appData.students = appData.students.filter(s => s.id !== stuId);
                 saveData();
@@ -7163,21 +7379,26 @@
 
         function populateAccountYearOptions() {
             const fy = getSelectedAccountYear();
-            const baseYear = String(fy).slice(0, 4);
-            const lbl = document.getElementById('acc-cal-year-label');
-            if (lbl) lbl.textContent = `वर्ष ${baseYear}`;
-            const calInp = document.getElementById('acc-mobile-cal-input');
-            if (calInp && !calInp.value) {
-                calInp.value = new Date().toISOString().slice(0, 10);
+            const baseYear = parseInt(String(fy).slice(0, 4), 10) || new Date().getFullYear();
+            const sel = document.getElementById('acc-year-select');
+            if (!sel) return;
+            const opts = [];
+            for (let y = 2024; y <= 2050; y++) {
+                opts.push(`<option value="${y}" class="text-slate-900" ${y === baseYear ? 'selected' : ''}>वर्ष ${y}</option>`);
             }
+            sel.innerHTML = opts.join('');
+        }
+
+        function onAccountYearSelectChange(yearVal) {
+            const y = parseInt(String(yearVal || new Date().getFullYear()).slice(0, 4), 10);
+            if (!Number.isInteger(y) || y < 2024 || y > 2050) return;
+            selectedAccountYear = `${y}-${String(y + 1).slice(-2)}`;
+            renderAccounts();
         }
 
         function syncSessionFromMobileDate(isoDate) {
             if (!isoDate || !/^\d{4}/.test(isoDate)) return;
-            const y = Number(isoDate.slice(0, 4));
-            selectedAccountYear = `${y}-${String(y + 1).slice(-2)}`;
-            renderAccounts();
-            showToast(`कैलेंडर अनुसार वर्ष ${y} का विवरण खोला गया`);
+            onAccountYearSelectChange(isoDate.slice(0, 4));
         }
 
         function toggleTodayEntryMenu() {
@@ -7581,39 +7802,182 @@
             window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
-        function openAccountStatementModal() {
+        let activeAccountPdfMode = 'full';
+
+        function switchAccountPdfReport(mode) {
+            activeAccountPdfMode = ['membership', 'expense', 'full'].includes(mode) ? mode : 'full';
+            renderAccountPdfReport(activeAccountPdfMode);
+        }
+
+        function renderAccountPdfReport(mode = 'full') {
+            activeAccountPdfMode = ['membership', 'expense', 'full'].includes(mode) ? mode : 'full';
             const year = getSelectedAccountYear();
+            const baseYear = String(year).slice(0, 4);
             const l = computeAnnualLedger(year);
             const verifiedTx = l.yearTx.filter(t => t.verified !== false);
 
-            document.getElementById('stmt-period-label').textContent = `वार्षिक विवरण — वर्ष ${l.year}`;
+            ['membership', 'expense', 'full'].forEach(k => {
+                const btn = document.getElementById(`stmt-tab-${k}`);
+                if (!btn) return;
+                if (k === activeAccountPdfMode) {
+                    btn.className = 'py-2 px-1.5 rounded-lg text-[10.5px] font-extrabold brand-gradient text-white shadow-xs transition leading-tight text-center';
+                } else {
+                    btn.className = 'py-2 px-1.5 rounded-lg text-[10.5px] font-extrabold text-slate-700 hover:bg-white transition leading-tight text-center';
+                }
+            });
+
+            const titleEl = document.getElementById('stmt-report-title');
+            const summaryCard = document.getElementById('stmt-summary-card');
+            const rowsBox = document.getElementById('stmt-rows');
+
+            document.getElementById('stmt-gen-date').textContent = formatDateHindi(new Date().toISOString().slice(0, 10));
+
+            if (activeAccountPdfMode === 'membership') {
+                if (titleEl) titleEl.textContent = '|| प्राप्त सदस्यता शुल्क रजिस्टर (A4 PDF रिपोर्ट) ||';
+                document.getElementById('stmt-period-label').textContent = `सदस्यता शुल्क विवरण — वर्ष ${baseYear} (सत्र ${l.year})`;
+                if (summaryCard) summaryCard.classList.add('hidden');
+                const feeList = verifiedTx.filter(t => t.type !== 'expense' && getTxCategory(t) === 'membership');
+                const totalFee = feeList.reduce((sum, t) => sum + Number(t.amount || 0), 0);
+                if (feeList.length === 0) {
+                    rowsBox.innerHTML = '<div class="p-4 text-center text-slate-500">इस वर्ष में कोई सत्यापित सदस्यता शुल्क प्रविष्टि दर्ज नहीं है।</div>';
+                } else {
+                    rowsBox.innerHTML = `
+                        <table class="w-full border-collapse text-[10.5px]">
+                            <thead>
+                                <tr class="bg-emerald-50 text-emerald-950 border-b border-emerald-200">
+                                    <th class="p-1.5 text-left font-extrabold border-r border-slate-200">क्र.सं.</th>
+                                    <th class="p-1.5 text-left font-extrabold border-r border-slate-200">दिनांक</th>
+                                    <th class="p-1.5 text-left font-extrabold border-r border-slate-200">रसीद क्र.</th>
+                                    <th class="p-1.5 text-left font-extrabold border-r border-slate-200">S.N. व सदस्य का नाम</th>
+                                    <th class="p-1.5 text-left font-extrabold border-r border-slate-200">माध्यम / UTR</th>
+                                    <th class="p-1.5 text-right font-extrabold">राशि (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                ${feeList.map((t, idx) => `
+                                    <tr>
+                                        <td class="p-1.5 font-mono font-bold text-slate-600 border-r border-slate-200">${idx + 1}</td>
+                                        <td class="p-1.5 whitespace-nowrap border-r border-slate-200">${escapeHtml(formatDateHindi(t.date))}</td>
+                                        <td class="p-1.5 font-mono text-[10px] border-r border-slate-200">${escapeHtml(t.receiptNo || '-')}</td>
+                                        <td class="p-1.5 font-bold text-slate-900 border-r border-slate-200">${escapeHtml(getTxDisplayPerson(t))}</td>
+                                        <td class="p-1.5 text-slate-600 border-r border-slate-200">${escapeHtml(t.mode || '-')}${t.utr ? ` (${escapeHtml(t.utr)})` : ''}</td>
+                                        <td class="p-1.5 text-right font-mono font-extrabold text-emerald-800">${formatINR(t.amount)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-emerald-100/80 border-t-2 border-emerald-300 font-extrabold text-emerald-950">
+                                    <td colspan="5" class="p-2 text-right">कुल प्राप्त सदस्यता शुल्क (${feeList.length} रसीदें):</td>
+                                    <td class="p-2 text-right font-mono text-xs">${formatINR(totalFee)}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    `;
+                }
+                return;
+            }
+
+            if (activeAccountPdfMode === 'expense') {
+                if (titleEl) titleEl.textContent = '|| कुल व्यय (खर्च) रजिस्टर (A4 PDF रिपोर्ट) ||';
+                document.getElementById('stmt-period-label').textContent = `समिति व्यय विवरण — वर्ष ${baseYear} (सत्र ${l.year})`;
+                if (summaryCard) summaryCard.classList.add('hidden');
+                const expList = verifiedTx.filter(t => t.type === 'expense');
+                const totalExp = expList.reduce((sum, t) => sum + Number(t.amount || 0), 0);
+                if (expList.length === 0) {
+                    rowsBox.innerHTML = '<div class="p-4 text-center text-slate-500">इस वर्ष में कोई सत्यापित व्यय (खर्च) प्रविष्टि दर्ज नहीं है।</div>';
+                } else {
+                    rowsBox.innerHTML = `
+                        <table class="w-full border-collapse text-[10.5px]">
+                            <thead>
+                                <tr class="bg-rose-50 text-rose-950 border-b border-rose-200">
+                                    <th class="p-1.5 text-left font-extrabold border-r border-slate-200">क्र.सं.</th>
+                                    <th class="p-1.5 text-left font-extrabold border-r border-slate-200">दिनांक</th>
+                                    <th class="p-1.5 text-left font-extrabold border-r border-slate-200">बिल / रसीद क्र.</th>
+                                    <th class="p-1.5 text-left font-extrabold border-r border-slate-200">खर्च का मद</th>
+                                    <th class="p-1.5 text-left font-extrabold border-r border-slate-200">भुगतान प्राप्तकर्ता</th>
+                                    <th class="p-1.5 text-left font-extrabold border-r border-slate-200">माध्यम / UTR</th>
+                                    <th class="p-1.5 text-right font-extrabold">राशि (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                ${expList.map((t, idx) => `
+                                    <tr>
+                                        <td class="p-1.5 font-mono font-bold text-slate-600 border-r border-slate-200">${idx + 1}</td>
+                                        <td class="p-1.5 whitespace-nowrap border-r border-slate-200">${escapeHtml(formatDateHindi(t.date))}</td>
+                                        <td class="p-1.5 font-mono text-[10px] border-r border-slate-200">${escapeHtml(t.receiptNo || '-')}</td>
+                                        <td class="p-1.5 font-bold text-slate-900 border-r border-slate-200">${escapeHtml(t.purpose || '-')}</td>
+                                        <td class="p-1.5 text-slate-800 border-r border-slate-200">${escapeHtml(getTxDisplayPerson(t))}</td>
+                                        <td class="p-1.5 text-slate-600 border-r border-slate-200">${escapeHtml(t.mode || '-')}${t.utr ? ` (${escapeHtml(t.utr)})` : ''}</td>
+                                        <td class="p-1.5 text-right font-mono font-extrabold text-rose-700">${formatINR(t.amount)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-rose-100/80 border-t-2 border-rose-300 font-extrabold text-rose-950">
+                                    <td colspan="6" class="p-2 text-right">कुल व्यय योग (${expList.length} वाउचर):</td>
+                                    <td class="p-2 text-right font-mono text-xs">${formatINR(totalExp)}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    `;
+                }
+                return;
+            }
+
+            // Default Mode 3: Full Annual Income-Expense Statement
+            if (titleEl) titleEl.textContent = '|| संपूर्ण वार्षिक आय-व्यय पारदर्शी विवरण ||';
+            document.getElementById('stmt-period-label').textContent = `वार्षिक विवरण — वर्ष ${baseYear} (सत्र ${l.year})`;
+            if (summaryCard) summaryCard.classList.remove('hidden');
             document.getElementById('stmt-opening-label').textContent = `दिनांक ${formatDateHindi(l.openingDate)} को प्रारंभिक अवशेष`;
             document.getElementById('stmt-opening').textContent = formatINR(l.openingAmount);
             document.getElementById('stmt-membership').textContent = '+' + formatINR(l.membershipTotal);
             document.getElementById('stmt-other').textContent = '+' + formatINR(l.otherTotal);
             document.getElementById('stmt-expense').textContent = '-' + formatINR(l.expenseTotal);
             document.getElementById('stmt-balance').textContent = formatINR(l.closing);
-            document.getElementById('stmt-gen-date').textContent = formatDateHindi(new Date().toISOString().slice(0, 10));
 
-            const rowsBox = document.getElementById('stmt-rows');
             if (verifiedTx.length === 0) {
                 rowsBox.innerHTML = '<div class="p-4 text-center text-slate-500">इस वर्ष में कोई सत्यापित प्रविष्टि नहीं है।</div>';
             } else {
-                rowsBox.innerHTML = verifiedTx.map(t => {
-                    const b = getCategoryBadgeMeta(t);
-                    return `
-                        <div class="px-2.5 py-2 flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <p class="font-bold text-slate-900">[${b.label}] ${escapeHtml(getTxDisplayPerson(t))} <span class="font-mono text-[10px] text-slate-500">(${escapeHtml(t.receiptNo)})</span></p>
-                                <p class="text-slate-600">${escapeHtml(t.purpose)} • ${formatDateHindi(t.date)} • ${escapeHtml(t.mode)}${t.billPhoto ? ' • बिल संलग्न ✓' : ''}</p>
-                            </div>
-                            <span class="font-mono font-extrabold shrink-0 ${t.type !== 'expense' ? 'text-emerald-700' : 'text-rose-700'}">
-                                ${t.type !== 'expense' ? '+' : '-'}${formatINR(t.amount)}
-                            </span>
-                        </div>
-                    `;
-                }).join('');
+                rowsBox.innerHTML = `
+                    <table class="w-full border-collapse text-[10.5px]">
+                        <thead>
+                            <tr class="bg-indigo-50 text-[#1E3A8A] border-b border-indigo-200">
+                                <th class="p-1.5 text-left font-extrabold border-r border-slate-200">क्र.</th>
+                                <th class="p-1.5 text-left font-extrabold border-r border-slate-200">दिनांक</th>
+                                <th class="p-1.5 text-left font-extrabold border-r border-slate-200">श्रेणी / रसीद</th>
+                                <th class="p-1.5 text-left font-extrabold border-r border-slate-200">नाम व विवरण</th>
+                                <th class="p-1.5 text-right font-extrabold">राशि (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            ${verifiedTx.map((t, idx) => {
+                                const b = getCategoryBadgeMeta(t);
+                                return `
+                                    <tr>
+                                        <td class="p-1.5 font-mono font-bold text-slate-600 border-r border-slate-200">${idx + 1}</td>
+                                        <td class="p-1.5 whitespace-nowrap border-r border-slate-200">${escapeHtml(formatDateHindi(t.date))}</td>
+                                        <td class="p-1.5 border-r border-slate-200">
+                                            <span class="font-bold text-slate-800">${escapeHtml(b.label)}</span>
+                                            <div class="font-mono text-[9.5px] text-slate-500">${escapeHtml(t.receiptNo || '-')}</div>
+                                        </td>
+                                        <td class="p-1.5 border-r border-slate-200">
+                                            <div class="font-bold text-slate-900">${escapeHtml(getTxDisplayPerson(t))}</div>
+                                            <div class="text-slate-600">${escapeHtml(t.purpose || '-')} • ${escapeHtml(t.mode || '-')}</div>
+                                        </td>
+                                        <td class="p-1.5 text-right font-mono font-extrabold whitespace-nowrap ${t.type !== 'expense' ? 'text-emerald-700' : 'text-rose-700'}">
+                                            ${t.type !== 'expense' ? '+' : '-'}${formatINR(t.amount)}
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
             }
+        }
+
+        function openAccountStatementModal(defaultMode = 'full') {
+            renderAccountPdfReport(defaultMode);
             openModal('modal-statement');
         }
 
@@ -7929,6 +8293,12 @@
                                 ${u.sn ? 'S.N. एडिट' : '+ S.N. जोड़ें'}
                             </button>
                         ` : ''}
+                        ${isMasterAdmin() ? `
+                            <button type="button" onclick="openMemberDesignationModal('${escapeHtml(u.id)}')"
+                                class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">
+                                पदनाम
+                            </button>
+                        ` : ''}
                         ${canDelete && currentUser && u.id !== currentUser.id ? `
                             <button type="button" onclick="deleteMember('${escapeHtml(u.id)}')"
                                 class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold">
@@ -7943,18 +8313,12 @@
         function populateMembersFeeYears() {
             const sel = document.getElementById('members-year-select');
             if (!sel) return;
-            const curY = new Date().getFullYear();
-            const years = new Set([curY - 2, curY - 1, curY, curY + 1]);
-            (appData.transactions || []).forEach(t => {
-                const y = parseInt(String(t.date || '').slice(0, 4), 10);
-                if (Number.isInteger(y) && y >= 2020 && y <= 2050) years.add(y);
-            });
-            const parsedSel = parseInt(feeTrackerYear, 10);
-            if (Number.isInteger(parsedSel)) years.add(parsedSel);
-            const sorted = Array.from(years).sort((a, b) => b - a);
-            sel.innerHTML = sorted.map(y =>
-                `<option value="${y}" class="text-slate-900" ${String(y) === String(feeTrackerYear) ? 'selected' : ''}>वर्ष ${y}</option>`
-            ).join('');
+            const selectedYearNum = parseInt(String(feeTrackerYear || new Date().getFullYear()).slice(0, 4), 10) || new Date().getFullYear();
+            const opts = [];
+            for (let y = 2024; y <= 2050; y++) {
+                opts.push(`<option value="${y}" class="text-slate-900" ${y === selectedYearNum ? 'selected' : ''}>वर्ष ${y}</option>`);
+            }
+            sel.innerHTML = opts.join('');
         }
 
         function onMembersFeeYearChange(val) {
@@ -8346,19 +8710,34 @@
 
         function renderMatrimony() {
             const matOpen = !appData.matrimonyWindow || appData.matrimonyWindow.isOpen !== false;
+            const isStaffView = isAdmin() || isSupportAdmin();
+            const viewEl = document.getElementById('view-matrimony');
+            const scrollBody = document.getElementById('matrimony-scroll-body');
+            const privacyBanner = document.getElementById('mat-privacy-banner');
             const closedBanner = document.getElementById('mat-closed-banner');
             const reopenBtn = document.getElementById('btn-master-reopen-mat');
             const addBioBtn = document.getElementById('btn-add-biodata');
-            if (closedBanner) closedBanner.classList.toggle('hidden', matOpen);
-            if (reopenBtn) reopenBtn.classList.toggle('hidden', !(isMasterAdmin() && !matOpen));
-            if (addBioBtn) addBioBtn.classList.toggle('hidden', isAdmin() || !matOpen);
 
-            renderMatrimonyActiveBar();
+            if (viewEl) {
+                viewEl.classList.toggle('subpage-fixed-layout', isStaffView);
+                viewEl.classList.toggle('space-y-3.5', !isStaffView);
+            }
+            if (scrollBody) {
+                scrollBody.classList.toggle('subpage-scroll-list', isStaffView);
+            }
+            if (privacyBanner) privacyBanner.classList.toggle('hidden', isStaffView);
+            if (closedBanner) closedBanner.classList.toggle('hidden', isStaffView || matOpen);
+            if (reopenBtn) reopenBtn.classList.toggle('hidden', !(isMasterAdmin() && !matOpen));
+            if (addBioBtn) addBioBtn.classList.toggle('hidden', isStaffView || !matOpen);
+
+            if (!isStaffView) {
+                renderMatrimonyActiveBar();
+            }
             renderAdminPendingMatrimony();
 
             const activeBio = getActiveMatrimonyProfile();
             const ownPendingBanner = document.getElementById('mat-own-pending-banner');
-            ownPendingBanner.classList.toggle('hidden', !(activeBio && activeBio.verificationStatus === 'pending'));
+            ownPendingBanner.classList.toggle('hidden', isStaffView || !(activeBio && activeBio.verificationStatus === 'pending'));
 
             const q = (document.getElementById('matrimony-search').value || '').trim().toLowerCase();
             const filtered = appData.biodata.filter(b => {
@@ -8389,7 +8768,7 @@
                 let contactBanner = '';
                 let requestActionBtn = '';
 
-                if (isOwn) {
+                if (isOwn && !isStaffView) {
                     contactBanner = `
                         <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] text-emerald-900 space-y-0.5">
                             <p class="font-extrabold">यह आपकी अपनी प्रोफ़ाइल है (गोपनीय विवरण केवल आपको व अनुमत पक्ष को दिखता है)</p>
@@ -8406,7 +8785,7 @@
                     contactBanner = `
                         <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11.5px] text-emerald-950 space-y-1">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="font-extrabold text-emerald-800">${isAdmin() ? 'एडमिन व्यू — पूर्ण विवरण' : '✓ दूसरे पक्ष ने संपर्क की अनुमति दे दी है'}</span>
+                                <span class="font-extrabold text-emerald-800">${isStaffView ? 'पंजीकृत विवरण (एडमिन व्यू)' : '✓ दूसरे पक्ष ने संपर्क की अनुमति दे दी है'}</span>
                                 <a href="tel:+91${escapeHtml(b.contact)}" class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-[10.5px] font-bold shrink-0">कॉल करें</a>
                             </div>
                             <p><strong>मोबाइल:</strong> <span class="font-mono font-bold">+91 ${escapeHtml(b.contact)}</span></p>
@@ -8441,7 +8820,7 @@
                 }
 
                 return `
-                    <div class="bg-white rounded-2xl p-4 border ${isOwn ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-rose-100'} shadow-sm space-y-2.5">
+                    <div class="bg-white rounded-2xl p-4 border ${isOwn && !isStaffView ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-rose-100'} shadow-sm space-y-2.5">
                         <div class="flex items-start gap-3">
                             ${getAvatarMarkup(b, 'w-16 h-16')}
                             <div class="min-w-0 flex-1">
@@ -8481,11 +8860,12 @@
                                 class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-[11.5px] font-bold">
                                 पूरा बायोडाटा देखें
                             </button>
-                            ${isAdmin() ? `
+                            ${isStaffView ? `
                                 <button type="button" onclick="openAdminDocViewer('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-bold">दस्तावेज़</button>
+                            ` : ''}
+                            ${isMasterAdmin() ? `
                                 <button type="button" onclick="resetMatrimonyPin('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold">PIN रीसेट</button>
-                                <button type="button" onclick="triggerQuickPhotoUpdate('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold">फ़ोटो</button>
-                                <button type="button" onclick="deleteBiodata('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold">हटाएँ</button>
+                                <button type="button" onclick="deleteBiodata('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold">हटाएँ</button>
                             ` : ''}
                         </div>
                     </div>
@@ -8943,7 +9323,7 @@
         }
 
         function deleteBiodata(bioId) {
-            if (!isAdmin()) return;
+            if (!isMasterAdmin()) return showToast('वैवाहिक बायोडाटा हटाने का अधिकार केवल मास्टर एडमिन को है');
             showConfirmModal('क्या आप इस बायोडाटा को हटाना चाहते हैं?', () => {
                 appData.biodata = appData.biodata.filter(b => b.id !== bioId);
                 appData.contactRequests = (appData.contactRequests || []).filter(r => r.fromProfileId !== bioId && r.toProfileId !== bioId);
@@ -8956,6 +9336,10 @@
 
         // ==================== NOTICES & COMMITTEE ====================
         function renderNotices() {
+            const canManageNotice = isCoreAdmin();
+            const addBtn = document.getElementById('btn-add-notice');
+            if (addBtn) addBtn.classList.toggle('hidden', !canManageNotice);
+
             const list = document.getElementById('notices-list');
             if (appData.notices.length === 0) {
                 list.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">अभी कोई सूचना प्रकाशित नहीं है।</div>';
@@ -8970,7 +9354,7 @@
                     <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(n.title)}</h4>
                     <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(n.body)}</p>
                     ${n.venue ? `<p class="text-[11.5px] font-semibold text-indigo-800">स्थान: ${escapeHtml(n.venue)}</p>` : ''}
-                    ${isAdmin() ? `
+                    ${canManageNotice ? `
                         <div class="pt-1.5 border-t border-slate-100 text-right">
                             <button type="button" onclick="deleteNotice('${escapeHtml(n.id)}')" class="text-xs font-bold text-rose-600 hover:underline">सूचना हटाएँ</button>
                         </div>
@@ -8980,7 +9364,7 @@
         }
 
         function deleteNotice(id) {
-            if (!isAdmin()) return;
+            if (!isCoreAdmin()) return showToast('सूचना हटाने का अधिकार केवल मास्टर एडमिन, अध्यक्ष व कोषाध्यक्ष को है');
             showConfirmModal('क्या आप इस सूचना को हटाना चाहते हैं?', () => {
                 appData.notices = appData.notices.filter(n => n.id !== id);
                 saveData();
@@ -8990,18 +9374,113 @@
         }
 
         function renderCommittee() {
-            document.getElementById('committee-list').innerHTML = appData.committee.map(c => `
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
-                    <div>
-                        <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-[#1E3A8A] text-[10.5px] font-extrabold">${escapeHtml(c.post)}</span>
-                        <h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(c.name)}</h4>
-                        <p class="text-xs text-slate-500">${escapeHtml(c.area)}</p>
+            const masterMode = isMasterAdmin();
+            const masterBar = document.getElementById('committee-master-bar');
+            if (masterBar) masterBar.classList.toggle('hidden', !masterMode);
+
+            const listEl = document.getElementById('committee-list');
+            if (!listEl) return;
+            const list = Array.isArray(appData.committee) ? appData.committee : [];
+            if (list.length === 0) {
+                listEl.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">अभी कोई पदाधिकारी सूचीबद्ध नहीं है।</div>';
+                return;
+            }
+            listEl.innerHTML = list.map((c, idx) => {
+                const mob = String(c.mobile || '').replace(/\D/g, '').slice(-10);
+                const addr = String(c.address || c.area || '').trim();
+                const father = String(c.fatherName || c.father || '').trim();
+                return `
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0 flex-1 space-y-0.5">
+                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-orange-50 text-[#C2410C] border border-orange-200 text-[10.5px] font-extrabold">${escapeHtml(c.post || 'पदाधिकारी')}</span>
+                                <h4 class="text-sm font-extrabold text-slate-900 pt-0.5">${escapeHtml(c.name || '')}</h4>
+                                ${father ? `<p class="text-xs font-semibold text-slate-700">पिता: ${escapeHtml(father)}</p>` : ''}
+                                ${addr ? `<p class="text-xs text-slate-600">पता: ${escapeHtml(addr)}</p>` : ''}
+                                ${mob ? `<p class="text-xs font-mono font-bold text-[#1E3A8A] pt-0.5">+91 ${escapeHtml(mob)}</p>` : ''}
+                            </div>
+                            ${mob ? `
+                                <a href="tel:+91${escapeHtml(mob)}" class="px-3.5 py-2 rounded-xl brand-gradient text-white text-xs font-extrabold shrink-0 shadow-xs">
+                                    कॉल करें
+                                </a>
+                            ` : ''}
+                        </div>
+                        ${masterMode ? `
+                            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                                <button type="button" onclick="openCommitteeMemberModal(${idx})"
+                                    class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#1E3A8A] border border-indigo-200 text-[11px] font-bold">
+                                    एडिट
+                                </button>
+                                <button type="button" onclick="deleteCommitteeMember(${idx})"
+                                    class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold">
+                                    हटाएँ
+                                </button>
+                            </div>
+                        ` : ''}
                     </div>
-                    <a href="tel:+91${escapeHtml(c.mobile)}" class="px-3.5 py-2 rounded-xl brand-gradient text-white text-xs font-bold shrink-0">
-                        कॉल करें
-                    </a>
-                </div>
-            `).join('');
+                `;
+            }).join('');
+        }
+
+        function openCommitteeMemberModal(editIndex = -1) {
+            if (!isMasterAdmin()) return showToast('पदाधिकारी जोड़ने या बदलने का अधिकार केवल मास्टर एडमिन को है');
+            const form = document.getElementById('form-committee-member');
+            if (form) form.reset();
+            const isEdit = Number.isInteger(editIndex) && editIndex >= 0 && Array.isArray(appData.committee) && appData.committee[editIndex];
+            document.getElementById('cm-edit-index').value = isEdit ? String(editIndex) : '-1';
+            document.getElementById('cm-modal-title').textContent = isEdit ? 'पदाधिकारी विवरण संपादित करें' : 'नया पदाधिकारी जोड़ें';
+            if (isEdit) {
+                const c = appData.committee[editIndex];
+                document.getElementById('cm-name').value = c.name || '';
+                document.getElementById('cm-father').value = c.fatherName || c.father || '';
+                document.getElementById('cm-post').value = c.post || '';
+                document.getElementById('cm-mobile').value = String(c.mobile || '').replace(/\D/g, '').slice(-10);
+                document.getElementById('cm-address').value = c.address || c.area || '';
+            }
+            openModal('modal-committee-member');
+        }
+
+        function deleteCommitteeMember(idx) {
+            if (!isMasterAdmin()) return showToast('पदाधिकारी हटाने का अधिकार केवल मास्टर एडमिन को है');
+            const c = Array.isArray(appData.committee) ? appData.committee[idx] : null;
+            if (!c) return;
+            showConfirmModal(`क्या आप ${c.name} (${c.post}) को पदाधिकारी सूची से हटाना चाहते हैं?`, () => {
+                appData.committee.splice(idx, 1);
+                recordAuditLog('COMMITTEE_DELETE', `पदाधिकारी हटाया गया: ${c.name} (${c.post})`);
+                saveData();
+                renderCommittee();
+                showToast('पदाधिकारी सूची से हटा दिया गया');
+            }, 'पदाधिकारी हटाएँ');
+        }
+
+        function syncUserDesignationFromCommittee(mobile10, nameStr, postStr) {
+            if (!Array.isArray(appData.users) || !postStr) return;
+            const normMob = String(mobile10 || '').replace(/\D/g, '').slice(-10);
+            const normName = String(nameStr || '').replace(/^(श्री|श्रीमती|सुश्री)\s+/i, '').trim().toLowerCase();
+            let updated = false;
+            appData.users.forEach(u => {
+                if (!u || u.role === 'master' || u.role === 'support') return;
+                const uMob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
+                const uName = String(u.name || '').replace(/^S\.N\.\s*\d+\s*•\s*/i, '').replace(/^(श्री|श्रीमती|सुश्री)\s+/i, '').trim().toLowerCase();
+                if ((normMob.length === 10 && uMob === normMob) || (normName && uName && uName === normName)) {
+                    u.designation = postStr;
+                    updated = true;
+                    if (currentUser && currentUser.id === u.id) {
+                        currentUser.designation = postStr;
+                    }
+                }
+            });
+            return updated;
+        }
+
+        function openMemberDesignationModal(userId) {
+            if (!isMasterAdmin()) return showToast('पदनाम नियुक्त करने का अधिकार केवल मास्टर एडमिन को है');
+            const u = (appData.users || []).find(x => x && x.id === userId);
+            if (!u) return showToast('सदस्य विवरण नहीं मिला');
+            document.getElementById('md-user-id').value = u.id;
+            document.getElementById('md-member-subtitle').textContent = `${getUserDisplayName(u)} • ${u.loginId || ''}`;
+            document.getElementById('md-input').value = getUserEffectiveDesignation(u) || '';
+            openModal('modal-member-designation');
         }
 
         // ==================== CUSTOM TABS ====================
@@ -9211,9 +9690,12 @@
             const confP = document.getElementById('cp-confirm').value;
 
             if (oldP !== currentUser.password) return showToast('वर्तमान पासवर्ड गलत है!');
-            if (newP.length < 4) return showToast('नया पासवर्ड कम से कम 4 अक्षर/अंक का होना चाहिए');
+            if (!isStrongPassword(newP)) return showToast(STRONG_PASSWORD_ERROR_MSG);
             if (newP === oldP) return showToast('नया पासवर्ड पुराने पासवर्ड से अलग होना चाहिए');
             if (newP !== confP) return showToast('दोनों नए पासवर्ड आपस में मेल नहीं खाते');
+            if (isAdminRole(currentUser.role) && isDuplicateAdminPassword(newP, currentUser.id)) {
+                return showToast('यह पासवर्ड किसी अन्य एडमिन खाते में पहले से उपयोग हो रहा है — कृपया अलग मजबूत पासवर्ड चुनें');
+            }
 
             const userObj = appData.users.find(u => u.id === currentUser.id);
             if (userObj) {
@@ -9224,7 +9706,7 @@
             }
             this.reset();
             closeModal('modal-change-password');
-            showToast('आपका पासवर्ड सफलतापूर्वक अपडेट हो गया ✓');
+            showToast('आपका मजबूत पासवर्ड सफलतापूर्वक अपडेट हो गया ✓');
             if (currentUser && !hasSavedPinForUser(currentUser)) {
                 setTimeout(() => openPinSetupModal('create'), 320);
             }
@@ -9235,20 +9717,10 @@
         let masterRecoveryEmail = '';
 
         function generateSecureTempPassword() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let code = 'KS';
-            if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
-                const bytes = new Uint8Array(6);
-                window.crypto.getRandomValues(bytes);
-                for (let i = 0; i < bytes.length; i++) {
-                    code += chars[bytes[i] % chars.length];
-                }
-            } else {
-                for (let i = 0; i < 6; i++) {
-                    code += chars[Math.floor(Math.random() * chars.length)];
-                }
-            }
-            return code;
+            const symbols = ['@', '#', '$', '!'];
+            const sym = symbols[Math.floor(Math.random() * symbols.length)];
+            const digits = Math.floor(1000 + Math.random() * 9000);
+            return `YKSS${sym}${digits}`;
         }
 
         function formatDateTimeHindi(isoStr) {
@@ -9499,8 +9971,8 @@
             }
             const newPass = document.getElementById('fp-master-new-pass').value;
             const confPass = document.getElementById('fp-master-confirm-pass').value;
-            if (!newPass || newPass.length < 6) {
-                showToast('नया मास्टर पासवर्ड कम से कम 6 अक्षर/अंक का होना चाहिए');
+            if (!isStrongPassword(newPass)) {
+                showToast(STRONG_PASSWORD_ERROR_MSG);
                 return;
             }
             if (newPass !== confPass) {
@@ -9511,6 +9983,10 @@
             const masterUser = (appData.users || []).find(u => u.role === 'master');
             if (!masterUser) {
                 showToast('मास्टर एडमिन खाता उपलब्ध नहीं है');
+                return;
+            }
+            if (isDuplicateAdminPassword(newPass, masterUser.id)) {
+                showToast('यह पासवर्ड किसी अन्य एडमिन में पहले से उपयोग हो रहा है — कृपया अलग मजबूत पासवर्ड चुनें');
                 return;
             }
 
@@ -10131,7 +10607,7 @@
 
         document.getElementById('form-notice').addEventListener('submit', function (e) {
             e.preventDefault();
-            if (!isAdmin()) return;
+            if (!isCoreAdmin()) return showToast('सूचना प्रकाशित करने का अधिकार केवल मास्टर एडमिन, अध्यक्ष व कोषाध्यक्ष को है');
             appData.notices.unshift({
                 id: 'n_' + Date.now(),
                 title: document.getElementById('not-title').value.trim(),
@@ -10146,6 +10622,73 @@
             renderNotices();
             showToast('नई सूचना प्रकाशित हो गई');
         });
+
+        const committeeMemberForm = document.getElementById('form-committee-member');
+        if (committeeMemberForm) {
+            committeeMemberForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!isMasterAdmin()) return showToast('पदाधिकारी जोड़ने का अधिकार केवल मास्टर एडमिन को है');
+                const editIdx = parseInt(document.getElementById('cm-edit-index').value, 10);
+                const name = (document.getElementById('cm-name').value || '').trim();
+                const fatherName = (document.getElementById('cm-father').value || '').trim();
+                const post = (document.getElementById('cm-post').value || '').trim();
+                const mobile = (document.getElementById('cm-mobile').value || '').replace(/\D/g, '').slice(-10);
+                const address = (document.getElementById('cm-address').value || '').trim();
+
+                if (!name || !fatherName || !post || !address) {
+                    return showToast('कृपया सभी 5 अनिवार्य विवरण भरें');
+                }
+                if (!/^\d{10}$/.test(mobile)) {
+                    return showToast('कृपया 10 अंकों का सही मोबाइल नंबर दर्ज करें');
+                }
+                if (!Array.isArray(appData.committee)) appData.committee = [];
+                const entry = {
+                    id: (Number.isInteger(editIdx) && editIdx >= 0 && appData.committee[editIdx] && appData.committee[editIdx].id) || ('cm_' + Date.now()),
+                    name,
+                    fatherName,
+                    post,
+                    mobile,
+                    address,
+                    area: address
+                };
+                if (Number.isInteger(editIdx) && editIdx >= 0 && appData.committee[editIdx]) {
+                    appData.committee[editIdx] = entry;
+                    recordAuditLog('COMMITTEE_EDIT', `पदाधिकारी विवरण अपडेट किया गया: ${name} (${post})`);
+                } else {
+                    appData.committee.push(entry);
+                    recordAuditLog('COMMITTEE_ADD', `नया पदाधिकारी जोड़ा गया: ${name} (${post})`);
+                }
+                syncUserDesignationFromCommittee(mobile, name, post);
+                saveData();
+                this.reset();
+                closeModal('modal-committee-member');
+                renderCommittee();
+                if (currentView === 'members') renderMembers();
+                showToast('पदाधिकारी विवरण सुरक्षित एवं लाइव सिंक हो गया ✓');
+            });
+        }
+
+        const memberDesignationForm = document.getElementById('form-member-designation');
+        if (memberDesignationForm) {
+            memberDesignationForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!isMasterAdmin()) return showToast('पदनाम अपडेट करने का अधिकार केवल मास्टर एडमिन को है');
+                const userId = (document.getElementById('md-user-id').value || '').trim();
+                const newPost = (document.getElementById('md-input').value || '').trim();
+                const u = (appData.users || []).find(x => x && x.id === userId);
+                if (!u) return showToast('सदस्य नहीं मिला');
+                u.designation = newPost;
+                if (currentUser && currentUser.id === u.id) {
+                    currentUser.designation = newPost;
+                }
+                recordAuditLog('DESIGNATION_UPDATE', `${getUserDisplayName(u)} का पदनाम "${newPost || 'सामान्य सदस्य'}" सेट किया गया`);
+                saveData();
+                closeModal('modal-member-designation');
+                if (currentView === 'members') renderMembers();
+                if (currentView === 'dashboard') renderDashboard();
+                showToast(newPost ? `पदनाम "${newPost}" सफलतापूर्वक सेव हुआ ✓` : 'पदनाम हटाकर सामान्य सदस्य कर दिया गया ✓');
+            });
+        }
 
         document.getElementById('form-custom-tab').addEventListener('submit', function (e) {
             e.preventDefault();
@@ -10260,7 +10803,7 @@
             const user = appData.users.find(u => u.id === userId);
             if (!user) return;
             showConfirmModal(`क्या आप ${user.name} का नया अस्थायी पासवर्ड बनाकर उनकी Gmail पर भेजना चाहते हैं?`, () => {
-                user.password = `NYK@${Math.floor(1000 + Math.random() * 9000)}`;
+                user.password = generateUniqueStrongAdminPassword();
                 user.mustChangePassword = true;
                 recordAuditLog('PASSWORD_RESET', `पदाधिकारी ${user.name} (${getAdminRoleHindiLabel(user.role)}) का पासवर्ड रीसेट किया गया`);
                 saveData();
@@ -10316,21 +10859,14 @@
                 assignedSn = parsedSn;
             }
 
-            let generatedLoginId = generateNextLoginId();
-            if (role === 'president') {
-                generatedLoginId = generatedLoginId.replace('NYKSS-', 'NYKSS-PRES-');
-            } else if (role === 'support') {
-                generatedLoginId = generatedLoginId.replace('NYKSS-', 'NYKSS-SUP-');
-            } else if (role !== 'member') {
-                generatedLoginId = generatedLoginId.replace('NYKSS-', 'NYKSS-ADM-');
-            }
+            const generatedLoginId = (role === 'member') ? generateNextLoginId() : 'admin';
 
             const newAdmin = {
                 id: 'adm_' + Date.now(),
                 sn: assignedSn,
                 loginId: generatedLoginId,
                 email,
-                password: `NYK@${Math.floor(1000 + Math.random() * 9000)}`,
+                password: generateUniqueStrongAdminPassword(),
                 mustChangePassword: true,
                 name,
                 mobile,
@@ -10391,6 +10927,58 @@
             if (icon) icon.textContent = willOpen ? '−' : '+';
         }
 
+        function triggerDrawerDpPicker() {
+            if (!currentUser || isGuestMode) return;
+            const inp = document.getElementById('drawer-dp-input');
+            if (inp) {
+                inp.value = '';
+                inp.click();
+            }
+        }
+
+        function handleDrawerDpUpload(event) {
+            if (!currentUser || isGuestMode) return;
+            const file = event && event.target && event.target.files ? event.target.files[0] : null;
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                return showToast('कृपया केवल फोटो (JPG/PNG) चुनें');
+            }
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                const img = new Image();
+                img.onload = function () {
+                    const size = 220;
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = Math.floor((img.width - minSide) / 2);
+                    const sy = Math.floor((img.height - minSide) / 2);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    const compressedDp = canvas.toDataURL('image/jpeg', 0.78);
+
+                    currentUser.photo = compressedDp;
+                    const uObj = (appData.users || []).find(u => u && u.id === currentUser.id);
+                    if (uObj) uObj.photo = compressedDp;
+                    saveData();
+
+                    const logoEl = document.getElementById('drawer-committee-logo');
+                    if (logoEl) {
+                        logoEl.src = compressedDp;
+                        logoEl.classList.remove('object-contain');
+                        logoEl.classList.add('object-cover');
+                    }
+                    showToast('प्रोफ़ाइल फ़ोटो (DP) अपडेट एवं सेव हो गई ✓');
+                };
+                img.onerror = function () {
+                    showToast('फ़ोटो लोड करने में समस्या हुई');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
         function openSideDrawer() {
             if (!currentUser || isGuestMode) return;
             const overlay = document.getElementById('side-drawer-overlay');
@@ -10399,9 +10987,15 @@
 
             const logoEl = document.getElementById('drawer-committee-logo');
             if (logoEl) {
-                const authLogoImg = document.querySelector('#screen-auth img');
-                if (authLogoImg && authLogoImg.src) {
-                    logoEl.src = authLogoImg.src;
+                if (currentUser.photo) {
+                    logoEl.src = currentUser.photo;
+                    logoEl.classList.remove('object-contain');
+                    logoEl.classList.add('object-cover');
+                } else {
+                    const authLogoImg = document.querySelector('#screen-auth img');
+                    logoEl.src = (authLogoImg && authLogoImg.src) ? authLogoImg.src : 'icon-192.png';
+                    logoEl.classList.remove('object-cover');
+                    logoEl.classList.add('object-contain');
                 }
             }
 
@@ -10428,7 +11022,10 @@
                 }
             }
             if (roleEl) {
-                const roleLabel = getAdminRoleHindiLabel(currentUser.role);
+                const effectivePost = getUserEffectiveDesignation(currentUser);
+                const roleLabel = (currentUser.role === 'member' && effectivePost)
+                    ? effectivePost
+                    : getAdminRoleHindiLabel(currentUser.role);
                 roleEl.textContent = currentUser.sn ? `S.N. ${currentUser.sn} • ${roleLabel}` : roleLabel;
             }
 
@@ -11396,10 +11993,11 @@
             const payload = JSON.stringify({
                 userId: user.id,
                 loginId: user.loginId,
+                role: user.role,
                 savedAt: new Date().toISOString()
             });
             try { localStorage.setItem(PERSISTENT_SESSION_KEY, payload); } catch (e) {}
-            safeSessionSet('nykss_logged_id', user.loginId);
+            safeSessionSet('nykss_logged_id', user.id || user.loginId);
         }
 
         function getPersistentSession() {
@@ -11407,11 +12005,11 @@
                 const raw = localStorage.getItem(PERSISTENT_SESSION_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (parsed && (parsed.loginId || parsed.userId)) return parsed;
+                    if (parsed && (parsed.userId || parsed.loginId)) return parsed;
                 }
             } catch (e) {}
             const legacyId = safeSessionGet('nykss_logged_id');
-            if (legacyId) return { loginId: legacyId };
+            if (legacyId) return { userId: legacyId, loginId: legacyId };
             return null;
         }
 
@@ -11425,29 +12023,42 @@
                 const raw = localStorage.getItem(APP_PIN_KEY);
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
-                if (parsed && parsed.loginId && parsed.pinHash) return parsed;
+                if (parsed && (parsed.userId || parsed.loginId) && parsed.pinHash) return parsed;
             } catch (e) {}
             return null;
+        }
+
+        function getPinKeyForUser(user) {
+            return user ? String(user.id || user.loginId || '').trim().toUpperCase() : '';
         }
 
         function hasSavedPinForUser(user) {
             if (!user) return false;
             const rec = getSavedAppPinRecord();
-            return !!(rec && String(rec.loginId).toUpperCase() === String(user.loginId || '').toUpperCase());
+            if (!rec) return false;
+            if (rec.userId) return String(rec.userId) === String(user.id || '');
+            return String(rec.loginId || '').toUpperCase() === String(user.loginId || '').toUpperCase() &&
+                String(user.loginId || '').trim().toLowerCase() !== 'admin';
         }
 
         function verifySavedPinForUser(user, pinDigits) {
             if (!user || !/^\d{4}$/.test(String(pinDigits || ''))) return false;
             const rec = getSavedAppPinRecord();
-            if (!rec || String(rec.loginId).toUpperCase() !== String(user.loginId || '').toUpperCase()) return false;
+            if (!rec) return false;
+            if (rec.userId) {
+                if (String(rec.userId) !== String(user.id || '')) return false;
+                return rec.pinHash === hashAppPin(getPinKeyForUser(user), pinDigits);
+            }
+            if (String(rec.loginId || '').toUpperCase() !== String(user.loginId || '').toUpperCase()) return false;
             return rec.pinHash === hashAppPin(user.loginId, pinDigits);
         }
 
         function saveAppPinForUser(user, pinDigits) {
             if (!user || !/^\d{4}$/.test(String(pinDigits || ''))) return;
             const rec = {
+                userId: user.id,
                 loginId: user.loginId,
-                pinHash: hashAppPin(user.loginId, pinDigits),
+                pinHash: hashAppPin(getPinKeyForUser(user), pinDigits),
                 updatedAt: new Date().toISOString()
             };
             try { localStorage.setItem(APP_PIN_KEY, JSON.stringify(rec)); } catch (e) {}
@@ -11792,8 +12403,8 @@
         }
 
         function openGalleryUploadModal() {
-            if (!isAdmin()) {
-                return showToast('फ़ोटो अपलोड करने का अधिकार केवल एडमिन / पदाधिकारी को है');
+            if (!isCoreAdmin()) {
+                return showToast('फ़ोटो अपलोड करने का अधिकार केवल मास्टर एडमिन, अध्यक्ष व कोषाध्यक्ष को है');
             }
             pendingGalleryPhotoDataUrl = '';
             const form = document.getElementById('form-gallery-upload');
@@ -11806,7 +12417,7 @@
         }
 
         function renderGalleryView() {
-            const adminMode = isAdmin();
+            const adminMode = isCoreAdmin();
             const adminBar = document.getElementById('gallery-admin-bar');
             if (adminBar) adminBar.classList.toggle('hidden', !adminMode);
             const uploadBtn = document.getElementById('btn-gallery-upload');
@@ -11879,7 +12490,7 @@
             if (cap) cap.textContent = photo.caption || 'समिति कार्यक्रम';
             if (dt) dt.textContent = photo.date ? `तिथि: ${formatDateHindi(photo.date)}` : '';
             if (up) up.textContent = photo.uploadedBy ? `अपलोड: ${photo.uploadedBy}` : '';
-            if (delBtn) delBtn.classList.toggle('hidden', !isAdmin());
+            if (delBtn) delBtn.classList.toggle('hidden', !isCoreAdmin());
 
             openModal('modal-gallery-viewer');
         }
@@ -11892,7 +12503,7 @@
         }
 
         function deleteGalleryPhoto(photoId) {
-            if (!isAdmin()) return;
+            if (!isCoreAdmin()) return showToast('फ़ोटो हटाने का अधिकार केवल मास्टर एडमिन, अध्यक्ष व कोषाध्यक्ष को है');
             const target = (appData.gallery || []).find(p => p.id === photoId);
             if (!target) return;
             showConfirmModal('क्या आप इस फ़ोटो को गैलरी से हटाना चाहते हैं?', () => {
@@ -11909,7 +12520,7 @@
         if (galleryUploadForm) {
             galleryUploadForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                if (!isAdmin()) return showToast('फ़ोटो अपलोड करने का अधिकार केवल एडमिन को है');
+                if (!isCoreAdmin()) return showToast('फ़ोटो अपलोड करने का अधिकार केवल मास्टर एडमिन, अध्यक्ष व कोषाध्यक्ष को है');
                 if (!pendingGalleryPhotoDataUrl) {
                     return showToast('कृपया पहले कोई फ़ोटो चुनें');
                 }
@@ -12476,10 +13087,13 @@
 
             const savedSess = getPersistentSession();
             if (savedSess) {
-                const existing = appData.users.find(u =>
-                    (savedSess.loginId && u.loginId === savedSess.loginId) ||
-                    (savedSess.userId && u.id === savedSess.userId)
-                );
+                let existing = null;
+                if (savedSess.userId) {
+                    existing = appData.users.find(u => u && u.id === savedSess.userId);
+                }
+                if (!existing && savedSess.loginId && String(savedSess.loginId).trim().toLowerCase() !== 'admin') {
+                    existing = appData.users.find(u => u && u.loginId === savedSess.loginId);
+                }
                 if (existing) {
                     isGuestMode = false;
                     currentUser = existing;
