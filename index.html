@@ -4990,7 +4990,12 @@
 
         async function fetchLatestPortalCloudState() {
             let fetched = false;
-            if (window.AndroidFirestore && typeof window.AndroidFirestore.fetchMainStateNow === 'function') {
+            try {
+                fetched = await restFetchMainState();
+            } catch (e) {
+                fetched = false;
+            }
+            if (!fetched && window.AndroidFirestore && typeof window.AndroidFirestore.fetchMainStateNow === 'function') {
                 fetched = await new Promise((resolve) => {
                     const timer = setTimeout(() => {
                         androidFetchResolver = null;
@@ -5015,9 +5020,6 @@
                 } catch (e) {
                     fetched = false;
                 }
-            }
-            if (!fetched) {
-                fetched = await restFetchMainState();
             }
             return fetched;
         }
@@ -5086,7 +5088,7 @@
                 isWebCloudLive = true;
                 if (syncEl) {
                     const countText = totalAccounts > 0 ? ` • ${totalAccounts} खाते` : '';
-                    syncEl.textContent = `☁️ ऑनलाइन क्लाउड सिंक सक्रिय (Firebase Live)${countText}`;
+                    syncEl.textContent = `☁️ ऑनलाइन क्लाउड सिंक सक्रिय (Firebase Live v28)${countText}`;
                     syncEl.className = 'text-[11px] font-semibold text-emerald-700';
                 }
                 if (badge && totalAccounts > 0) {
@@ -5711,6 +5713,7 @@
             });
 
             let user = findMatchingUser();
+            let cloudRefreshed = false;
             if (!user) {
                 const submitBtn = document.getElementById('btn-signin-submit');
                 const prevBtnText = submitBtn ? submitBtn.textContent : 'लॉगिन करें';
@@ -5719,7 +5722,7 @@
                     submitBtn.textContent = 'क्लाउड से सत्यापन हो रहा है…';
                 }
                 try {
-                    await fetchLatestPortalCloudState();
+                    cloudRefreshed = await fetchLatestPortalCloudState();
                     user = findMatchingUser();
                 } catch (e) {
                     console.error('Cloud refresh during login failed:', e);
@@ -5732,7 +5735,10 @@
             }
 
             if (!user) {
-                showToast('गलत लॉगिन ID या पासवर्ड!');
+                const totalUsers = Array.isArray(appData && appData.users) ? appData.users.length : 0;
+                showToast(cloudRefreshed
+                    ? `गलत लॉगिन ID या पासवर्ड! (क्लाउड: ${totalUsers} खाते जाँचे गए)`
+                    : 'गलत लॉगिन ID या पासवर्ड! (क्लाउड कनेक्शन जाँचें)');
                 return;
             }
             isGuestMode = false;
@@ -12203,7 +12209,7 @@
     </script>
     <script type="module">
         import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-        import { initializeFirestore, getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+        import { initializeFirestore, getFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
         const FIREBASE_CONFIG = {
             apiKey: 'AIzaSyC1qM2OyWin9HU5TQSBhN-AEU0lPto3rW4',
@@ -12387,7 +12393,12 @@
         async function fetchLatestState() {
             if (!mainStateRef) return false;
             try {
-                const snap = await getDoc(mainStateRef);
+                let snap;
+                try {
+                    snap = await getDocFromServer(mainStateRef);
+                } catch (serverErr) {
+                    snap = await getDoc(mainStateRef);
+                }
                 hasInitialSnapshot = true;
                 if (snap.exists()) {
                     const d = snap.data() || {};
@@ -12403,7 +12414,7 @@
                 if (typeof window.__setWebSyncStatus === 'function') {
                     window.__setWebSyncStatus('live');
                 }
-                return true;
+                return snap.exists();
             } catch (err) {
                 console.error('Firestore getDoc failed:', err);
                 if (typeof window.__setWebSyncStatus === 'function') {
