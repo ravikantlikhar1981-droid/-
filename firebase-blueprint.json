@@ -346,6 +346,18 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "PortalMainState": {
+      "title": "PortalMainState",
+      "description": "Shared cross-device live portal state snapshot synced by the web portal (docId: mainState)",
+      "type": "object",
+      "properties": {
+        "stateJson": { "type": "string" },
+        "version": { "type": "integer" },
+        "deviceId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["stateJson", "version", "deviceId", "updatedAt"]
     }
   },
   "firestore": {
@@ -404,6 +416,10 @@
     "/pendingMemberFees/{feeId}": {
       "schema": { "$ref": "#/entities/PendingMemberFee" },
       "description": "Member-submitted fee payments awaiting Treasurer/Admin verification"
+    },
+    "/portal/{docId}": {
+      "schema": { "$ref": "#/entities/PortalMainState" },
+      "description": "Shared cross-device web portal state document (id: mainState)"
     }
   }
 }

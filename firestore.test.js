@@ -889,3 +889,34 @@ test("Support helpdesk role and feeCollectionWindow.sentAt satisfy schema and se
   );
 });
 
+test("Portal mainState cross-device sync enforces docId, monotonic version, schema bounds, and denies list/delete", async () => {
+  const anonWeb = testEnv.unauthenticatedContext().firestore();
+  const mainRef = anonWeb.collection("portal").doc("mainState");
+
+  const validPayload = (version = 1, extra = {}) => ({
+    stateJson: JSON.stringify({ users: [{ id: "u1", loginId: "NYKSS-ADM-1008" }] }),
+    version,
+    deviceId: "web_device_1",
+    updatedAt: pastDate(2000),
+    ...extra,
+  });
+
+  // Valid create and get on mainState succeed
+  await assertSucceeds(mainRef.set(validPayload(1)));
+  await assertSucceeds(mainRef.get());
+
+  // Valid monotonic update succeeds
+  await assertSucceeds(mainRef.set(validPayload(2)));
+
+  // Version rollback denied
+  await assertFails(mainRef.set(validPayload(1)));
+
+  // Ghost fields, future timestamp, invalid docId, list, and delete are all denied
+  await assertFails(mainRef.set(validPayload(3, { ghostField: "nope" })));
+  await assertFails(mainRef.set(validPayload(3, { updatedAt: new Date(Date.now() + 600000) })));
+  await assertFails(anonWeb.collection("portal").doc("otherDoc").set(validPayload(1)));
+  await assertFails(anonWeb.collection("portal").get());
+  await assertFails(mainRef.delete());
+});
+
+

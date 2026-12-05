@@ -981,7 +981,7 @@
                             </div>
                         </div>
 
-                        <button type="submit"
+                        <button id="btn-signin-submit" type="submit"
                             class="w-full py-3 rounded-xl brand-gradient hover:opacity-95 active:scale-[0.99] text-white text-sm font-bold shadow-md transition">
                             लॉगिन करें
                         </button>
@@ -2017,11 +2017,6 @@
 
                 <!-- ==================== VIEW 7: पदाधिकारी एवं समिति ==================== -->
                 <section id="view-committee" class="hidden subpage-fixed-layout view-enter">
-                    <div class="subpage-calm-header bg-white border border-orange-200 rounded-2xl p-4 shadow-sm space-y-1.5 shrink-0">
-                        <h2 class="text-sm font-extrabold text-orange-950">युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</h2>
-                        <p class="text-xs font-semibold text-slate-600">मुख्य कार्यालय: <span id="committee-office-address">कोस्टा समाज धर्मशाला, बड़ा बाज़ार, झांसी - 284002 (उ.प्र.)</span></p>
-                        <p class="inline-block px-3 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-[11px] text-[#C2410C] font-extrabold tracking-wide">रजिस्ट्रेशन संख्या - JHA/04043/2025-26</p>
-                    </div>
                     <div id="committee-list" class="subpage-scroll-list space-y-2.5 pb-4"></div>
                 </section>
 
@@ -2250,17 +2245,11 @@
 
                 <!-- ==================== VIEW 12: गैलरी (कार्यक्रम फ़ोटो) ==================== -->
                 <section id="view-gallery" class="hidden subpage-fixed-layout view-enter">
-                    <div class="bg-white rounded-2xl border border-orange-200 shadow-sm overflow-hidden shrink-0">
-                        <div class="subpage-calm-header bg-orange-50/90 text-orange-950 px-4 py-3 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <h3 class="text-sm font-extrabold text-orange-950">समिति कार्यक्रम गैलरी</h3>
-                                <p id="gallery-count-subtitle" class="text-[10.5px] font-semibold text-orange-800/80">कुल 0 फ़ोटो उपलब्ध</p>
-                            </div>
-                            <button id="btn-gallery-upload" type="button" onclick="openGalleryUploadModal()"
-                                class="hidden px-3 py-1.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-[11px] font-extrabold shadow-sm shrink-0 transition">
-                                + फ़ोटो अपलोड करें
-                            </button>
-                        </div>
+                    <div id="gallery-admin-bar" class="hidden shrink-0 flex justify-end">
+                        <button id="btn-gallery-upload" type="button" onclick="openGalleryUploadModal()"
+                            class="hidden px-3.5 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-extrabold shadow-sm shrink-0 transition">
+                            + फ़ोटो अपलोड करें
+                        </button>
                     </div>
 
                     <div id="gallery-grid" class="subpage-scroll-list grid grid-cols-2 gap-3 content-start pb-4"></div>
@@ -2334,47 +2323,35 @@
 
                     <!-- Open Payment Panel -->
                     <div id="mfp-open-panel" class="hidden space-y-3.5">
-                        <!-- Treasurer Notification Card -->
-                        <div class="bg-white rounded-2xl border border-orange-200 shadow-sm overflow-hidden">
-                            <div class="subpage-calm-header bg-orange-50/90 border-b border-orange-200 text-orange-950 px-4 py-3 flex items-center justify-between gap-2">
-                                <div class="min-w-0">
-                                    <h3 class="text-sm font-extrabold text-orange-950">समिति शुल्क जमा सूचना</h3>
-                                    <p id="mfp-opened-date" class="text-[10.5px] font-semibold text-orange-800/80"></p>
+                        <!-- Official Committee UPI / Bank / QR Details -->
+                        <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm p-3.5">
+                            <div class="rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 space-y-2">
+                                <p class="text-[11px] font-extrabold text-[#1E3A8A] uppercase tracking-wider">समिति का आधिकारिक UPI एवं बैंक खाता</p>
+                                <div class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-2 border border-indigo-100">
+                                    <div class="min-w-0">
+                                        <p class="text-[10px] font-bold text-slate-500">UPI ID</p>
+                                        <p id="mfp-org-upi" class="text-xs font-mono font-extrabold text-[#1E3A8A] truncate"></p>
+                                    </div>
+                                    <button type="button" onclick="copyText(appData.paymentInfo.upiId, 'UPI ID')"
+                                        class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-[#1E3A8A] text-[10.5px] font-extrabold shrink-0">कॉपी</button>
                                 </div>
-                                <span id="mfp-fixed-amount-pill" class="px-2.5 py-1 rounded-full bg-white border border-orange-200 text-[#C2410C] text-xs font-mono font-extrabold shadow-xs shrink-0">₹500</span>
-                            </div>
-                            <div class="p-4 space-y-3">
-                                <p id="mfp-notice-text" class="text-xs font-semibold text-slate-700 leading-relaxed bg-emerald-50 border border-emerald-200 rounded-xl p-3"></p>
-
-                                <!-- Official Committee UPI / Bank / QR Details -->
-                                <div class="rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 space-y-2">
-                                    <p class="text-[11px] font-extrabold text-[#1E3A8A] uppercase tracking-wider">समिति का आधिकारिक UPI एवं बैंक खाता</p>
-                                    <div class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-2 border border-indigo-100">
-                                        <div class="min-w-0">
-                                            <p class="text-[10px] font-bold text-slate-500">UPI ID</p>
-                                            <p id="mfp-org-upi" class="text-xs font-mono font-extrabold text-[#1E3A8A] truncate"></p>
-                                        </div>
-                                        <button type="button" onclick="copyText(appData.paymentInfo.upiId, 'UPI ID')"
-                                            class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-[#1E3A8A] text-[10.5px] font-extrabold shrink-0">कॉपी</button>
+                                <div class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-2 border border-indigo-100">
+                                    <div class="min-w-0">
+                                        <p class="text-[10px] font-bold text-slate-500">बैंक खाता संख्या एवं IFSC</p>
+                                        <p id="mfp-org-acc" class="text-xs font-mono font-extrabold text-slate-800 truncate"></p>
+                                        <p id="mfp-org-bank" class="text-[10px] text-slate-500 truncate"></p>
                                     </div>
-                                    <div class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-2 border border-indigo-100">
-                                        <div class="min-w-0">
-                                            <p class="text-[10px] font-bold text-slate-500">बैंक खाता संख्या एवं IFSC</p>
-                                            <p id="mfp-org-acc" class="text-xs font-mono font-extrabold text-slate-800 truncate"></p>
-                                            <p id="mfp-org-bank" class="text-[10.5px] text-slate-500 truncate"></p>
-                                        </div>
-                                        <button type="button" onclick="copyText(appData.paymentInfo.accountNo, 'खाता संख्या')"
-                                            class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-[#1E3A8A] text-[10.5px] font-extrabold shrink-0">कॉपी</button>
-                                    </div>
-                                    <div id="mfp-qr-box" class="hidden text-center pt-1">
-                                        <img id="mfp-qr-img" src="" alt="समिति UPI QR कोड" class="w-40 h-40 object-contain mx-auto rounded-xl border border-indigo-200 bg-white p-1.5 shadow-sm">
-                                        <p class="text-[10px] font-bold text-slate-500 mt-1">किसी भी UPI ऐप से स्कैन कर भुगतान करें</p>
-                                    </div>
-                                    <button type="button" onclick="payMemberFeeViaUpi()"
-                                        class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition">
-                                        1-टैप UPI से तुरंत भुगतान करें (PhonePe / GPay / Paytm) →
-                                    </button>
+                                    <button type="button" onclick="copyText(appData.paymentInfo.accountNo, 'खाता संख्या')"
+                                        class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-[#1E3A8A] text-[10.5px] font-extrabold shrink-0">कॉपी</button>
                                 </div>
+                                <div id="mfp-qr-box" class="hidden text-center pt-1">
+                                    <img id="mfp-qr-img" src="" alt="समिति UPI QR कोड" class="w-40 h-40 object-contain mx-auto rounded-xl border border-indigo-200 bg-white p-1.5 shadow-sm">
+                                    <p class="text-[10px] font-bold text-slate-500 mt-1">किसी भी UPI ऐप से स्कैन कर भुगतान करें</p>
+                                </div>
+                                <button type="button" onclick="payMemberFeeViaUpi()"
+                                    class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition">
+                                    1-टैप UPI से तुरंत भुगतान करें (PhonePe / GPay / Paytm) →
+                                </button>
                             </div>
                         </div>
 
@@ -4725,19 +4702,22 @@
                         if (typeof b.photo !== 'string') b.photo = '';
                         if (!b.verificationStatus) b.verificationStatus = 'verified';
                     });
-                    saveData();
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                    } catch (e) {}
                 } else {
                     appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
-                    saveData();
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                    } catch (e) {}
                 }
             } catch (e) {
                 appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
             }
             const syncEl = document.getElementById('auth-sync-status');
             if (syncEl) {
-                syncEl.textContent = (window.AndroidFirestore)
-                    ? 'Firebase क्लाउड डेटाबेस से जुड़ रहा है…'
-                    : 'सुरक्षित स्थानीय स्टोरेज सक्रिय • सभी डेटा सहेजा जाएगा';
+                syncEl.textContent = 'Firebase क्लाउड डेटाबेस से जुड़ रहा है…';
+                syncEl.className = 'text-[11px] font-medium text-slate-500';
             }
             if (!appData.officeAddress) appData.officeAddress = 'कोस्टा समाज धर्मशाला, बड़ा बाज़ार, झांसी - 284002 (उ.प्र.)';
             updatePublicLandingBadges();
@@ -4761,7 +4741,17 @@
             }, 350);
         }
 
-        function saveData() {
+        function pushDataToWebFirestore(immediate = false) {
+            if (window.__webFirestoreBridge && typeof window.__webFirestoreBridge.pushState === 'function') {
+                try {
+                    window.__webFirestoreBridge.pushState(appData, immediate);
+                } catch (e) {
+                    console.error('Web Firestore sync push failed:', e);
+                }
+            }
+        }
+
+        function saveData(immediateCloudSync = false) {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
             } catch (e) {
@@ -4769,8 +4759,115 @@
             }
             if (!isApplyingCloudUpdate) {
                 pushDataToAndroidFirestore();
+                pushDataToWebFirestore(immediateCloudSync);
             }
         }
+
+        window.__getPortalAppData = function () {
+            return appData;
+        };
+
+        window.__setWebSyncStatus = function (state, detailText) {
+            const syncEl = document.getElementById('auth-sync-status');
+            if (!syncEl) return;
+            if (state === 'live') {
+                syncEl.textContent = '☁️ ऑनलाइन क्लाउड सिंक सक्रिय (Firebase Live)';
+                syncEl.className = 'text-[11px] font-semibold text-emerald-700';
+            } else if (state === 'connecting') {
+                syncEl.textContent = detailText || 'Firebase क्लाउड डेटाबेस से जुड़ रहा है…';
+                syncEl.className = 'text-[11px] font-medium text-slate-500';
+            } else if (state === 'error') {
+                syncEl.textContent = detailText || '⚠️ Firebase क्लाउड सिंक त्रुटि • स्थानीय बैकअप सक्रिय';
+                syncEl.className = 'text-[11px] font-semibold text-rose-600';
+            }
+        };
+
+        window.__applyWebFirestoreState = function (remote) {
+            if (!remote || typeof remote !== 'object') return;
+            isApplyingCloudUpdate = true;
+            try {
+                if (!appData || typeof appData !== 'object') {
+                    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                }
+                if (typeof remote.officeAddress === 'string' && remote.officeAddress.trim()) {
+                    appData.officeAddress = remote.officeAddress;
+                }
+                if (Number.isFinite(Number(remote.nextMemberSeq)) && Number(remote.nextMemberSeq) >= 1) {
+                    appData.nextMemberSeq = Math.max(Number(appData.nextMemberSeq) || 1004, Number(remote.nextMemberSeq));
+                }
+                if (Number.isFinite(Number(remote.nextMatrimonySeq)) && Number(remote.nextMatrimonySeq) >= 1) {
+                    appData.nextMatrimonySeq = Math.max(Number(appData.nextMatrimonySeq) || 103, Number(remote.nextMatrimonySeq));
+                }
+                if (remote.matrimonyWindow && typeof remote.matrimonyWindow === 'object') {
+                    appData.matrimonyWindow = remote.matrimonyWindow;
+                }
+                if (remote.membershipWindow && typeof remote.membershipWindow === 'object') {
+                    appData.membershipWindow = remote.membershipWindow;
+                }
+                if (remote.feeCollectionWindow && typeof remote.feeCollectionWindow === 'object') {
+                    appData.feeCollectionWindow = Object.assign(
+                        JSON.parse(JSON.stringify(DEFAULT_DATA.feeCollectionWindow)),
+                        remote.feeCollectionWindow
+                    );
+                    if (!Array.isArray(appData.feeCollectionWindow.verifiedMemberIds)) {
+                        appData.feeCollectionWindow.verifiedMemberIds = [];
+                    }
+                }
+                if (remote.studentWindow && typeof remote.studentWindow === 'object') {
+                    appData.studentWindow = remote.studentWindow;
+                }
+                if (remote.snConfig && typeof remote.snConfig === 'object') {
+                    appData.snConfig = Object.assign({ lastOfflineSn: 189, allowOldMemberSn: true }, remote.snConfig);
+                }
+                if (remote.paymentInfo && typeof remote.paymentInfo === 'object') {
+                    appData.paymentInfo = Object.assign({}, appData.paymentInfo || DEFAULT_DATA.paymentInfo, remote.paymentInfo);
+                }
+                if (remote.openingBalances && typeof remote.openingBalances === 'object') {
+                    appData.openingBalances = remote.openingBalances;
+                }
+                if (typeof remote.pendingBankChange !== 'undefined') {
+                    appData.pendingBankChange = remote.pendingBankChange;
+                }
+                if (Array.isArray(remote.users) && remote.users.length > 0) {
+                    const clonedUsers = JSON.parse(JSON.stringify(remote.users));
+                    if (!clonedUsers.some(u => u && u.role === 'master')) {
+                        const localMaster = (appData.users || []).find(u => u && u.role === 'master') || DEFAULT_DATA.users[0];
+                        clonedUsers.unshift(localMaster);
+                    }
+                    appData.users = clonedUsers;
+                }
+                if (Array.isArray(remote.pendingMembers)) appData.pendingMembers = remote.pendingMembers;
+                if (Array.isArray(remote.transactions)) appData.transactions = remote.transactions;
+                if (Array.isArray(remote.notices)) appData.notices = remote.notices;
+                if (Array.isArray(remote.committee)) appData.committee = remote.committee;
+                if (Array.isArray(remote.customTabs)) appData.customTabs = remote.customTabs;
+                if (Array.isArray(remote.students)) appData.students = remote.students;
+                if (Array.isArray(remote.biodata)) appData.biodata = remote.biodata;
+                if (Array.isArray(remote.contactRequests)) appData.contactRequests = remote.contactRequests;
+                if (Array.isArray(remote.passwordResetRequests)) appData.passwordResetRequests = remote.passwordResetRequests;
+                if (Array.isArray(remote.auditLogs)) appData.auditLogs = remote.auditLogs;
+                if (Array.isArray(remote.gallery)) appData.gallery = remote.gallery;
+                if (Array.isArray(remote.pendingMemberFees)) appData.pendingMemberFees = remote.pendingMemberFees;
+
+                if (currentUser && Array.isArray(appData.users)) {
+                    const freshMe = appData.users.find(u =>
+                        (currentUser.id && u.id === currentUser.id) ||
+                        (currentUser.loginId && u.loginId && u.loginId.toLowerCase() === currentUser.loginId.toLowerCase())
+                    );
+                    if (freshMe) {
+                        currentUser = freshMe;
+                    }
+                }
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                } catch (e) {}
+            } catch (e) {
+                console.error('Error applying Web Firestore state:', e);
+            } finally {
+                isApplyingCloudUpdate = false;
+            }
+            refreshActivePortalUi();
+        };
 
         function signInGoogleCloud() {
             if (window.AndroidFirestore && typeof window.AndroidFirestore.signInGoogle === 'function') {
@@ -5240,12 +5337,35 @@
 
 
 
-        function attemptLogin(loginIdInput, passwordInput) {
+        async function attemptLogin(loginIdInput, passwordInput) {
             const rawInput = loginIdInput.trim().toLowerCase();
-            const user = appData.users.find(u =>
-                (u.loginId.toLowerCase() === rawInput || (u.email && u.email.toLowerCase() === rawInput)) &&
+            const findMatchingUser = () => (appData.users || []).find(u =>
+                u &&
+                ((u.loginId && u.loginId.toLowerCase() === rawInput) || (u.email && u.email.toLowerCase() === rawInput)) &&
                 u.password === passwordInput
             );
+
+            let user = findMatchingUser();
+            if (!user && window.__webFirestoreBridge && typeof window.__webFirestoreBridge.fetchLatestState === 'function') {
+                const submitBtn = document.getElementById('btn-signin-submit');
+                const prevBtnText = submitBtn ? submitBtn.textContent : 'लॉगिन करें';
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'क्लाउड से सत्यापन हो रहा है…';
+                }
+                try {
+                    await window.__webFirestoreBridge.fetchLatestState();
+                    user = findMatchingUser();
+                } catch (e) {
+                    console.error('Cloud refresh during login failed:', e);
+                } finally {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = prevBtnText;
+                    }
+                }
+            }
+
             if (!user) {
                 showToast('गलत लॉगिन ID या पासवर्ड!');
                 return;
@@ -8405,12 +8525,12 @@
             showToast('प्रविष्टि जोड़ी गई');
         });
 
-        document.getElementById('form-signin').addEventListener('submit', function (e) {
+        document.getElementById('form-signin').addEventListener('submit', async function (e) {
             e.preventDefault();
             const loginId = document.getElementById('signin-loginid').value.trim();
             const pass = document.getElementById('signin-password').value;
             if (!loginId || !pass) return showToast('कृपया लॉगिन ID और पासवर्ड दर्ज करें');
-            attemptLogin(loginId, pass);
+            await attemptLogin(loginId, pass);
         });
 
         document.getElementById('form-change-password').addEventListener('submit', function (e) {
@@ -10986,6 +11106,8 @@
 
         function renderGalleryView() {
             const adminMode = isAdmin();
+            const adminBar = document.getElementById('gallery-admin-bar');
+            if (adminBar) adminBar.classList.toggle('hidden', !adminMode);
             const uploadBtn = document.getElementById('btn-gallery-upload');
             if (uploadBtn) uploadBtn.classList.toggle('hidden', !adminMode);
 
@@ -11703,6 +11825,278 @@
                 } catch (e) {}
             }
         })();
+    </script>
+    <script type="module">
+        import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+        const FIREBASE_CONFIG = {
+            apiKey: 'AIzaSyC1qM2OyWin9HU5TQSBhN-AEU0lPto3rW4',
+            authDomain: 'gen-lang-client-0134322821.firebaseapp.com',
+            projectId: 'gen-lang-client-0134322821',
+            storageBucket: 'gen-lang-client-0134322821.firebasestorage.app',
+            messagingSenderId: '317561246584',
+            appId: '1:317561246584:android:c2b418b1ea9abad1d8ae8d'
+        };
+        const NAMED_DATABASE_ID = 'ai-studio-android-navyuvak-3e1c3718-f2ea-44e2-8050-d625ce670f26';
+        const MAX_STATE_BYTES = 880000;
+
+        function getOrCreateDeviceId() {
+            try {
+                let id = localStorage.getItem('nykss_cloud_device_id');
+                if (!id || id.length > 72) {
+                    id = 'web_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+                    localStorage.setItem('nykss_cloud_device_id', id);
+                }
+                return id;
+            } catch (e) {
+                return 'web_' + Math.random().toString(36).slice(2, 10);
+            }
+        }
+
+        function utf8ByteLength(str) {
+            try {
+                return new TextEncoder().encode(str).length;
+            } catch (e) {
+                return str.length * 3;
+            }
+        }
+
+        function serializeSafeState(dataObj) {
+            let raw = JSON.stringify(dataObj);
+            if (utf8ByteLength(raw) <= MAX_STATE_BYTES) return raw;
+
+            const clone = JSON.parse(raw);
+            if (Array.isArray(clone.auditLogs) && clone.auditLogs.length > 150) {
+                clone.auditLogs = clone.auditLogs.slice(0, 150);
+            }
+            raw = JSON.stringify(clone);
+            if (utf8ByteLength(raw) <= MAX_STATE_BYTES) return raw;
+
+            if (Array.isArray(clone.gallery)) {
+                while (clone.gallery.length > 0 && utf8ByteLength(JSON.stringify(clone)) > MAX_STATE_BYTES) {
+                    clone.gallery.pop();
+                }
+            }
+            raw = JSON.stringify(clone);
+            if (utf8ByteLength(raw) <= MAX_STATE_BYTES) return raw;
+
+            if (Array.isArray(clone.biodata)) {
+                clone.biodata.forEach(b => {
+                    if (b && typeof b.photo === 'string' && b.photo.length > 60000) {
+                        b.photo = '';
+                    }
+                });
+            }
+            raw = JSON.stringify(clone);
+            if (utf8ByteLength(raw) <= MAX_STATE_BYTES) return raw;
+
+            if (clone.paymentInfo && typeof clone.paymentInfo.qrImage === 'string' && clone.paymentInfo.qrImage.length > 120000) {
+                clone.paymentInfo.qrImage = '';
+            }
+            return JSON.stringify(clone);
+        }
+
+        const deviceId = getOrCreateDeviceId();
+        let db = null;
+        let mainStateRef = null;
+        let currentCloudVersion = 0;
+        let hasInitialSnapshot = false;
+        let lastPushedJson = '';
+        let pushTimer = null;
+        let pendingPushData = null;
+        let isWriting = false;
+
+        async function writeStateDoc(dataObj) {
+            if (!mainStateRef || !dataObj) return false;
+            if (!hasInitialSnapshot) {
+                try {
+                    const existingSnap = await getDoc(mainStateRef);
+                    if (existingSnap.exists()) {
+                        const existingVer = Number(existingSnap.data().version) || 0;
+                        if (existingVer > currentCloudVersion) currentCloudVersion = existingVer;
+                    }
+                } catch (e) {}
+            }
+
+            const stateJson = serializeSafeState(dataObj);
+            const nextVersion = Math.max(currentCloudVersion + 1, 1);
+            const payload = {
+                stateJson,
+                version: nextVersion,
+                deviceId,
+                updatedAt: serverTimestamp()
+            };
+
+            try {
+                isWriting = true;
+                await setDoc(mainStateRef, payload);
+                currentCloudVersion = nextVersion;
+                lastPushedJson = stateJson;
+                if (typeof window.__setWebSyncStatus === 'function') {
+                    window.__setWebSyncStatus('live');
+                }
+                return true;
+            } catch (err) {
+                if (err && err.code === 'permission-denied') {
+                    try {
+                        const latestSnap = await getDoc(mainStateRef);
+                        if (latestSnap.exists()) {
+                            const remoteVer = Number(latestSnap.data().version) || 0;
+                            const retryVersion = Math.max(remoteVer + 1, currentCloudVersion + 1);
+                            await setDoc(mainStateRef, {
+                                stateJson,
+                                version: retryVersion,
+                                deviceId,
+                                updatedAt: serverTimestamp()
+                            });
+                            currentCloudVersion = retryVersion;
+                            lastPushedJson = stateJson;
+                            if (typeof window.__setWebSyncStatus === 'function') {
+                                window.__setWebSyncStatus('live');
+                            }
+                            return true;
+                        }
+                    } catch (retryErr) {
+                        console.error('Firestore retry write failed:', retryErr);
+                    }
+                }
+                console.error('Firestore live write failed:', err);
+                if (typeof window.__setWebSyncStatus === 'function') {
+                    window.__setWebSyncStatus('error', `⚠️ क्लाउड सेव त्रुटि (${err && err.code ? err.code : 'network'}) • स्थानीय बैकअप सक्रिय`);
+                }
+                return false;
+            } finally {
+                isWriting = false;
+            }
+        }
+
+        function schedulePush(dataObj, immediate = false) {
+            if (!mainStateRef || !dataObj) return;
+            pendingPushData = dataObj;
+            if (pushTimer) {
+                clearTimeout(pushTimer);
+                pushTimer = null;
+            }
+            if (immediate) {
+                const toWrite = pendingPushData;
+                pendingPushData = null;
+                writeStateDoc(toWrite);
+            } else {
+                pushTimer = setTimeout(() => {
+                    pushTimer = null;
+                    const toWrite = pendingPushData;
+                    pendingPushData = null;
+                    if (toWrite) writeStateDoc(toWrite);
+                }, 260);
+            }
+        }
+
+        async function fetchLatestState() {
+            if (!mainStateRef) return false;
+            try {
+                const snap = await getDoc(mainStateRef);
+                hasInitialSnapshot = true;
+                if (snap.exists()) {
+                    const d = snap.data() || {};
+                    const remoteVer = Number(d.version) || 0;
+                    if (remoteVer > currentCloudVersion) currentCloudVersion = remoteVer;
+                    if (typeof d.stateJson === 'string' && d.stateJson.length > 1) {
+                        const parsed = JSON.parse(d.stateJson);
+                        if (typeof window.__applyWebFirestoreState === 'function') {
+                            window.__applyWebFirestoreState(parsed);
+                        }
+                    }
+                }
+                if (typeof window.__setWebSyncStatus === 'function') {
+                    window.__setWebSyncStatus('live');
+                }
+                return true;
+            } catch (err) {
+                console.error('Firestore getDoc failed:', err);
+                if (typeof window.__setWebSyncStatus === 'function') {
+                    window.__setWebSyncStatus('error', `⚠️ Firebase क्लाउड त्रुटि (${err && err.code ? err.code : 'offline'}) • स्थानीय बैकअप सक्रिय`);
+                }
+                return false;
+            }
+        }
+
+        window.__webFirestoreBridge = {
+            pushState: schedulePush,
+            fetchLatestState,
+            isReady: () => Boolean(mainStateRef && hasInitialSnapshot)
+        };
+
+        const flushPendingCloudPush = () => {
+            if (pendingPushData) {
+                if (pushTimer) {
+                    clearTimeout(pushTimer);
+                    pushTimer = null;
+                }
+                const toWrite = pendingPushData;
+                pendingPushData = null;
+                writeStateDoc(toWrite);
+            }
+        };
+        window.addEventListener('pagehide', flushPendingCloudPush);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') flushPendingCloudPush();
+        });
+
+        try {
+            const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
+            db = getFirestore(app, NAMED_DATABASE_ID);
+            mainStateRef = doc(db, 'portal', 'mainState');
+
+            if (typeof window.__setWebSyncStatus === 'function') {
+                window.__setWebSyncStatus('connecting', 'Firebase क्लाउड डेटाबेस से जुड़ रहा है…');
+            }
+
+            onSnapshot(
+                mainStateRef,
+                (snap) => {
+                    if (snap.exists()) {
+                        const d = snap.data() || {};
+                        const remoteVer = Number(d.version) || 0;
+                        const isOwnEcho = isWriting || (d.deviceId === deviceId && d.stateJson === lastPushedJson && hasInitialSnapshot);
+                        if (remoteVer > currentCloudVersion) currentCloudVersion = remoteVer;
+                        hasInitialSnapshot = true;
+                        if (!isOwnEcho && typeof d.stateJson === 'string' && d.stateJson.length > 1) {
+                            try {
+                                const parsed = JSON.parse(d.stateJson);
+                                if (typeof window.__applyWebFirestoreState === 'function') {
+                                    window.__applyWebFirestoreState(parsed);
+                                }
+                            } catch (parseErr) {
+                                console.error('Failed to parse Firestore mainState JSON:', parseErr);
+                            }
+                        }
+                        if (typeof window.__setWebSyncStatus === 'function') {
+                            window.__setWebSyncStatus('live');
+                        }
+                    } else {
+                        hasInitialSnapshot = true;
+                        const initialData = typeof window.__getPortalAppData === 'function' ? window.__getPortalAppData() : null;
+                        if (initialData) {
+                            writeStateDoc(initialData);
+                        } else if (typeof window.__setWebSyncStatus === 'function') {
+                            window.__setWebSyncStatus('live');
+                        }
+                    }
+                },
+                (err) => {
+                    console.error('Firestore onSnapshot error:', err);
+                    if (typeof window.__setWebSyncStatus === 'function') {
+                        window.__setWebSyncStatus('error', `⚠️ Firebase क्लाउड सिंक त्रुटि (${err && err.code ? err.code : 'offline'}) • स्थानीय बैकअप सक्रिय`);
+                    }
+                }
+            );
+        } catch (initErr) {
+            console.error('Firebase Web SDK init error:', initErr);
+            if (typeof window.__setWebSyncStatus === 'function') {
+                window.__setWebSyncStatus('error', '⚠️ Firebase कनेक्शन प्रारंभ नहीं हो सका • स्थानीय बैकअप सक्रिय');
+            }
+        }
     </script>
     <script>
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

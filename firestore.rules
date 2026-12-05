@@ -71,6 +71,17 @@ service cloud.firestore {
         && isValidTimestamp(data.createdAt);
     }
 
+    function isValidPortalMainState(data) {
+      return data.keys().hasAll(['stateJson', 'version', 'deviceId', 'updatedAt'])
+        && data.keys().hasOnly(['stateJson', 'version', 'deviceId', 'updatedAt'])
+        && isBoundedString(data.stateJson, 2, 950000)
+        && data.version is int
+        && data.version >= 1
+        && data.version <= 9999999999
+        && isBoundedString(data.deviceId, 1, 80)
+        && isValidTimestamp(data.updatedAt);
+    }
+
     function isValidPaymentInfoMap(m) {
       return m is map
         && m.keys().hasOnly(['accountHolder', 'upiId', 'bankName', 'accountNo', 'ifsc', 'branch', 'qrImage'])
@@ -627,6 +638,17 @@ service cloud.firestore {
       allow delete: if isValidId(feeId)
         && isSignedIn()
         && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /portal/{docId} {
+      allow get: if docId == 'mainState';
+      allow list: if false;
+      allow create: if docId == 'mainState'
+        && isValidPortalMainState(incoming());
+      allow update: if docId == 'mainState'
+        && isValidPortalMainState(incoming())
+        && incoming().version >= existing().version;
+      allow delete: if false;
     }
   }
 }
