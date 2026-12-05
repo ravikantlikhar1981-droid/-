@@ -377,6 +377,12 @@ private fun PortalWebScreen(
                                                 "window.__setWebSyncStatus && window.__setWebSyncStatus('live');",
                                                 null
                                             )
+                                        } else {
+                                            val errMsg = JSONObject.quote("⚠️ क्लाउड सेव त्रुटि (${res.exceptionOrNull()?.localizedMessage ?: "network"}) • स्थानीय बैकअप सक्रिय")
+                                            wv.evaluateJavascript(
+                                                "window.__setWebSyncStatus && window.__setWebSyncStatus('error', $errMsg);",
+                                                null
+                                            )
                                         }
                                     }
                                 }

@@ -4211,6 +4211,11 @@
                         <span>थीम (डार्क / लाइट)</span>
                         <span id="pm-theme-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-extrabold">लाइट</span>
                     </button>
+                    <button id="pm-btn-manual-cloud-sync" type="button" onclick="manualSyncCloudNow()"
+                        class="w-full px-3 py-2.5 rounded-xl hover:bg-emerald-50 text-emerald-800 flex items-center justify-between gap-2 text-left transition">
+                        <span>☁️ क्लाउड सिंक अभी करें</span>
+                        <span id="pm-cloud-sync-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">सिंक</span>
+                    </button>
                     <button id="pm-btn-google-signin" type="button" onclick="closeProfileMenu(); signInGoogleCloud()"
                         class="hidden w-full px-3 py-2.5 rounded-xl hover:bg-indigo-50 text-indigo-800 flex items-center justify-between gap-2 text-left transition">
                         <span>Google क्लाउड सिंक जोड़ें</span>
@@ -4798,6 +4803,13 @@
             if (clone.paymentInfo && typeof clone.paymentInfo.qrImage === 'string' && clone.paymentInfo.qrImage.length > 120000) {
                 clone.paymentInfo.qrImage = '';
             }
+            raw = JSON.stringify(clone);
+            if (byteLen(raw) <= MAX_BYTES) return raw;
+            if (Array.isArray(clone.biodata)) {
+                clone.biodata.forEach(b => { if (b) b.photo = ''; });
+            }
+            clone.gallery = [];
+            if (clone.paymentInfo) clone.paymentInfo.qrImage = '';
             return JSON.stringify(clone);
         }
 
@@ -4958,6 +4970,9 @@
             return hasCustomLocalData(appData);
         };
 
+        window.__restWriteMainState = restWriteMainState;
+        window.__restFetchMainState = restFetchMainState;
+
         window.__onCloudMainStateEmpty = function () {
             if (hasCustomLocalData(appData)) {
                 pushDataToAndroidFirestore(true);
@@ -5007,21 +5022,86 @@
             return fetched;
         }
 
+        async function ensureLoggedInDataSyncedToCloud() {
+            if (!appData || !hasCustomLocalData(appData)) return;
+            try {
+                const res = await fetch(FIRESTORE_REST_DOC_URL, { method: 'GET', cache: 'no-store' });
+                if (res.status === 404) {
+                    await restWriteMainState(appData);
+                    return;
+                }
+                if (res.ok) {
+                    const docJson = await res.json();
+                    const fields = (docJson && docJson.fields) || {};
+                    const remoteVer = parseInt((fields.version && (fields.version.integerValue || fields.version.doubleValue)) || '0', 10) || 0;
+                    if (remoteVer > restCloudVersion) restCloudVersion = remoteVer;
+                    const stateStr = fields.stateJson && fields.stateJson.stringValue;
+                    if (typeof stateStr === 'string' && stateStr.length > 1) {
+                        const parsed = JSON.parse(stateStr);
+                        window.__applyWebFirestoreState(parsed);
+                        const remoteUsers = Array.isArray(parsed.users) ? parsed.users : [];
+                        const meMissingOnCloud = currentUser && !remoteUsers.some(u =>
+                            u && ((currentUser.id && u.id === currentUser.id) ||
+                                (currentUser.loginId && u.loginId && String(u.loginId).toLowerCase() === String(currentUser.loginId).toLowerCase()))
+                        );
+                        if (meMissingOnCloud) {
+                            await restWriteMainState(appData);
+                        }
+                    } else {
+                        await restWriteMainState(appData);
+                    }
+                }
+            } catch (err) {
+                console.error('ensureLoggedInDataSyncedToCloud failed:', err);
+            }
+        }
+
+        async function manualSyncCloudNow() {
+            const badge = document.getElementById('pm-cloud-sync-badge');
+            if (badge) badge.textContent = 'सिंक…';
+            showToast('Firebase क्लाउड से सिंक हो रहा है…');
+            try {
+                await restFetchMainState();
+                const ok = await restWriteMainState(appData);
+                pushDataToAndroidFirestore(true);
+                const totalAccounts = Array.isArray(appData && appData.users) ? appData.users.length : 0;
+                if (ok) {
+                    if (badge) badge.textContent = `${totalAccounts} सिंक ✓`;
+                    showToast(`✅ क्लाउड सिंक सफल! (${totalAccounts} खाते सिंक — अब दूसरे फ़ोन पर लॉगिन करें)`);
+                } else {
+                    if (badge) badge.textContent = 'त्रुटि';
+                    showToast('⚠️ क्लाउड सिंक नहीं हो सका — इंटरनेट जांचें और पुनः प्रयास करें');
+                }
+            } catch (err) {
+                if (badge) badge.textContent = 'त्रुटि';
+                showToast('⚠️ क्लाउड सिंक त्रुटि — कृपया इंटरनेट कनेक्शन जांचें');
+            }
+        }
+
         window.__setWebSyncStatus = function (state, detailText) {
             const syncEl = document.getElementById('auth-sync-status');
-            if (!syncEl) return;
+            const badge = document.getElementById('pm-cloud-sync-badge');
+            const totalAccounts = Array.isArray(appData && appData.users) ? appData.users.length : 0;
             if (state === 'live') {
                 isWebCloudLive = true;
-                syncEl.textContent = '☁️ ऑनलाइन क्लाउड सिंक सक्रिय (Firebase Live)';
-                syncEl.className = 'text-[11px] font-semibold text-emerald-700';
+                if (syncEl) {
+                    const countText = totalAccounts > 0 ? ` • ${totalAccounts} खाते` : '';
+                    syncEl.textContent = `☁️ ऑनलाइन क्लाउड सिंक सक्रिय (Firebase Live)${countText}`;
+                    syncEl.className = 'text-[11px] font-semibold text-emerald-700';
+                }
+                if (badge && totalAccounts > 0) {
+                    badge.textContent = `${totalAccounts} ✓`;
+                }
             } else if (state === 'connecting') {
-                if (!isWebCloudLive) {
+                if (syncEl && !isWebCloudLive) {
                     syncEl.textContent = detailText || 'Firebase क्लाउड डेटाबेस से जुड़ रहा है…';
                     syncEl.className = 'text-[11px] font-medium text-slate-500';
                 }
             } else if (state === 'error') {
-                syncEl.textContent = detailText || '⚠️ Firebase क्लाउड सिंक त्रुटि • स्थानीय बैकअप सक्रिय';
-                syncEl.className = 'text-[11px] font-semibold text-rose-600';
+                if (syncEl) {
+                    syncEl.textContent = detailText || '⚠️ Firebase क्लाउड सिंक त्रुटि • स्थानीय बैकअप सक्रिय';
+                    syncEl.className = 'text-[11px] font-semibold text-rose-600';
+                }
             }
         };
 
@@ -5787,6 +5867,9 @@
 
 
             openView('dashboard');
+            if (!isGuestMode && currentUser) {
+                ensureLoggedInDataSyncedToCloud();
+            }
         }
 
         function isDirectoryMember(u) {
@@ -12120,7 +12203,7 @@
     </script>
     <script type="module">
         import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+        import { initializeFirestore, getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
         const FIREBASE_CONFIG = {
             apiKey: 'AIzaSyC1qM2OyWin9HU5TQSBhN-AEU0lPto3rW4',
@@ -12186,6 +12269,13 @@
             if (clone.paymentInfo && typeof clone.paymentInfo.qrImage === 'string' && clone.paymentInfo.qrImage.length > 120000) {
                 clone.paymentInfo.qrImage = '';
             }
+            raw = JSON.stringify(clone);
+            if (utf8ByteLength(raw) <= MAX_STATE_BYTES) return raw;
+            if (Array.isArray(clone.biodata)) {
+                clone.biodata.forEach(b => { if (b) b.photo = ''; });
+            }
+            clone.gallery = [];
+            if (clone.paymentInfo) clone.paymentInfo.qrImage = '';
             return JSON.stringify(clone);
         }
 
@@ -12222,7 +12312,10 @@
 
             try {
                 isWriting = true;
-                await setDoc(mainStateRef, payload);
+                await Promise.race([
+                    setDoc(mainStateRef, payload),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('firestore-write-timeout')), 5000))
+                ]);
                 currentCloudVersion = nextVersion;
                 lastPushedJson = stateJson;
                 if (typeof window.__setWebSyncStatus === 'function') {
@@ -12253,7 +12346,14 @@
                         console.error('Firestore retry write failed:', retryErr);
                     }
                 }
-                console.error('Firestore live write failed:', err);
+                console.error('Firestore SDK write failed, trying REST fallback:', err);
+                if (typeof window.__restWriteMainState === 'function') {
+                    const restOk = await window.__restWriteMainState(dataObj);
+                    if (restOk) {
+                        lastPushedJson = stateJson;
+                        return true;
+                    }
+                }
                 if (typeof window.__setWebSyncStatus === 'function') {
                     window.__setWebSyncStatus('error', `⚠️ क्लाउड सेव त्रुटि (${err && err.code ? err.code : 'network'}) • स्थानीय बैकअप सक्रिय`);
                 }
@@ -12337,7 +12437,11 @@
 
         try {
             const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
-            db = getFirestore(app, NAMED_DATABASE_ID);
+            try {
+                db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true }, NAMED_DATABASE_ID);
+            } catch (alreadyInitErr) {
+                db = getFirestore(app, NAMED_DATABASE_ID);
+            }
             mainStateRef = doc(db, 'portal', 'mainState');
 
             if (typeof window.__setWebSyncStatus === 'function') {
