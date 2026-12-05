@@ -339,6 +339,34 @@
             border-color: #C2410C !important;
         }
 
+        /* Fixed Summary / Search Header + Scrollable List Subpages */
+        .subpage-fixed-layout:not(.hidden) {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            height: calc(100dvh - 128px);
+            overflow: hidden;
+        }
+        .subpage-scroll-list {
+            flex: 1 1 0%;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+        body.dark-theme .subpage-calm-header {
+            background-color: #1E293B !important;
+            border-color: #334155 !important;
+            color: #F8FAFC !important;
+        }
+        body.dark-theme .subpage-calm-header h2,
+        body.dark-theme .subpage-calm-header h3 {
+            color: #F8FAFC !important;
+        }
+        body.dark-theme .subpage-calm-header p {
+            color: #CBD5E1 !important;
+        }
+
         /* Dark Theme Support */
         body.dark-theme {
             background-color: #090E1A !important;
@@ -994,7 +1022,7 @@
         <div id="screen-main" class="hidden flex-1 flex flex-col min-h-dvh sm:min-h-[850px]">
 
             <!-- STICKY FLOATING YELLOW-ORANGE GRADIENT TOP HEADER (MERGED WELCOME STRIP) -->
-            <div id="sticky-header-wrap" class="sticky top-0 z-30 bg-[#F3F5FA] px-3 pt-2.5 pb-1 shrink-0">
+            <div id="sticky-header-wrap" class="sticky top-0 z-30 bg-[#F3F5FA] px-3 pt-2.5 pb-2.5 shrink-0">
             <header class="app-header-gradient px-3.5 py-3 text-white">
                 <div class="relative flex items-center justify-between min-h-[46px]">
                     <!-- Left Slot: Left Hamburger Menu (≡) on Dashboard / Dynamic Back Button on Inner Views -->
@@ -1019,7 +1047,7 @@
                     <!-- Center Slot: Centered Organization Name / Page Title & Badge -->
                     <div class="flex-1 min-w-0 text-center px-1">
                         <h1 id="header-title" class="text-[12px] sm:text-[14.5px] font-extrabold tracking-tight leading-snug text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]">युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</h1>
-                        <div class="flex items-center justify-center flex-wrap gap-1.5 mt-1">
+                        <div id="header-subtitle-row" class="flex items-center justify-center flex-wrap gap-1.5 mt-1">
                             <p id="header-subtitle" class="text-[10.5px] font-semibold text-amber-50 leading-tight"></p>
                             <span id="header-role-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0"></span>
                         </div>
@@ -1072,7 +1100,7 @@
             </div>
 
             <!-- MAIN SCROLLABLE BODY -->
-            <main id="main-content" class="flex-1 p-4 space-y-4 pb-8">
+            <main id="main-content" class="flex-1 px-4 pt-2 pb-8 space-y-4">
 
                 <!-- ==================== VIEW 1: मुख्य डैशबोर्ड ==================== -->
                 <section id="view-dashboard" class="space-y-4 view-enter">
@@ -1545,13 +1573,13 @@
                 <section id="view-accounts" class="hidden space-y-3.5 view-enter">
 
                     <!-- TOP विवरण BOX WITH [ 26-27 ▾ ] YEAR SELECTOR -->
-                    <div class="bg-white rounded-2xl border-2 border-orange-200 shadow-sm overflow-hidden">
-                        <div class="banner-light-orange text-white px-4 py-3 flex items-center justify-between gap-2 rounded-none border-x-0 border-t-0">
-                            <h3 class="text-sm font-extrabold tracking-wide text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">विवरण</h3>
+                    <div class="bg-white rounded-2xl border border-orange-200 shadow-sm overflow-hidden">
+                        <div class="subpage-calm-header bg-orange-50/90 border-b border-orange-200 text-orange-950 px-4 py-3 flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-extrabold tracking-wide text-orange-950">विवरण</h3>
                             <div class="flex items-center">
                                 <label id="btn-mobile-cal-picker" for="acc-mobile-cal-input" title="मोबाइल कैलेंडर से वर्ष चुनें"
-                                    class="cursor-pointer px-2.5 py-1 rounded-lg bg-black/15 hover:bg-black/25 border border-white/25 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 shrink-0 transition">
-                                    <svg class="w-3.5 h-3.5 text-amber-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    class="cursor-pointer px-2.5 py-1 rounded-lg bg-white hover:bg-orange-100/80 border border-orange-300 text-orange-950 text-xs font-extrabold shadow-xs flex items-center gap-1.5 shrink-0 transition">
+                                    <svg class="w-3.5 h-3.5 text-[#EA580C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                                         <line x1="16" y1="2" x2="16" y2="6"></line>
                                         <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -1864,25 +1892,9 @@
                 </section>
 
                 <!-- ==================== VIEW 4: सदस्य निर्देशिका एवं वेरिफिकेशन (ADMIN) ==================== -->
-                <section id="view-members" class="hidden space-y-3.5 view-enter">
-                    <!-- Admin-only Real-Time Pending Password Reset Requests Section -->
-                    <div id="pending-reset-section" class="hidden bg-orange-50 border-2 border-orange-300 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-xs font-extrabold text-orange-950 flex items-center gap-1.5">
-                                <span>लंबित पासवर्ड रीसेट अनुरोध</span>
-                            </h3>
-                            <span id="pending-reset-section-count" class="px-2 py-0.5 rounded-full bg-[#EA580C] text-white text-[10px] font-extrabold">0</span>
-                        </div>
-                        <div id="pending-reset-list" class="space-y-2.5"></div>
-                    </div>
-
-                    <!-- Admin-only Pending Membership Fee Verification Section -->
-                    <div id="pending-members-section" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-2.5">
-                        <h3 class="text-xs font-extrabold text-amber-950">लंबित सदस्यता शुल्क वेरिफिकेशन (ID व पासवर्ड जारी करें)</h3>
-                        <div id="pending-members-list" class="space-y-2.5"></div>
-                    </div>
-
-                    <div class="flex items-center gap-2">
+                <section id="view-members" class="hidden subpage-fixed-layout view-enter">
+                    <!-- Pinned Search Bar & Add Member Button -->
+                    <div class="flex items-center gap-2 shrink-0">
                         <input id="member-search" type="text" oninput="renderMembers()" placeholder="S.N., नाम, लॉगिन ID, मोबाइल या मोहल्ला खोजें..."
                             class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-[#1E3A8A]">
                         <button id="btn-add-member" type="button" onclick="openAddMemberModal()"
@@ -1890,15 +1902,37 @@
                             + सदस्य जोड़ें
                         </button>
                     </div>
-                    <!-- Pending Member Fee Payments Verification Box (Shown only when pending fees exist) -->
-                    <div id="members-pending-fees-section" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-xs font-extrabold text-emerald-950">लंबित सदस्य शुल्क भुगतान (वेरिफिकेशन हेतु)</h3>
-                            <span id="afn-pending-count" class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10.5px] font-extrabold">0 लंबित</span>
+
+                    <!-- Scrollable Members & Pending Verification Area -->
+                    <div class="subpage-scroll-list space-y-3 pb-4">
+                        <!-- Admin-only Real-Time Pending Password Reset Requests Section -->
+                        <div id="pending-reset-section" class="hidden bg-orange-50 border-2 border-orange-300 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-xs font-extrabold text-orange-950 flex items-center gap-1.5">
+                                    <span>लंबित पासवर्ड रीसेट अनुरोध</span>
+                                </h3>
+                                <span id="pending-reset-section-count" class="px-2 py-0.5 rounded-full bg-[#EA580C] text-white text-[10px] font-extrabold">0</span>
+                            </div>
+                            <div id="pending-reset-list" class="space-y-2.5"></div>
                         </div>
-                        <div id="admin-pending-fees-list" class="space-y-2.5"></div>
+
+                        <!-- Admin-only Pending Membership Fee Verification Section -->
+                        <div id="pending-members-section" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-2.5">
+                            <h3 class="text-xs font-extrabold text-amber-950">लंबित सदस्यता शुल्क वेरिफिकेशन (ID व पासवर्ड जारी करें)</h3>
+                            <div id="pending-members-list" class="space-y-2.5"></div>
+                        </div>
+
+                        <!-- Pending Member Fee Payments Verification Box (Shown only when pending fees exist) -->
+                        <div id="members-pending-fees-section" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-xs font-extrabold text-emerald-950">लंबित सदस्य शुल्क भुगतान (वेरिफिकेशन हेतु)</h3>
+                                <span id="afn-pending-count" class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10.5px] font-extrabold">0 लंबित</span>
+                            </div>
+                            <div id="admin-pending-fees-list" class="space-y-2.5"></div>
+                        </div>
+
+                        <div id="members-list" class="space-y-2.5"></div>
                     </div>
-                    <div id="members-list" class="space-y-2.5"></div>
                 </section>
 
                 <!-- ==================== VIEW 5: विवाह पंजीकरण (गोपनीयता + संपर्क अनुमति + फ़ोटो) ==================== -->
@@ -1970,25 +2004,25 @@
                 </section>
 
                 <!-- ==================== VIEW 6: सूचना एवं कार्यक्रम ==================== -->
-                <section id="view-notices" class="hidden space-y-3.5 view-enter">
-                    <div class="flex items-center justify-between">
+                <section id="view-notices" class="hidden subpage-fixed-layout view-enter">
+                    <div class="flex items-center justify-between gap-2 shrink-0">
                         <p class="text-xs font-bold text-slate-600">समिति की नवीनतम घोषणाएँ एवं बैठकें</p>
                         <button id="btn-add-notice" type="button" onclick="openModal('modal-notice')"
-                            class="hidden px-3.5 py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm">
+                            class="hidden px-3.5 py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm shrink-0">
                             + नई सूचना
                         </button>
                     </div>
-                    <div id="notices-list" class="space-y-3"></div>
+                    <div id="notices-list" class="subpage-scroll-list space-y-3 pb-4"></div>
                 </section>
 
                 <!-- ==================== VIEW 7: पदाधिकारी एवं समिति ==================== -->
-                <section id="view-committee" class="hidden space-y-3.5 view-enter">
-                    <div class="banner-light-orange text-white rounded-2xl p-4 shadow-md space-y-1.5">
-                        <h2 class="text-base font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]">युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</h2>
-                        <p class="text-xs font-semibold text-amber-50">मुख्य कार्यालय: <span id="committee-office-address">कोस्टा समाज धर्मशाला, बड़ा बाज़ार, झांसी - 284002 (उ.प्र.)</span></p>
-                        <p class="inline-block px-3 py-0.5 rounded-full bg-black/15 border border-white/25 text-[11px] text-white font-extrabold tracking-wide">रजिस्ट्रेशन संख्या - JHA/04043/2025-26</p>
+                <section id="view-committee" class="hidden subpage-fixed-layout view-enter">
+                    <div class="subpage-calm-header bg-white border border-orange-200 rounded-2xl p-4 shadow-sm space-y-1.5 shrink-0">
+                        <h2 class="text-sm font-extrabold text-orange-950">युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</h2>
+                        <p class="text-xs font-semibold text-slate-600">मुख्य कार्यालय: <span id="committee-office-address">कोस्टा समाज धर्मशाला, बड़ा बाज़ार, झांसी - 284002 (उ.प्र.)</span></p>
+                        <p class="inline-block px-3 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-[11px] text-[#C2410C] font-extrabold tracking-wide">रजिस्ट्रेशन संख्या - JHA/04043/2025-26</p>
                     </div>
-                    <div id="committee-list" class="space-y-2.5"></div>
+                    <div id="committee-list" class="subpage-scroll-list space-y-2.5 pb-4"></div>
                 </section>
 
                 <!-- ==================== VIEW 9: सदस्यता शुल्क एवं आवेदन (PUBLIC SERVICE #3) ==================== -->
@@ -2137,14 +2171,14 @@
 
                 <!-- ==================== VIEW 10: वार्षिक सदस्यता शुल्क ट्रैकर (जमा बनाम बकाया) ==================== -->
                 <section id="view-fee-tracker" class="hidden space-y-3.5 view-enter">
-                    <div class="bg-white rounded-2xl border-2 border-orange-200 shadow-sm overflow-hidden">
-                        <div class="banner-light-orange text-white px-4 py-3 flex items-center justify-between gap-2 rounded-none border-x-0 border-t-0">
+                    <div class="bg-white rounded-2xl border border-orange-200 shadow-sm overflow-hidden">
+                        <div class="subpage-calm-header bg-orange-50/90 border-b border-orange-200 text-orange-950 px-4 py-3 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <h3 class="text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">वार्षिक सदस्यता शुल्क ट्रैकर</h3>
-                                <p id="ft-mode-badge" class="text-[10.5px] font-semibold text-amber-50">जमा बनाम बकाया सूची</p>
+                                <h3 class="text-sm font-extrabold text-orange-950">वार्षिक सदस्यता शुल्क ट्रैकर</h3>
+                                <p id="ft-mode-badge" class="text-[10.5px] font-semibold text-orange-800/80">जमा बनाम बकाया सूची</p>
                             </div>
                             <select id="ft-year-select" onchange="onFeeTrackerYearChange(this.value)"
-                                class="px-2.5 py-1.5 rounded-lg bg-black/20 border border-white/30 text-white text-xs font-extrabold outline-none cursor-pointer">
+                                class="px-2.5 py-1.5 rounded-lg bg-white border border-orange-300 text-orange-950 text-xs font-extrabold outline-none cursor-pointer">
                             </select>
                         </div>
 
@@ -2180,17 +2214,17 @@
                 </section>
 
                 <!-- ==================== VIEW 11: मेरा सदस्यता शुल्क विवरण (MEMBER ONLY) ==================== -->
-                <section id="view-my-fees" class="hidden space-y-3.5 view-enter">
-                    <div class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm overflow-hidden">
-                        <div class="banner-light-orange text-white px-4 py-3 flex items-center justify-between gap-2 rounded-none border-x-0 border-t-0">
+                <section id="view-my-fees" class="hidden subpage-fixed-layout view-enter">
+                    <div class="bg-white rounded-2xl border border-orange-200 shadow-sm overflow-hidden shrink-0">
+                        <div class="subpage-calm-header bg-orange-50/90 border-b border-orange-200 text-orange-950 px-4 py-3 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <h3 class="text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">मेरा सदस्यता शुल्क विवरण</h3>
-                                <p id="my-fees-member-meta" class="text-[10.5px] font-semibold text-amber-50 truncate"></p>
+                                <h3 class="text-sm font-extrabold text-orange-950">मेरा सदस्यता शुल्क सारांश</h3>
+                                <p id="my-fees-member-meta" class="text-[10.5px] font-semibold text-orange-800/80 truncate"></p>
                             </div>
-                            <span id="my-fees-count-badge" class="px-2.5 py-1 rounded-lg bg-black/20 border border-white/25 text-white text-[11px] font-extrabold shrink-0">0 रसीद</span>
+                            <span id="my-fees-count-badge" class="px-2.5 py-1 rounded-lg bg-white border border-orange-200 text-[#C2410C] text-[11px] font-extrabold shrink-0">0 रसीद</span>
                         </div>
-                        <div class="p-4 space-y-3">
-                            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-center">
+                        <div class="p-3.5 space-y-2.5">
+                            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center">
                                 <p class="text-[11px] font-extrabold text-emerald-800">मेरा कुल जमा शुल्क / सहयोग</p>
                                 <p id="my-fees-total-amount" class="text-2xl font-mono font-extrabold text-emerald-950 mt-0.5">₹0</p>
                             </div>
@@ -2207,40 +2241,40 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between px-0.5">
+                    <div class="flex items-center justify-between px-0.5 shrink-0">
                         <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">मेरे जमा शुल्क का इतिहास</h3>
                     </div>
 
-                    <div id="my-fees-list" class="space-y-2.5"></div>
+                    <div id="my-fees-list" class="subpage-scroll-list space-y-2.5 pb-4"></div>
                 </section>
 
                 <!-- ==================== VIEW 12: गैलरी (कार्यक्रम फ़ोटो) ==================== -->
-                <section id="view-gallery" class="hidden space-y-3.5 view-enter">
-                    <div class="bg-white rounded-2xl border-2 border-purple-200 shadow-sm overflow-hidden">
-                        <div class="banner-light-orange text-white px-4 py-3 flex items-center justify-between gap-2 rounded-none border-x-0 border-t-0">
+                <section id="view-gallery" class="hidden subpage-fixed-layout view-enter">
+                    <div class="bg-white rounded-2xl border border-orange-200 shadow-sm overflow-hidden shrink-0">
+                        <div class="subpage-calm-header bg-orange-50/90 text-orange-950 px-4 py-3 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <h3 class="text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">समिति कार्यक्रम गैलरी</h3>
-                                <p id="gallery-count-subtitle" class="text-[10.5px] font-semibold text-amber-50">कुल 0 फ़ोटो उपलब्ध</p>
+                                <h3 class="text-sm font-extrabold text-orange-950">समिति कार्यक्रम गैलरी</h3>
+                                <p id="gallery-count-subtitle" class="text-[10.5px] font-semibold text-orange-800/80">कुल 0 फ़ोटो उपलब्ध</p>
                             </div>
                             <button id="btn-gallery-upload" type="button" onclick="openGalleryUploadModal()"
-                                class="hidden px-3 py-1.5 rounded-xl bg-white text-[#C2410C] text-[11px] font-extrabold shadow-sm shrink-0 hover:bg-orange-50 transition">
+                                class="hidden px-3 py-1.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-[11px] font-extrabold shadow-sm shrink-0 transition">
                                 + फ़ोटो अपलोड करें
                             </button>
                         </div>
                     </div>
 
-                    <div id="gallery-grid" class="grid grid-cols-2 gap-3"></div>
+                    <div id="gallery-grid" class="subpage-scroll-list grid grid-cols-2 gap-3 content-start pb-4"></div>
                 </section>
 
                 <!-- ==================== VIEW 13: एडमिन शुल्क जमा नोटिफिकेशन एवं लंबित सत्यापन ==================== -->
                 <section id="view-admin-fee-notify" class="hidden space-y-3.5 view-enter">
-                    <div class="bg-white rounded-2xl border-2 border-orange-200 shadow-sm overflow-hidden">
-                        <div class="banner-light-orange text-white px-4 py-3 flex items-center justify-between gap-2 rounded-none border-x-0 border-t-0">
+                    <div class="bg-white rounded-2xl border border-orange-200 shadow-sm overflow-hidden">
+                        <div class="subpage-calm-header bg-orange-50/90 border-b border-orange-200 text-orange-950 px-4 py-3 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <h3 class="text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">सदस्य शुल्क जमा नोटिफिकेशन</h3>
-                                <p id="afn-opened-info" class="text-[10.5px] font-semibold text-amber-50">अभी बंद है</p>
+                                <h3 class="text-sm font-extrabold text-orange-950">सदस्य शुल्क जमा नोटिफिकेशन</h3>
+                                <p id="afn-opened-info" class="text-[10.5px] font-semibold text-orange-800/80">अभी बंद है</p>
                             </div>
-                            <span id="afn-status-pill" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white/25 text-white shrink-0">बंद है</span>
+                            <span id="afn-status-pill" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-slate-200 text-slate-700 shrink-0">बंद है</span>
                         </div>
 
                         <div class="p-4 space-y-3.5">
@@ -2301,13 +2335,13 @@
                     <!-- Open Payment Panel -->
                     <div id="mfp-open-panel" class="hidden space-y-3.5">
                         <!-- Treasurer Notification Card -->
-                        <div class="bg-white rounded-2xl border-2 border-emerald-300 shadow-sm overflow-hidden">
-                            <div class="banner-light-orange text-white px-4 py-3 flex items-center justify-between gap-2 rounded-none border-x-0 border-t-0">
+                        <div class="bg-white rounded-2xl border border-orange-200 shadow-sm overflow-hidden">
+                            <div class="subpage-calm-header bg-orange-50/90 border-b border-orange-200 text-orange-950 px-4 py-3 flex items-center justify-between gap-2">
                                 <div class="min-w-0">
-                                    <h3 class="text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">समिति शुल्क जमा सूचना</h3>
-                                    <p id="mfp-opened-date" class="text-[10.5px] font-semibold text-amber-50"></p>
+                                    <h3 class="text-sm font-extrabold text-orange-950">समिति शुल्क जमा सूचना</h3>
+                                    <p id="mfp-opened-date" class="text-[10.5px] font-semibold text-orange-800/80"></p>
                                 </div>
-                                <span id="mfp-fixed-amount-pill" class="px-2.5 py-1 rounded-full bg-white text-[#C2410C] text-xs font-mono font-extrabold shadow-sm shrink-0">₹500</span>
+                                <span id="mfp-fixed-amount-pill" class="px-2.5 py-1 rounded-full bg-white border border-orange-200 text-[#C2410C] text-xs font-mono font-extrabold shadow-xs shrink-0">₹500</span>
                             </div>
                             <div class="p-4 space-y-3">
                                 <p id="mfp-notice-text" class="text-xs font-semibold text-slate-700 leading-relaxed bg-emerald-50 border border-emerald-200 rounded-xl p-3"></p>
@@ -5516,6 +5550,7 @@
             const editTabBtn = document.getElementById('btn-header-edit-tab');
             const delTabBtn = document.getElementById('btn-header-delete-tab');
             const headerTitle = document.getElementById('header-title');
+            const headerSubRow = document.getElementById('header-subtitle-row');
             const headerSub = document.getElementById('header-subtitle');
             const roleBadge = document.getElementById('header-role-badge');
 
@@ -5526,7 +5561,10 @@
                 backBtn.classList.add('hidden');
                 if (drawerBtn) drawerBtn.classList.toggle('hidden', isGuestMode || !currentUser);
                 if (welcomeStrip) welcomeStrip.classList.toggle('hidden', isGuestMode || !currentUser);
+                headerTitle.className = 'text-[12px] sm:text-[14.5px] font-extrabold tracking-tight leading-snug text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]';
                 headerTitle.textContent = 'युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)';
+                if (headerSubRow) headerSubRow.classList.remove('hidden');
+                headerSub.classList.remove('hidden');
                 headerSub.textContent = 'रजि. सं. JHA/04043/2025-26';
                 roleBadge.classList.remove('hidden');
                 if (isMasterAdmin()) {
@@ -5550,40 +5588,41 @@
                 backBtn.classList.remove('hidden');
                 if (drawerBtn) drawerBtn.classList.add('hidden');
                 if (welcomeStrip) welcomeStrip.classList.add('hidden');
+                headerTitle.className = 'text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]';
+                headerSub.classList.add('hidden');
+                headerSub.textContent = '';
                 roleBadge.classList.toggle('hidden', !isGuestMode);
+                if (headerSubRow) headerSubRow.classList.toggle('hidden', !isGuestMode);
                 if (isGuestMode) {
                     roleBadge.textContent = 'सार्वजनिक सेवा';
                     roleBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 bg-white/20 text-white';
                 }
 
-                const verifiedMemberCount = (appData.users || []).filter(isDirectoryMember).length;
                 const meta = {
-                    accounts: ['आय - व्यय', 'वार्षिक कोष विवरण, शुल्क, सहयोग, व्यय व बैंक'],
-                    students: ['छात्र छात्रा रजिस्ट्रेशन', `वार्षिक छात्र पंजीकरण • सत्र ${appData.studentWindow.session}`],
-                    members: ['सदस्य शुल्क भुगतान सत्यापन', `कुल ${verifiedMemberCount} सत्यापित सदस्य`],
-                    matrimony: ['वैवाहिक पंजीयन', 'गोपनीयता सुरक्षित वैवाहिक परिचय पोर्टल'],
-                    notices: ['आवश्यक सूचना', 'समिति की आधिकारिक घोषणाएँ'],
-                    committee: ['संगठन के पदाधिकारी', 'कार्यकारिणी संपर्क विवरण'],
-                    membership: ['सदस्यता के लिए आवेदन करें', 'ऑनलाइन शुल्क जमा कर संगठन के सदस्य बनें'],
-                    'fee-tracker': ['शुल्क ट्रैकर (जमा / बकाया)', `वार्षिक सदस्यता शुल्क स्थिति • वर्ष ${feeTrackerYear}`],
-                    'my-fees': ['मेरा सदस्यता शुल्क विवरण', 'मेरे द्वारा जमा शुल्क व सहयोग का पूरा विवरण'],
-                    gallery: ['गैलरी', 'समिति के कार्यक्रमों एवं आयोजनों की फ़ोटो'],
-                    'admin-fee-notify': ['सदस्यता शुल्क/ सहयोग सूचना (On/Off)', 'सदस्य शुल्क एवं सहयोग नोटिफिकेशन नियंत्रण'],
-                    'member-fee-pay': ['शुल्क जमा', 'समिति का वार्षिक सदस्यता शुल्क एवं सहयोग जमा करें']
+                    accounts: 'समिति का आय - व्यय',
+                    students: 'छात्र छात्रा रजिस्ट्रेशन',
+                    members: 'सदस्य विवरण',
+                    matrimony: 'वैवाहिक पंजीयन',
+                    notices: 'आवश्यक सूचना',
+                    committee: 'संगठन के पदाधिकारी',
+                    membership: 'सदस्यता के लिए आवेदन करें',
+                    'fee-tracker': 'शुल्क ट्रैकर (जमा / बकाया)',
+                    'my-fees': 'सदस्यता शुल्क एवं सहयोग विवरण',
+                    gallery: 'समिति गैलरी',
+                    'admin-fee-notify': 'सदस्यता शुल्क/ सहयोग सूचना (On/Off)',
+                    'member-fee-pay': 'शुल्क जमा'
                 };
                 if (viewName === 'custom-tab') {
                     const tab = appData.customTabs.find(t => t.id === customId);
                     if (!tab) return openView('dashboard', null, true);
                     headerTitle.textContent = tab.title;
-                    headerSub.textContent = tab.subtitle;
                     if (isAdmin()) {
                         editTabBtn.classList.remove('hidden');
                         delTabBtn.classList.remove('hidden');
                     }
                     renderCustomTabView(tab);
                 } else {
-                    headerTitle.textContent = meta[viewName][0];
-                    headerSub.textContent = meta[viewName][1];
+                    headerTitle.textContent = meta[viewName] || '';
                     if (viewName === 'accounts') renderAccounts();
                     if (viewName === 'students') renderStudentsView();
                     if (viewName === 'members') renderMembers();
@@ -5598,13 +5637,22 @@
                     if (viewName === 'member-fee-pay') renderMemberFeePayView();
                 }
             }
+
             const mainContentEl = document.getElementById('main-content');
-            if (mainContentEl) mainContentEl.scrollTop = 0;
-            try {
-                window.scrollTo({ top: 0, behavior: 'instant' });
-            } catch (e) {
-                window.scrollTo(0, 0);
+            const isFixedLayoutView = !!(targetViewEl && targetViewEl.classList.contains('subpage-fixed-layout'));
+            if (mainContentEl) {
+                mainContentEl.classList.toggle('pb-2', isFixedLayoutView);
+                mainContentEl.classList.toggle('pb-8', !isFixedLayoutView);
+                mainContentEl.scrollTop = 0;
             }
+            if (targetViewEl) {
+                targetViewEl.querySelectorAll('.subpage-scroll-list').forEach(el => {
+                    el.scrollTop = 0;
+                });
+            }
+            if (document.documentElement) document.documentElement.scrollTop = 0;
+            if (document.body) document.body.scrollTop = 0;
+            window.scrollTo(0, 0);
         }
 
         function handleHeaderBack(fromHistory = false) {
@@ -11285,7 +11333,7 @@
                 if (openedInfoEl) openedInfoEl.textContent = 'अभी बंद है — चालू करने पर सभी सदस्यों को "शुल्क जमा" सक्रिय दिखेगा';
                 if (statusPillEl) {
                     statusPillEl.textContent = 'बंद है';
-                    statusPillEl.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-white/25 text-white shrink-0';
+                    statusPillEl.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-slate-200 text-slate-700 shrink-0';
                 }
                 if (toggleBtn) {
                     toggleBtn.textContent = 'शुल्क नोटिफिकेशन चालू करें (ON) ✓';
