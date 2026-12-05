@@ -1271,22 +1271,23 @@
                                 </svg>
                             </button>
 
-                            <!-- 3. सदस्य विवरण -->
+                            <!-- 3. सदस्य विवरण / शुल्क भुगतान -->
                             <button id="card-members" type="button" onclick="openView('members')" class="dashboard-card w-full text-left flex items-center justify-between gap-3 min-h-[72px]">
                                 <div class="flex items-center gap-3.5 min-w-0">
                                     <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
                                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                             <circle cx="9" cy="7" r="4"></circle>
+                                            <polyline points="16 11 18 13 22 9"></polyline>
                                         </svg>
                                     </div>
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-1.5 flex-wrap">
-                                            <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">सदस्य विवरण</h3>
+                                            <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">सदस्य विवरण / शुल्क भुगतान</h3>
                                             <span id="admin-fee-pending-badge" class="hidden px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-600 text-white">0 लंबित</span>
                                             <span id="card-members-reset-badge" class="hidden px-1.5 py-0.5 rounded-full bg-[#EA580C] text-white text-[9.5px] font-extrabold leading-none">0</span>
                                         </div>
-                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">S.N., सदस्य सूची, शुल्क स्थिति व पासवर्ड रीसेट</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">सभी सदस्य, लाइव शुल्क स्थिति (जमा / बकाया) व रसीद</p>
                                     </div>
                                 </div>
                                 <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1628,7 +1629,7 @@
                         </div>
 
                         <!-- Bottom Bar: WhatsApp Share + Print PDF (Admin Only) -->
-                        <div id="acc-ledger-actions-bar" class="hidden bg-slate-50 px-3.5 py-2.5 border-t border-slate-200 space-y-2">
+                        <div id="acc-ledger-actions-bar" class="hidden bg-slate-50 px-3.5 py-2.5 border-t border-slate-200">
                             <div class="flex gap-2">
                                 <button type="button" onclick="shareAnnualLedgerWhatsApp()"
                                     class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition">
@@ -1639,17 +1640,6 @@
                                     प्रिंट / PDF
                                 </button>
                             </div>
-                            <button id="btn-acc-fee-tracker" type="button" onclick="openFeeTracker('accounts')"
-                                class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold flex items-center justify-between gap-2 transition">
-                                <span class="flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-[#EA580C] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M9 11l3 3L22 4"></path>
-                                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                                    </svg>
-                                    <span>शुल्क ट्रैकर (जमा / बकाया)</span>
-                                </span>
-                                <span class="text-[10.5px] text-[#C2410C] font-extrabold">खोलें →</span>
-                            </button>
                         </div>
                     </div>
 
@@ -1944,29 +1934,61 @@
                     </div>
                 </section>
 
-                <!-- ==================== VIEW 4: सदस्य निर्देशिका एवं वेरिफिकेशन (ADMIN) ==================== -->
+                <!-- ==================== VIEW 4: एकीकृत सदस्य विवरण / शुल्क भुगतान (ADMIN) ==================== -->
                 <section id="view-members" class="hidden subpage-fixed-layout view-enter">
-                    <!-- Pinned Search Bar & Add Member Button -->
-                    <div class="flex items-center gap-2 shrink-0">
-                        <input id="member-search" type="text" oninput="renderMembers()" placeholder="S.N., नाम, लॉगिन ID, मोबाइल या मोहल्ला खोजें..."
-                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-[#1E3A8A]">
-                        <button id="btn-add-member" type="button" onclick="openAddMemberModal()"
-                            class="hidden px-3.5 py-2.5 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm shrink-0">
-                            + सदस्य जोड़ें
-                        </button>
+                    <!-- FIXED TOP PANEL: 3 SUMMARY CARDS + YEAR SELECTOR + 3 FILTERS + SEARCH -->
+                    <div class="shrink-0 space-y-2">
+                        <div class="bg-white rounded-2xl border border-orange-200 shadow-sm overflow-hidden">
+                            <div class="subpage-calm-header bg-orange-50/90 border-b border-orange-200 text-orange-950 px-3 py-2 flex items-center justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <p id="members-fee-mode-badge" class="text-[11px] font-extrabold text-orange-900 truncate">वार्षिक सदस्यता शुल्क स्थिति</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <select id="members-year-select" onchange="onMembersFeeYearChange(this.value)"
+                                        class="px-2 py-1 rounded-lg bg-white border border-orange-300 text-orange-950 text-xs font-extrabold outline-none cursor-pointer">
+                                    </select>
+                                    <button id="btn-add-member" type="button" onclick="openAddMemberModal()"
+                                        class="hidden px-2.5 py-1 rounded-lg brand-gradient text-white text-[11px] font-extrabold shadow-xs shrink-0">
+                                        + सदस्य
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 3 Summary Cards -->
+                            <div class="p-2.5 grid grid-cols-3 gap-2">
+                                <div class="rounded-xl bg-indigo-50 border border-indigo-200 py-2 px-1.5 text-center">
+                                    <p class="text-[10px] font-extrabold text-indigo-800">कुल सदस्य</p>
+                                    <p id="members-stat-total" class="text-base font-mono font-extrabold text-indigo-950 mt-0.5">0</p>
+                                </div>
+                                <div class="rounded-xl bg-emerald-50 border border-emerald-200 py-2 px-1.5 text-center">
+                                    <p class="text-[10px] font-extrabold text-emerald-800">शुल्क जमा ✓</p>
+                                    <p id="members-stat-paid" class="text-base font-mono font-extrabold text-emerald-900 mt-0.5">0</p>
+                                </div>
+                                <div class="rounded-xl bg-rose-50 border border-rose-200 py-2 px-1.5 text-center">
+                                    <p class="text-[10px] font-extrabold text-rose-800">शुल्क बकाया ⏳</p>
+                                    <p id="members-stat-due" class="text-base font-mono font-extrabold text-rose-900 mt-0.5">0</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3 Filter Buttons -->
+                        <div class="grid grid-cols-3 bg-white rounded-xl p-1 border border-slate-200 shadow-sm text-xs font-extrabold gap-1">
+                            <button id="members-filter-all" type="button" onclick="setMembersFeeFilter('all')" class="py-1.5 rounded-lg brand-gradient text-white transition shadow-xs">सभी</button>
+                            <button id="members-filter-paid" type="button" onclick="setMembersFeeFilter('paid')" class="py-1.5 rounded-lg text-slate-600 transition">जमा ✓</button>
+                            <button id="members-filter-due" type="button" onclick="setMembersFeeFilter('due')" class="py-1.5 rounded-lg text-slate-600 transition">बकाया ⏳</button>
+                        </div>
+
+                        <!-- Search Box -->
+                        <input id="member-search" type="text" oninput="renderMembers()" placeholder="S.N., सदस्य का नाम, पद, ID या मोबाइल खोजें..."
+                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-[#EA580C]">
                     </div>
 
-                    <!-- Scrollable Members & Pending Verification Area -->
-                    <div class="subpage-scroll-list space-y-3 pb-4">
-                        <!-- Admin-only Real-Time Pending Password Reset Requests Section -->
-                        <div id="pending-reset-section" class="hidden bg-orange-50 border-2 border-orange-300 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="text-xs font-extrabold text-orange-950 flex items-center gap-1.5">
-                                    <span>लंबित पासवर्ड रीसेट अनुरोध</span>
-                                </h3>
-                                <span id="pending-reset-section-count" class="px-2 py-0.5 rounded-full bg-[#EA580C] text-white text-[10px] font-extrabold">0</span>
-                            </div>
-                            <div id="pending-reset-list" class="space-y-2.5"></div>
+                    <!-- SCROLLABLE MEMBERS & PENDING VERIFICATION AREA -->
+                    <div class="subpage-scroll-list space-y-2.5 pb-4">
+                        <!-- Hidden legacy reset container (password reset is Support-only) -->
+                        <div id="pending-reset-section" class="hidden">
+                            <span id="pending-reset-section-count" class="hidden">0</span>
+                            <div id="pending-reset-list"></div>
                         </div>
 
                         <!-- Admin-only Pending Membership Fee Verification Section -->
@@ -5936,6 +5958,14 @@
             return u.role === 'member' && String(u.loginId || '').trim().toUpperCase() !== 'NYKSS-MASTER';
         }
 
+        function isUnifiedDirectoryMember(u) {
+            if (!u) return false;
+            const role = String(u.role || 'member').trim().toLowerCase();
+            const lid = String(u.loginId || '').trim().toUpperCase();
+            if (role === 'master' || role === 'support' || lid === 'NYKSS-MASTER') return false;
+            return true;
+        }
+
         function getMemberBadgeInfo(u) {
             if (!u) return { label: 'सदस्य', classes: 'bg-indigo-50 text-indigo-800 border border-indigo-100' };
             const customPost = String(u.designation || u.post || '').trim();
@@ -6154,12 +6184,12 @@
                     'accounts-entry': 'प्राप्त/व्यय विवरण दर्ज करें',
                     'accounts-ledger': 'प्राप्त/व्यय विवरण देखें',
                     students: 'छात्र छात्रा रजिस्ट्रेशन',
-                    members: 'सदस्य विवरण',
+                    members: 'सदस्य विवरण / शुल्क भुगतान',
                     matrimony: 'वैवाहिक पंजीयन',
                     notices: 'आवश्यक सूचना',
                     committee: 'संगठन के पदाधिकारी',
                     membership: 'सदस्यता के लिए आवेदन करें',
-                    'fee-tracker': 'शुल्क ट्रैकर (जमा / बकाया)',
+                    'fee-tracker': 'सदस्य विवरण / शुल्क भुगतान',
                     'my-fees': 'सदस्यता शुल्क एवं सहयोग विवरण',
                     gallery: 'समिति गैलरी',
                     'admin-fee-notify': 'सदस्यता शुल्क/ सहयोग सूचना (On/Off)',
@@ -6409,7 +6439,7 @@
                 const curYear = getCurrentSessionYear();
                 const curLedger = computeAnnualLedger(curYear);
                 document.getElementById('stat-balance').textContent = formatINR(curLedger.closing);
-                document.getElementById('stat-members').textContent = (appData.users || []).filter(isDirectoryMember).length;
+                document.getElementById('stat-members').textContent = (appData.users || []).filter(isUnifiedDirectoryMember).length;
                 document.getElementById('stat-biodata').textContent = appData.biodata.length;
                 document.getElementById('stat-students').textContent = appData.students.length;
                 document.getElementById('dash-date-badge').textContent = todayFormatted;
@@ -6533,16 +6563,12 @@
             const resetBanner = document.getElementById('dash-pending-reset-banner');
             const resetCountEl = document.getElementById('dash-pending-reset-count');
             const cardResetBadge = document.getElementById('card-members-reset-badge');
+            if (cardResetBadge) cardResetBadge.classList.add('hidden');
             if (adminMode && visibleResetReqs.length > 0) {
                 if (resetBanner) resetBanner.classList.remove('hidden');
                 if (resetCountEl) resetCountEl.textContent = visibleResetReqs.length;
-                if (cardResetBadge) {
-                    cardResetBadge.textContent = visibleResetReqs.length;
-                    cardResetBadge.classList.remove('hidden');
-                }
             } else {
                 if (resetBanner) resetBanner.classList.add('hidden');
-                if (cardResetBadge) cardResetBadge.classList.add('hidden');
             }
 
             const pendingMatCount = appData.biodata.filter(b => b.verificationStatus === 'pending').length;
@@ -7541,6 +7567,7 @@
                 }
                 saveData();
                 renderAccounts();
+                if (currentView === 'members') renderMembers();
                 if (currentView === 'fee-tracker') renderFeeTracker();
                 showToast('प्रविष्टि हटा दी गई');
             });
@@ -7632,130 +7659,195 @@
                 pendingSec.classList.add('hidden');
             }
 
-            const directoryUsers = (appData.users || []).filter(isDirectoryMember);
-            if (currentView === 'members') {
-                const headerSubEl = document.getElementById('header-subtitle');
-                if (headerSubEl) headerSubEl.textContent = `कुल ${directoryUsers.length} सत्यापित सदस्य`;
-            }
-
-            const q = (document.getElementById('member-search').value || '').trim().toLowerCase();
-            const qDigits = q.replace(/^s\.?n\.?\s*/i, '').trim();
-            const filtered = directoryUsers.filter(u => {
-                if (!q) return true;
-                const snStr = u.sn ? `s.n. ${u.sn} sn ${u.sn} ${u.sn}` : '';
-                if (/^\d+$/.test(qDigits) && u.sn && String(u.sn) === qDigits) return true;
-                const badge = getMemberBadgeInfo(u);
-                return `${snStr} ${u.name} ${badge.label} ${u.loginId} ${u.mobile} ${u.address}`.toLowerCase().includes(q);
+            const directoryUsers = (appData.users || []).filter(isUnifiedDirectoryMember).slice().sort((a, b) => {
+                const snA = Number.isInteger(parseInt(a.sn, 10)) ? parseInt(a.sn, 10) : Number.MAX_SAFE_INTEGER;
+                const snB = Number.isInteger(parseInt(b.sn, 10)) ? parseInt(b.sn, 10) : Number.MAX_SAFE_INTEGER;
+                if (snA !== snB) return snA - snB;
+                return String(a.name || '').localeCompare(String(b.name || ''), 'hi');
             });
-            if (memberSortMode === 'sn') {
-                filtered.sort((a, b) => {
-                    const snA = Number.isInteger(parseInt(a.sn, 10)) ? parseInt(a.sn, 10) : Number.MAX_SAFE_INTEGER;
-                    const snB = Number.isInteger(parseInt(b.sn, 10)) ? parseInt(b.sn, 10) : Number.MAX_SAFE_INTEGER;
-                    if (snA !== snB) return snA - snB;
-                    return String(a.name || '').localeCompare(String(b.name || ''), 'hi');
-                });
-            }
-            if (/^\d+$/.test(qDigits)) {
-                filtered.sort((a, b) => (String(b.sn || '') === qDigits ? 1 : 0) - (String(a.sn || '') === qDigits ? 1 : 0));
-            }
 
-            const countLabel = document.getElementById('members-count-label');
-            if (countLabel) {
-                countLabel.textContent = q
-                    ? `मिलान सदस्य: ${filtered.length} / ${directoryUsers.length}`
-                    : `कुल सत्यापित सदस्य: ${directoryUsers.length}`;
-            }
-
+            populateMembersFeeYears();
+            const yearStr = String(feeTrackerYear || new Date().getFullYear()).slice(0, 4);
+            const currentYearStr = String(new Date().getFullYear());
             const feeWin = getFeeCollectionWindow();
-            const feeSummaryBar = document.getElementById('members-fee-window-summary');
-            const feeSummaryCounts = document.getElementById('members-fee-window-counts');
-            if (feeSummaryBar) {
-                if (feeWin.isOpen) {
-                    const paidCount = directoryUsers.filter(u => isMemberFeePaidForCurrentYear(u)).length;
-                    const dueCount = directoryUsers.length - paidCount;
-                    feeSummaryBar.classList.remove('hidden');
-                    if (feeSummaryCounts) {
-                        feeSummaryCounts.textContent = `शुल्क जमा (सफ़ेद): ${paidCount} • शुल्क बकाया (लाल): ${dueCount}`;
-                    }
+
+            const modeBadge = document.getElementById('members-fee-mode-badge');
+            if (modeBadge) {
+                if (feeWin.isOpen && yearStr === currentYearStr) {
+                    modeBadge.textContent = `शुल्क नोटिफिकेशन चालू • ₹${feeWin.amount || 500} (वर्ष ${yearStr})`;
+                    modeBadge.className = 'text-[11px] font-extrabold text-emerald-800 truncate';
                 } else {
-                    feeSummaryBar.classList.add('hidden');
+                    modeBadge.textContent = `वर्ष ${yearStr} • वार्षिक सदस्यता शुल्क स्थिति`;
+                    modeBadge.className = 'text-[11px] font-extrabold text-orange-900 truncate';
                 }
             }
 
+            const rows = directoryUsers.map(u => {
+                const txs = findMemberFeePaymentsForYear(u, yearStr);
+                const totalPaid = txs.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+                const latestTx = txs.length > 0 ? txs[0] : null;
+                const isPaid = isMemberFeePaidForCurrentYear(u, yearStr);
+                return {
+                    user: u,
+                    isPaid,
+                    totalPaid,
+                    latestTx
+                };
+            });
+
+            const paidCount = rows.filter(r => r.isPaid).length;
+            const dueCount = rows.length - paidCount;
+
+            const statTotalEl = document.getElementById('members-stat-total');
+            const statPaidEl = document.getElementById('members-stat-paid');
+            const statDueEl = document.getElementById('members-stat-due');
+            if (statTotalEl) statTotalEl.textContent = rows.length;
+            if (statPaidEl) statPaidEl.textContent = paidCount;
+            if (statDueEl) statDueEl.textContent = dueCount;
+
+            ['all', 'paid', 'due'].forEach(f => {
+                const btn = document.getElementById(`members-filter-${f}`);
+                if (!btn) return;
+                btn.className = f === feeTrackerFilter
+                    ? 'py-1.5 rounded-lg brand-gradient text-white transition shadow-xs'
+                    : 'py-1.5 rounded-lg text-slate-600 transition';
+            });
+
+            const searchEl = document.getElementById('member-search');
+            const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+            const qDigits = q.replace(/^s\.?n\.?\s*/i, '').trim();
+
+            const filtered = rows.filter(r => {
+                if (feeTrackerFilter === 'paid' && !r.isPaid) return false;
+                if (feeTrackerFilter === 'due' && r.isPaid) return false;
+                if (!q) return true;
+                const u = r.user;
+                if (/^\d+$/.test(qDigits) && u.sn && String(u.sn) === qDigits) return true;
+                const snStr = u.sn ? `s.n. ${u.sn} sn ${u.sn} ${u.sn}` : '';
+                const badge = getMemberBadgeInfo(u);
+                return `${snStr} ${u.name} ${badge.label} ${u.loginId || ''} ${u.mobile || ''} ${u.address || ''}`.toLowerCase().includes(q);
+            });
+            if (/^\d+$/.test(qDigits)) {
+                filtered.sort((a, b) => (String(b.user.sn || '') === qDigits ? 1 : 0) - (String(a.user.sn || '') === qDigits ? 1 : 0));
+            }
+
             const list = document.getElementById('members-list');
+            if (!list) return;
             if (filtered.length === 0) {
-                list.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">कोई सदस्य नहीं मिला।</div>';
+                list.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">वर्ष ${escapeHtml(yearStr)} में इस श्रेणी का कोई सदस्य नहीं मिला।</div>`;
                 return;
             }
 
-            list.innerHTML = filtered.map(u => {
+            const canRecord = isTreasurerAdmin();
+            const canDelete = isMasterAdmin();
+            const highlightWindowDue = !!(feeWin.isOpen && yearStr === currentYearStr);
+
+            list.innerHTML = filtered.map(r => {
+                const u = r.user;
                 const badge = getMemberBadgeInfo(u);
-                const isPaidThisWindow = feeWin.isOpen ? isMemberFeePaidForCurrentYear(u) : false;
-                const isRedDue = feeWin.isOpen && !isPaidThisWindow;
+                const isRedDue = !r.isPaid && highlightWindowDue;
+                const mobDigits = String(u.mobile || '').replace(/\D/g, '').slice(-10);
 
-                const cardClasses = isRedDue
-                    ? 'bg-rose-50 member-fee-due-card rounded-2xl p-3.5 border-2 border-rose-400 shadow-sm space-y-2.5'
-                    : (isPaidThisWindow
-                        ? 'bg-white rounded-2xl p-3.5 border-2 border-emerald-400 shadow-sm space-y-2.5'
-                        : 'bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5');
+                const cardClasses = r.isPaid
+                    ? 'bg-white rounded-2xl p-3.5 border border-emerald-300 shadow-sm space-y-2.5'
+                    : (isRedDue
+                        ? 'bg-rose-50/70 member-fee-due-card rounded-2xl p-3.5 border-2 border-rose-300 shadow-sm space-y-2.5'
+                        : 'bg-white rounded-2xl p-3.5 border border-rose-200 shadow-sm space-y-2.5');
 
-                const feeStatusBadgeHtml = feeWin.isOpen
-                    ? (isPaidThisWindow
-                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 bg-emerald-600 text-white">शुल्क जमा ✓</span>'
-                        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 bg-rose-600 text-white">शुल्क बकाया</span>')
-                    : '';
-
-                const waBtnClasses = isRedDue
-                    ? 'w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition'
-                    : 'w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] text-emerald-800 border border-emerald-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition';
+                const statusBadge = r.isPaid
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold shrink-0">जमा ✓</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold shrink-0">बकाया ⏳</span>`;
 
                 return `
                 <div class="${cardClasses}">
                     <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <h4 class="text-sm font-extrabold ${isRedDue ? 'text-rose-950' : 'text-slate-900'} truncate">${u.sn ? `<span class="${isRedDue ? 'text-rose-700' : 'text-[#1E3A8A]'} font-mono">S.N. ${escapeHtml(u.sn)}</span> • ` : ''}${escapeHtml(u.name)}</h4>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${badge.classes}">
+                                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0 ${badge.classes}">
                                     ${escapeHtml(badge.label)}
                                 </span>
-                                ${feeStatusBadgeHtml}
+                                ${statusBadge}
                             </div>
-                            <p class="text-xs font-mono font-extrabold ${isRedDue ? 'text-rose-800' : 'text-[#1E3A8A]'} mt-0.5">${u.sn ? `S.N. ${escapeHtml(u.sn)} • ` : ''}लॉगिन ID: ${escapeHtml(u.loginId)}</p>
-                            <p class="text-xs ${isRedDue ? 'text-rose-900/80' : 'text-slate-600'}">${escapeHtml(u.address)}</p>
-                            <p class="text-xs font-mono font-bold ${isRedDue ? 'text-rose-900' : 'text-slate-700'}">+91 ${escapeHtml(u.mobile)}</p>
+                            <p class="text-[11px] font-mono font-bold ${isRedDue ? 'text-rose-800' : 'text-slate-600'} mt-0.5">${escapeHtml(u.loginId || '—')}${mobDigits ? ` • +91 ${escapeHtml(mobDigits)}` : ''}</p>
+                            ${u.address ? `<p class="text-[11px] ${isRedDue ? 'text-rose-900/80' : 'text-slate-500'} truncate">${escapeHtml(u.address)}</p>` : ''}
+                            ${r.isPaid
+                                ? (r.latestTx
+                                    ? `<p class="text-xs font-extrabold text-emerald-700 mt-1">जमा राशि: ${formatINR(r.totalPaid)} • दिनांक: ${formatDateHindi(r.latestTx.date)}</p>`
+                                    : `<p class="text-xs font-extrabold text-emerald-700 mt-1">वर्ष ${escapeHtml(yearStr)} का सदस्यता शुल्क सत्यापित ✓</p>`)
+                                : `<p class="text-xs font-bold text-rose-700 mt-1">वर्ष ${escapeHtml(yearStr)} का वार्षिक सदस्यता शुल्क बकाया है</p>`
+                            }
                         </div>
-                        <a href="tel:+91${escapeHtml(u.mobile)}" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">
-                            कॉल करें
-                        </a>
+                        ${mobDigits ? `
+                            <a href="tel:+91${escapeHtml(mobDigits)}" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold shrink-0">
+                                कॉल करें
+                            </a>
+                        ` : ''}
                     </div>
-                    ${isAdmin() ? `
-                        <button type="button" onclick="sendMemberFeeWhatsAppReminder('${escapeHtml(u.id)}')" class="${waBtnClasses}">
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.461 3.477 1.336 4.992L2 22l5.188-1.359c1.469.805 3.125 1.234 4.844 1.234 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.828 14.078c-.242.688-1.422 1.313-1.977 1.391-.508.07-1.156.102-1.867-.125-.43-.141-.984-.32-1.695-.633-2.984-1.289-4.93-4.32-5.078-4.523-.148-.203-1.211-1.609-1.211-3.07s.766-2.18 1.039-2.477c.273-.297.594-.375.797-.375.203 0 .398.008.578.016.188.008.438-.07.688.523.25.594.859 2.094.938 2.25.078.156.125.336.023.539-.102.203-.148.336-.297.508-.148.172-.313.391-.445.523-.148.148-.305.313-.133.609.172.297.766 1.266 1.648 2.047 1.133 1.008 2.086 1.32 2.383 1.469.297.148.469.125.641-.078.172-.203.742-.867.938-1.164.195-.297.398-.25.664-.148.273.102 1.719.813 2.016.961.297.148.492.219.563.344.078.125.078.719-.164 1.406z"/>
-                            </svg>
-                            <span>${isRedDue ? 'WhatsApp पर शुल्क रिमाइंडर भेजें' : 'WhatsApp रिमाइंडर / संदेश भेजें'}</span>
-                        </button>
-                        <div class="flex flex-wrap justify-end gap-2 pt-2 border-t ${isRedDue ? 'border-rose-200' : 'border-slate-100'}">
-                            <button type="button" onclick="openEditMemberSnModal('${escapeHtml(u.id)}')"
-                                class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#1E3A8A] border border-indigo-200 text-[11px] font-bold">
-                                ${u.sn ? 'S.N. एडिट' : '+ S.N. जोड़ें'}
+                    <div class="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t ${isRedDue ? 'border-rose-200' : 'border-slate-100'}">
+                        ${r.isPaid ? (r.latestTx ? `
+                            <button type="button" onclick="openReceiptModal('${escapeHtml(r.latestTx.id)}')"
+                                class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold transition">
+                                रसीद देखें
                             </button>
-                            ${u.id !== currentUser.id ? `
-                                ${canResetMemberPasswords() ? `
-                                <button type="button" onclick="resetMemberPassword('${escapeHtml(u.id)}')"
-                                    class="px-3 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold">
-                                    पासवर्ड रीसेट
-                                </button>` : ''}
-                                <button type="button" onclick="deleteMember('${escapeHtml(u.id)}')"
-                                    class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">
-                                    हटाएँ
+                        ` : `
+                            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold">
+                                शुल्क जमा सत्यापित ✓
+                            </span>
+                        `) : `
+                            <button type="button" onclick="sendFeeReminderWhatsApp('${escapeHtml(u.id)}', '${escapeHtml(yearStr)}')"
+                                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition">
+                                WhatsApp रिमाइंडर
+                            </button>
+                            ${canRecord ? `
+                                <button type="button" onclick="openFeeRecordForMember('${escapeHtml(u.id)}', '${escapeHtml(yearStr)}')"
+                                    class="px-3 py-1.5 rounded-xl brand-gradient text-white text-[11px] font-extrabold shadow-xs transition">
+                                    + जमा दर्ज करें
                                 </button>
                             ` : ''}
-                        </div>
-                    ` : ''}
-                </div>
-            `;
+                        `}
+                        ${isAdmin() ? `
+                            <button type="button" onclick="openEditMemberSnModal('${escapeHtml(u.id)}')"
+                                class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#1E3A8A] border border-indigo-200 text-[11px] font-bold">
+                                ${u.sn ? 'S.N. एडिट' : '+ S.N. जोड़ें'}
+                            </button>
+                        ` : ''}
+                        ${canDelete && currentUser && u.id !== currentUser.id ? `
+                            <button type="button" onclick="deleteMember('${escapeHtml(u.id)}')"
+                                class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold">
+                                हटाएँ
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>`;
             }).join('');
+        }
+
+        function populateMembersFeeYears() {
+            const sel = document.getElementById('members-year-select');
+            if (!sel) return;
+            const curY = new Date().getFullYear();
+            const years = new Set([curY - 2, curY - 1, curY, curY + 1]);
+            (appData.transactions || []).forEach(t => {
+                const y = parseInt(String(t.date || '').slice(0, 4), 10);
+                if (Number.isInteger(y) && y >= 2020 && y <= 2050) years.add(y);
+            });
+            const parsedSel = parseInt(feeTrackerYear, 10);
+            if (Number.isInteger(parsedSel)) years.add(parsedSel);
+            const sorted = Array.from(years).sort((a, b) => b - a);
+            sel.innerHTML = sorted.map(y =>
+                `<option value="${y}" class="text-slate-900" ${String(y) === String(feeTrackerYear) ? 'selected' : ''}>वर्ष ${y}</option>`
+            ).join('');
+        }
+
+        function onMembersFeeYearChange(val) {
+            feeTrackerYear = String(val || new Date().getFullYear()).slice(0, 4);
+            renderMembers();
+        }
+
+        function setMembersFeeFilter(filter) {
+            feeTrackerFilter = filter || 'all';
+            renderMembers();
         }
 
         function sendMemberFeeWhatsAppReminder(userId) {
@@ -7872,16 +7964,13 @@
         }
 
         function resetMemberPassword(userId) {
-            if (!canResetMemberPasswords()) {
-                return showToast('सदस्य पासवर्ड रीसेट केवल मास्टर एडमिन व हेल्पडेस्क एडमिन कर सकते हैं');
+            if (!isSupportAdmin()) {
+                return showToast('सामान्य सदस्य पासवर्ड रीसेट केवल हेल्पडेस्क एडमिन कर सकते हैं');
             }
             const user = appData.users.find(u => u.id === userId);
             if (!user) return;
-            if (isSupportAdmin() && user.role !== 'member') {
+            if (user.role !== 'member') {
                 return showToast('हेल्पडेस्क एडमिन केवल सामान्य सदस्यों का पासवर्ड रीसेट कर सकते हैं');
-            }
-            if (user.role === 'master') {
-                return showToast('मास्टर एडमिन का पासवर्ड केवल अधिकृत Google खाते से रीसेट किया जा सकता है');
             }
             showConfirmModal(`क्या आप ${user.name} (${user.loginId}) का नया अस्थायी पासवर्ड बनाना चाहते हैं?`, () => {
                 user.password = generateTempPassword();
@@ -7908,8 +7997,13 @@
         }
 
         function deleteMember(userId) {
-            if (!isAdmin()) return;
+            if (!isMasterAdmin()) {
+                return showToast('सदस्य को हटाने का अधिकार केवल मास्टर एडमिन को है');
+            }
             const user = appData.users.find(u => u.id === userId);
+            if (!user || user.role === 'master' || (currentUser && user.id === currentUser.id)) {
+                return showToast('इस खाते को हटाया नहीं जा सकता');
+            }
             showConfirmModal('क्या आप इस सदस्य को सूची से हटाना चाहते हैं?', () => {
                 appData.users = appData.users.filter(u => u.id !== userId);
                 appData.deletedUserIds = Array.from(new Set([...(appData.deletedUserIds || []), userId]));
@@ -9363,16 +9457,9 @@
 
             const sec = document.getElementById('pending-reset-section');
             const list = document.getElementById('pending-reset-list');
-            const countEl = document.getElementById('pending-reset-section-count');
             if (sec && list) {
-                if (!canResetMemberPasswords() || !isAdmin() || visibleReqs.length === 0) {
-                    sec.classList.add('hidden');
-                    list.innerHTML = '';
-                } else {
-                    sec.classList.remove('hidden');
-                    if (countEl) countEl.textContent = visibleReqs.length;
-                    list.innerHTML = cardsHtml;
-                }
+                sec.classList.add('hidden');
+                list.innerHTML = '';
             }
 
             const masterSec = document.getElementById('master-pending-reset-section');
@@ -9692,6 +9779,7 @@
                 clearTxBillPhoto();
                 closeModal('modal-transaction');
                 renderAccounts();
+                if (currentView === 'members') renderMembers();
                 if (currentView === 'fee-tracker') renderFeeTracker();
                 showToast('खाता प्रविष्टि सफलतापूर्वक अपडेट हो गई ✓');
                 return;
@@ -9734,6 +9822,7 @@
             clearTxBillPhoto();
             closeModal('modal-transaction');
             renderAccounts();
+            if (currentView === 'members') renderMembers();
             if (currentView === 'fee-tracker') renderFeeTracker();
             showToast(isAdmin()
                 ? (txType === 'expense' ? 'खर्च प्रविष्टि व भुगतान बिल सहेजा गया ✓' : 'जमा प्रविष्टि सहेजी गई ✓')
@@ -10761,15 +10850,13 @@
         // ==================== 1. ANNUAL MEMBERSHIP FEE TRACKER + WHATSAPP REMINDER ====================
         function openFeeTracker(returnView) {
             if (!isAdmin()) {
-                return showToast('शुल्क ट्रैकर केवल पदाधिकारी / एडमिन हेतु उपलब्ध है');
+                return showToast('सदस्य विवरण / शुल्क भुगतान केवल पदाधिकारी / एडमिन हेतु उपलब्ध है');
             }
-            feeTrackerReturnView = (returnView === 'members' || returnView === 'accounts') ? returnView : 'accounts';
-            const selAccBase = String(getSelectedAccountYear() || new Date().getFullYear()).slice(0, 4);
-            feeTrackerYear = /^\d{4}$/.test(selAccBase) ? selAccBase : String(new Date().getFullYear());
+            feeTrackerYear = String(new Date().getFullYear());
             feeTrackerFilter = 'all';
-            const searchEl = document.getElementById('ft-search');
+            const searchEl = document.getElementById('member-search');
             if (searchEl) searchEl.value = '';
-            openView('fee-tracker');
+            openView('members');
         }
 
         function populateFeeTrackerYears() {
