@@ -602,22 +602,64 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    function isValidPortalGalleryDoc(data) {
+      return data.keys().hasAll(['id', 'imageData', 'caption', 'date', 'uploadedBy', 'retentionDays', 'createdAtMs', 'expiresAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'imageData', 'caption', 'date', 'uploadedBy', 'retentionDays', 'createdAtMs', 'expiresAt', 'updatedAt', 'visibility'])
+        && isBoundedString(data.id, 1, 128)
+        && isBoundedString(data.imageData, 1, 320000)
+        && isBoundedString(data.caption, 0, 400)
+        && isBoundedString(data.date, 0, 40)
+        && isBoundedString(data.uploadedBy, 0, 160)
+        && data.retentionDays is int && data.retentionDays >= 0 && data.retentionDays <= 3650
+        && data.createdAtMs is int && data.createdAtMs >= 0
+        && isBoundedString(data.expiresAt, 0, 60)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidUserPhotoDoc(data) {
+      return data.keys().hasAll(['userId', 'imageData', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'imageData', 'updatedAt'])
+        && isBoundedString(data.userId, 1, 128)
+        && isBoundedString(data.imageData, 1, 200000)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPaymentProofDoc(data) {
+      return data.keys().hasAll(['id', 'imageData', 'proofType', 'ownerName', 'amount', 'createdAtMs', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'imageData', 'proofType', 'ownerName', 'amount', 'createdAtMs', 'updatedAt'])
+        && isBoundedString(data.id, 1, 128)
+        && isBoundedString(data.imageData, 1, 320000)
+        && data.proofType in ['member_fee', 'membership_signup', 'tx_bill']
+        && isBoundedString(data.ownerName, 0, 200)
+        && data.amount is number && data.amount >= 0 && data.amount <= 100000000
+        && data.createdAtMs is int && data.createdAtMs >= 0
+        && isValidTimestamp(data.updatedAt);
+    }
+
     match /gallery/{photoId} {
-      allow get: if isValidId(photoId) && isSignedIn() && (resource.data.visibility == 'community' || isAdmin());
-      allow list: if isSignedIn() && (resource.data.visibility == 'community' || isBootstrappedAdmin());
-      allow create: if isValidId(photoId)
-        && isAdmin()
-        && isValidGalleryPhoto(incoming())
-        && incoming().createdBy == request.auth.uid;
-      allow update: if isValidId(photoId)
-        && isAdmin()
-        && isValidGalleryPhoto(incoming())
-        && incoming().createdBy == existing().createdBy
-        && incoming().createdAt == existing().createdAt
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'imageData', 'caption', 'date', 'uploadedBy', 'visibility', 'updatedAt'
-        ]);
-      allow delete: if isValidId(photoId) && isAdmin();
+      allow get, list: if true;
+      allow create, update: if isValidId(photoId)
+        && (isValidPortalGalleryDoc(incoming())
+          || (isAdmin() && isValidGalleryPhoto(incoming()) && incoming().createdBy == request.auth.uid));
+      allow delete: if isValidId(photoId);
+    }
+
+    match /userPhotos/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if false;
+      allow create, update: if isValidId(userId)
+        && isValidUserPhotoDoc(incoming())
+        && incoming().userId == userId;
+      allow delete: if isValidId(userId);
+    }
+
+    match /paymentProofs/{proofId} {
+      allow get: if isValidId(proofId);
+      allow list: if false;
+      allow create, update: if isValidId(proofId)
+        && isValidPaymentProofDoc(incoming())
+        && incoming().id == proofId;
+      allow delete: if false;
     }
 
     match /pendingMemberFees/{feeId} {
