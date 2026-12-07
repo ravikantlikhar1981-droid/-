@@ -1357,7 +1357,10 @@
                                         </svg>
                                     </div>
                                     <div class="min-w-0">
-                                        <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">वैवाहिक पंजीयन</h3>
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <h3 class="text-[14px] font-extrabold text-slate-900 leading-snug">वैवाहिक पंजीयन</h3>
+                                            <span id="dash-mat-closed-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">बंद है</span>
+                                        </div>
                                         <p class="text-[11px] text-slate-500 mt-0.5 truncate">वर-वधू बायोडाटा, आधार सत्यापन व संपर्क प्रबंधन</p>
                                     </div>
                                 </div>
@@ -4385,18 +4388,19 @@
             <button type="button" onclick="closeProfileMenu()" aria-label="मेन्यू बंद करें"
                 class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-base flex items-center justify-center transition">✕</button>
             <div class="flex flex-col items-start">
-                <button type="button" onclick="triggerDrawerDpPicker()" title="प्रोफ़ाइल फ़ोटो (DP) बदलें"
-                    class="relative w-24 h-24 rounded-full bg-white border-[3px] border-amber-400 shadow-md flex items-center justify-center overflow-visible group focus:outline-none">
-                    <span class="w-full h-full rounded-full overflow-hidden flex items-center justify-center bg-white">
+                <div class="relative w-24 h-24 shrink-0">
+                    <button type="button" onclick="openProfileDpViewer()" title="प्रोफ़ाइल फ़ोटो देखें" aria-label="प्रोफ़ाइल फ़ोटो देखें"
+                        class="w-24 h-24 rounded-full bg-white border-[3px] border-amber-400 shadow-md overflow-hidden flex items-center justify-center focus:outline-none">
                         <img id="drawer-committee-logo" src="icon-192.png" alt="प्रोफ़ाइल फ़ोटो" class="w-full h-full object-contain rounded-full">
-                    </span>
-                    <span class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-teal-700 text-white border-2 border-white shadow flex items-center justify-center">
+                    </button>
+                    <button type="button" onclick="event.stopPropagation(); triggerDrawerDpPicker()" title="प्रोफ़ाइल फ़ोटो (DP) बदलें" aria-label="प्रोफ़ाइल फ़ोटो (DP) बदलें"
+                        class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-teal-700 hover:bg-teal-800 text-white border-2 border-white shadow flex items-center justify-center transition focus:outline-none">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                             <circle cx="12" cy="13" r="4"></circle>
                         </svg>
-                    </span>
-                </button>
+                    </button>
+                </div>
                 <input id="drawer-dp-input" type="file" accept="image/*" class="hidden" onchange="handleDrawerDpUpload(event)">
                 <p id="pm-user-name" class="text-sm font-extrabold text-slate-900 mt-2.5 leading-snug break-words w-full"></p>
                 <p id="pm-user-id" class="text-[11.5px] font-mono font-extrabold text-teal-800 mt-0.5 break-all w-full"></p>
@@ -6549,6 +6553,13 @@
         }
 
         function handleSmartBackAction(fromPopstate) {
+            const dpViewer = document.getElementById('dp-fullscreen-viewer');
+            if (dpViewer && !dpViewer.classList.contains('hidden')) {
+                closeProfileDpViewer();
+                if (fromPopstate) pushAppHistoryState({ navType: 'guard' });
+                return 'handled';
+            }
+
             if (typeof isSideDrawerOpen === 'function' && isSideDrawerOpen()) {
                 closeProfileMenu();
                 if (fromPopstate) pushAppHistoryState({ navType: 'guard' });
@@ -6985,6 +6996,12 @@
                         pill.textContent = 'बंद है';
                         pill.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-rose-100 text-rose-700';
                     }
+                }
+
+                const matClosedBadge = document.getElementById('dash-mat-closed-badge');
+                if (matClosedBadge) {
+                    const isMatClosed = Boolean(appData.matrimonyWindow && appData.matrimonyWindow.isOpen === false);
+                    matClosedBadge.classList.toggle('hidden', !isMatClosed);
                 }
 
                 const adminFeePill = document.getElementById('admin-fee-status-pill');
@@ -11412,6 +11429,13 @@
                         logoEl.classList.remove('object-contain');
                         logoEl.classList.add('object-cover');
                     }
+                    const dpViewerImg = document.getElementById('dp-viewer-img');
+                    const dpViewerEl = document.getElementById('dp-fullscreen-viewer');
+                    if (dpViewerImg && dpViewerEl && !dpViewerEl.classList.contains('hidden')) {
+                        dpViewerImg.src = compressedDp;
+                    }
+                    const dpDelConfirm = document.getElementById('dp-viewer-delete-confirm');
+                    if (dpDelConfirm) dpDelConfirm.classList.add('hidden');
                     showToast('प्रोफ़ाइल फ़ोटो (DP) क्लाउड पर सेव हो गई ✓');
                 };
                 img.onerror = function () {
@@ -11420,6 +11444,94 @@
                 img.src = ev.target.result;
             };
             reader.readAsDataURL(file);
+        }
+
+        function getDefaultCommitteeLogoSrc() {
+            const authLogoImg = document.querySelector('#screen-auth img');
+            return (authLogoImg && authLogoImg.src) ? authLogoImg.src : 'icon-192.png';
+        }
+
+        function openProfileDpViewer() {
+            if (!currentUser || isGuestMode) return;
+            const viewer = document.getElementById('dp-fullscreen-viewer');
+            const imgEl = document.getElementById('dp-viewer-img');
+            const titleEl = document.getElementById('dp-viewer-title');
+            const confirmBar = document.getElementById('dp-viewer-delete-confirm');
+            if (!viewer || !imgEl) return;
+
+            const cleanName = String(currentUser.name || '').replace(/^S\.N\.\s*\d+\s*•\s*/i, '').trim();
+            if (titleEl) titleEl.textContent = cleanName || 'प्रोफ़ाइल फ़ोटो';
+            if (confirmBar) confirmBar.classList.add('hidden');
+
+            const cachedDp = getCachedUserDp(currentUser.id) || (typeof currentUser.photo === 'string' ? currentUser.photo : '');
+            imgEl.src = cachedDp || getDefaultCommitteeLogoSrc();
+
+            viewer.classList.remove('hidden');
+
+            const targetUid = currentUser.id;
+            loadUserDpData(targetUid).then(dpUrl => {
+                if (dpUrl && currentUser && currentUser.id === targetUid && !viewer.classList.contains('hidden')) {
+                    imgEl.src = dpUrl;
+                }
+            });
+        }
+
+        function closeProfileDpViewer() {
+            const viewer = document.getElementById('dp-fullscreen-viewer');
+            const confirmBar = document.getElementById('dp-viewer-delete-confirm');
+            if (confirmBar) confirmBar.classList.add('hidden');
+            if (viewer) viewer.classList.add('hidden');
+        }
+
+        function promptRemoveProfileDp() {
+            if (!currentUser || isGuestMode) return;
+            const hasCustomDp = Boolean(getCachedUserDp(currentUser.id) || currentUser.hasPhoto || currentUser.photo);
+            if (!hasCustomDp) {
+                return showToast('अभी कोई कस्टम प्रोफ़ाइल फ़ोटो नहीं लगी है');
+            }
+            const confirmBar = document.getElementById('dp-viewer-delete-confirm');
+            if (confirmBar) {
+                confirmBar.classList.remove('hidden');
+            } else {
+                confirmRemoveProfileDpNow();
+            }
+        }
+
+        function cancelRemoveProfileDp() {
+            const confirmBar = document.getElementById('dp-viewer-delete-confirm');
+            if (confirmBar) confirmBar.classList.add('hidden');
+        }
+
+        function confirmRemoveProfileDpNow() {
+            if (!currentUser || isGuestMode) return;
+            const uid = currentUser.id;
+            delete userDpMemoryCache[uid];
+            try { localStorage.removeItem('nykss_dp_' + uid); } catch (_) {}
+            currentUser.hasPhoto = false;
+            delete currentUser.photo;
+            const uObj = (appData.users || []).find(u => u && u.id === uid);
+            if (uObj) {
+                uObj.hasPhoto = false;
+                delete uObj.photo;
+            }
+            if (window.__photoCloud && typeof window.__photoCloud.deleteUserPhoto === 'function') {
+                window.__photoCloud.deleteUserPhoto(uid).catch(err => {
+                    console.error('deleteUserPhoto cloud error:', err);
+                });
+            }
+            saveData();
+
+            const fallbackSrc = getDefaultCommitteeLogoSrc();
+            const logoEl = document.getElementById('drawer-committee-logo');
+            if (logoEl) {
+                logoEl.src = fallbackSrc;
+                logoEl.classList.remove('object-cover');
+                logoEl.classList.add('object-contain');
+            }
+            const imgEl = document.getElementById('dp-viewer-img');
+            if (imgEl) imgEl.src = fallbackSrc;
+            closeProfileDpViewer();
+            showToast('प्रोफ़ाइल फ़ोटो (DP) हटा दी गई');
         }
 
         function openSideDrawer() {
@@ -11967,6 +12079,7 @@
             saveData();
             updatePublicLandingBadges();
             if (currentView === 'matrimony') renderMatrimony();
+            if (currentView === 'dashboard') renderDashboard();
             showToast(appData.matrimonyWindow.isOpen
                 ? 'विवाह पंजीकरण पुनः चालू कर दिया गया ✓'
                 : 'विवाह पंजीकरण सेवा बंद कर दी गई'
@@ -14221,6 +14334,11 @@
                 }
                 return '';
             },
+            deleteUserPhoto: async (userId) => {
+                if (!db || !userId) return false;
+                await deleteDoc(doc(db, 'userPhotos', String(userId)));
+                return true;
+            },
             savePaymentProof: async (proofObj) => {
                 if (!db || !proofObj || !proofObj.id || !proofObj.imageData) return false;
                 const mappedType = proofObj.kind === 'signup'
@@ -14342,5 +14460,60 @@
             });
         }
     </script>
+    <!-- WHATSAPP-STYLE FULLSCREEN BLACK PROFILE DP VIEWER (ALWAYS ABOVE SIDE DRAWER) -->
+    <div id="dp-fullscreen-viewer" role="dialog" aria-modal="true" aria-label="प्रोफ़ाइल फ़ोटो व्यूअर"
+        class="hidden fixed inset-0 z-[90] bg-black flex flex-col">
+        <!-- Top Bar -->
+        <div class="bg-black/95 border-b border-white/10 px-3 py-3 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" onclick="closeProfileDpViewer()" aria-label="बंद करें"
+                    class="w-10 h-10 rounded-full hover:bg-white/10 active:bg-white/20 text-white flex items-center justify-center shrink-0 transition">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </button>
+                <div class="min-w-0">
+                    <p id="dp-viewer-title" class="text-sm font-extrabold text-white truncate leading-tight">प्रोफ़ाइल फ़ोटो</p>
+                    <p class="text-[10.5px] font-semibold text-white/65 leading-tight mt-0.5">प्रोफ़ाइल फ़ोटो</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="triggerDrawerDpPicker()" title="नई DP चुनें" aria-label="नई DP चुनें"
+                    class="w-10 h-10 rounded-full hover:bg-white/10 active:bg-white/20 text-white flex items-center justify-center transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                </button>
+                <button id="btn-dp-viewer-delete" type="button" onclick="promptRemoveProfileDp()" title="DP हटाएँ" aria-label="DP हटाएँ"
+                    class="w-10 h-10 rounded-full hover:bg-white/10 active:bg-white/20 text-white flex items-center justify-center transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Inline Delete Confirmation Bar (Visible Inside Black Viewer Above Everything) -->
+        <div id="dp-viewer-delete-confirm" class="hidden bg-zinc-900 border-b border-white/15 px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+            <p class="text-xs font-bold text-white leading-snug">क्या आप अपनी प्रोफ़ाइल फ़ोटो (DP) हटाना चाहते हैं?</p>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="cancelRemoveProfileDp()"
+                    class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">रद्द</button>
+                <button type="button" onclick="confirmRemoveProfileDpNow()"
+                    class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">हटाएँ</button>
+            </div>
+        </div>
+
+        <!-- Centered Fullscreen DP Image -->
+        <div onclick="if (event.target === this) closeProfileDpViewer()" class="flex-1 flex items-center justify-center p-3 overflow-hidden">
+            <img id="dp-viewer-img" src="" alt="प्रोफ़ाइल फ़ोटो" class="w-full max-w-[520px] max-h-[82vh] object-contain select-none">
+        </div>
+    </div>
 </body>
 </html>
