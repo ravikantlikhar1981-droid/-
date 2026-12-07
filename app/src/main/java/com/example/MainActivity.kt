@@ -2,13 +2,24 @@ package com.example
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ContentValues
+import android.content.Context
 import android.graphics.Color as AndroidColor
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.provider.MediaStore
+import android.util.Base64
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
+import java.io.File
+import java.io.FileOutputStream
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -474,6 +485,10 @@ private fun PortalWebScreen(
                     ),
                     "AndroidFirestore"
                 )
+                addJavascriptInterface(
+                    AndroidDownloadsJsBridge(viewContext.applicationContext),
+                    "AndroidDownloads"
+                )
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView?, url: String?) {
                         super.onPageFinished(view, url)
@@ -488,3 +503,106 @@ private fun PortalWebScreen(
         }
     )
 }
+
+private class AndroidDownloadsJsBridge(
+    private val context: Context
+) {
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    @JavascriptInterface
+    fun saveTextFile(filename: String?, mimeType: String?, content: String?): Boolean {
+        if (content == null) return false
+        val safeMime = mimeType?.trim().takeUnless { it.isNullOrBlank() } ?: "text/plain"
+        return writeBytesToDownloads(
+            rawName = filename ?: "YKSS_Export.txt",
+            mimeType = safeMime,
+            bytes = content.toByteArray(Charsets.UTF_8)
+        )
+    }
+
+    @JavascriptInterface
+    fun saveBase64File(filename: String?, mimeType: String?, base64Data: String?): Boolean {
+        if (base64Data.isNullOrBlank()) return false
+        return try {
+            val cleaned = if (base64Data.contains(",")) {
+                base64Data.substringAfter(",")
+            } else {
+                base64Data
+            }.trim()
+            val bytes = Base64.decode(cleaned, Base64.DEFAULT)
+            if (bytes.isEmpty()) return false
+            val safeMime = mimeType?.trim().takeUnless { it.isNullOrBlank() } ?: "application/octet-stream"
+            writeBytesToDownloads(
+                rawName = filename ?: "YKSS_Photo.jpg",
+                mimeType = safeMime,
+                bytes = bytes
+            )
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun sanitizeFilename(rawName: String): String {
+        val base = rawName.substringAfterLast('/').substringAfterLast('\\').trim()
+        val cleaned = base.replace(Regex("[^a-zA-Z0-9._\\-\\u0900-\\u097F]"), "_")
+            .replace(Regex("_+"), "_")
+            .trim('.', '_')
+        return cleaned.ifBlank { "YKSS_File_${System.currentTimeMillis()}" }.take(120)
+    }
+
+    private fun writeBytesToDownloads(rawName: String, mimeType: String, bytes: ByteArray): Boolean {
+        val safeName = sanitizeFilename(rawName)
+        return try {
+            val cleanMime = mimeType.substringBefore(';').trim().ifBlank { "application/octet-stream" }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val resolver = context.contentResolver
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                    put(MediaStore.Downloads.MIME_TYPE, cleanMime)
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                }
+                val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
+                try {
+                    resolver.openOutputStream(uri)?.use { out ->
+                        out.write(bytes)
+                        out.flush()
+                    } ?: run {
+                        resolver.delete(uri, null, null)
+                        return false
+                    }
+                    values.clear()
+                    values.put(MediaStore.Downloads.IS_PENDING, 0)
+                    resolver.update(uri, values, null, null)
+                } catch (e: Exception) {
+                    try { resolver.delete(uri, null, null) } catch (_: Exception) {}
+                    return false
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                val publicDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                val targetDir = if (publicDir != null && (publicDir.exists() || publicDir.mkdirs()) && publicDir.canWrite()) {
+                    publicDir
+                } else {
+                    context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
+                }
+                val outFile = File(targetDir, safeName)
+                FileOutputStream(outFile).use { out ->
+                    out.write(bytes)
+                    out.flush()
+                }
+            }
+            mainHandler.post {
+                Toast.makeText(
+                    context,
+                    "Downloads फ़ोल्डर में सेव हो गया: $safeName",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+}
+

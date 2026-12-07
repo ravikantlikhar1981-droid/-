@@ -636,6 +636,14 @@ service cloud.firestore {
         && isValidTimestamp(data.updatedAt);
     }
 
+    function isValidBiodataPhotoDoc(data) {
+      return data.keys().hasAll(['id', 'imageData', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'imageData', 'updatedAt'])
+        && isBoundedString(data.id, 1, 128)
+        && isBoundedString(data.imageData, 1, 320000)
+        && isValidTimestamp(data.updatedAt);
+    }
+
     match /gallery/{photoId} {
       allow get, list: if true;
       allow create, update: if isValidId(photoId)
@@ -660,6 +668,15 @@ service cloud.firestore {
         && isValidPaymentProofDoc(incoming())
         && incoming().id == proofId;
       allow delete: if false;
+    }
+
+    match /biodataPhotos/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if false;
+      allow create, update: if isValidId(photoId)
+        && isValidBiodataPhotoDoc(incoming())
+        && incoming().id == photoId;
+      allow delete: if isValidId(photoId);
     }
 
     match /pendingMemberFees/{feeId} {
