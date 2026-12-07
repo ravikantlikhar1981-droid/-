@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kosta-samaj-v37';
+const CACHE_NAME = 'kosta-samaj-v38';
 const urlsToCache = [
   '/',
   '/index.html',
