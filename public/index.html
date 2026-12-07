@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi" class="splash-active" style="background-color:#F57C14;">
+<html lang="hi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,118 +10,94 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="/icon-192.png?v=7">
     <link rel="icon" type="image/png" href="/icon-192.png?v=7">
-    <style id="critical-boot-splash-style">
-        html.splash-active,
-        html.splash-active body {
-            margin: 0 !important;
-            padding: 0 !important;
-            background: #F57C14 !important;
-            background-color: #F57C14 !important;
-        }
-        #app-royal-splash {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: linear-gradient(165deg, #FA8112 0%, #F57C14 55%, #EA580C 100%);
-            overflow: hidden;
-            cursor: pointer;
-            user-select: none;
-            -webkit-user-select: none;
-            opacity: 1;
-            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
-        }
-        #app-royal-splash.splash-fade-out {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        .splash-center-stage {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 136px;
-            height: 136px;
-            z-index: 2;
-        }
-        .splash-white-card {
-            position: relative;
-            z-index: 2;
-            width: 136px;
-            height: 136px;
-            border-radius: 30px;
-            background-color: #ffffff;
-            padding: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-sizing: border-box;
-            box-shadow: 0 16px 38px rgba(124, 45, 18, 0.24);
-            overflow: hidden;
-            transform: translateY(0) scale(1);
-            will-change: transform;
-            animation: kvsLogoGlideUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
-        }
-        .splash-white-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-            border-radius: 20px;
-        }
-        .splash-text-block {
-            position: fixed;
-            top: calc(50% + 62px);
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            padding: 0 22px;
-            box-sizing: border-box;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            z-index: 3;
-            font-family: "Noto Sans Devanagari", Inter, system-ui, -apple-system, sans-serif;
-        }
-        .splash-main-title {
-            margin: 0;
-            font-size: 22px;
-            font-weight: 800;
-            color: #ffffff;
-            letter-spacing: 0.015em;
-            line-height: 1.3;
-            text-shadow: 0 2px 10px rgba(124, 45, 18, 0.22);
-            opacity: 0;
-            transform: translateY(16px);
-            animation: kvsSplashFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.1s forwards;
-        }
-        .splash-sub-title {
-            margin: 0;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.90);
-            letter-spacing: 0.01em;
-            line-height: 1.45;
-            opacity: 0;
-            transform: translateY(14px);
-            animation: kvsSplashFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.75s forwards;
-        }
-        @keyframes kvsLogoGlideUp {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(-28px) scale(1); }
-        }
-        @keyframes kvsSplashFadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(16px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+    <style>
+/* === ROYAL SPLASH START === */
+#app-royal-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: linear-gradient(165deg, #FA8112 0%, #F57C14 55%, #EA580C 100%);
+    transition: opacity 0.45s ease;
+    cursor: pointer;
+    overflow: hidden;
+}
+#app-royal-splash.splash-hide {
+    opacity: 0;
+    pointer-events: none;
+}
+.splash-center-stage {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 136px;
+    height: 136px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.splash-white-card {
+    position: relative;
+    z-index: 2;
+    width: 136px;
+    height: 136px;
+    border-radius: 30px;
+    background: #ffffff;
+    box-shadow: 0 16px 38px rgba(124, 45, 18, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    overflow: hidden;
+    transform: translateY(0) scale(1);
+    animation: kvsLogoGlideUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    will-change: transform;
+}
+.splash-white-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 22px;
+}
+.splash-text-block {
+    position: fixed;
+    top: calc(50% + 62px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    padding: 0 24px;
+    text-align: center;
+}
+.splash-tagline {
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    text-shadow: 0 2px 10px rgba(124, 45, 18, 0.22);
+    opacity: 0;
+    transform: translateY(18px);
+    animation: kvsTextReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.1s forwards;
+}
+.splash-subline {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.90);
+    margin-top: 8px;
+    letter-spacing: 0.01em;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: kvsTextReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.75s forwards;
+}
+@keyframes kvsLogoGlideUp {
+    0% { transform: translateY(0) scale(1); }
+    100% { transform: translateY(-28px) scale(1); }
+}
+@keyframes kvsTextReveal {
+    0% { opacity: 0; transform: translateY(18px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+/* === ROYAL SPLASH END === */
     </style>
 
     <!-- Tailwind CSS CDN -->
@@ -749,18 +725,28 @@
 </head>
 <body class="min-h-dvh sm:py-4 sm:px-3">
 
-    <!-- ==================== OPENING SPLASH SCREEN ==================== -->
-    <div id="app-royal-splash" role="dialog" aria-label="युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) स्वागत स्क्रीन" onclick="dismissAppSplash()">
-        <div class="splash-center-stage">
-            <div class="splash-white-card">
-                <img id="app-splash-logo" src="/icon-192.png?v=7" decoding="sync" loading="eager" alt="युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) लोगो">
-            </div>
-        </div>
-        <div class="splash-text-block">
-            <p class="splash-main-title">युवा कोष्टा समाज समिति</p>
-            <p class="splash-sub-title">महानगर - झाँसी (उ.प्र.) • शिक्षा से उन्नति तक</p>
+<!-- === ROYAL SPLASH START === -->
+<div id="app-royal-splash" onclick="dismissRoyalSplash()" role="presentation" aria-label="स्वागत स्क्रीन">
+    <div class="splash-center-stage">
+        <div class="splash-white-card">
+            <img src="icon-192.png?v=7" alt="युवा कोष्टा समाज समिति लोगो">
         </div>
     </div>
+    <div class="splash-text-block">
+        <p class="splash-tagline">युवा कोष्टा समाज समिति</p>
+        <p class="splash-subline">महानगर - झाँसी (उ.प्र.) • शिक्षा से उन्नति तक</p>
+    </div>
+</div>
+<script>
+function dismissRoyalSplash() {
+    var el = document.getElementById('app-royal-splash');
+    if (!el || el.classList.contains('splash-hide')) return;
+    el.classList.add('splash-hide');
+    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 480);
+}
+setTimeout(dismissRoyalSplash, 4200);
+</script>
+<!-- === ROYAL SPLASH END === -->
 
     <!-- ==================== MOBILE-FIRST APP CONTAINER ==================== -->
     <div id="app-shell" class="w-full sm:max-w-[490px] mx-auto min-h-dvh sm:min-h-[850px] bg-[#F3F5FA] sm:rounded-[26px] sm:shadow-2xl sm:border sm:border-slate-300/70 flex flex-col relative">
@@ -12424,32 +12410,6 @@
             }
         });
 
-        // ==================== SPLASH SCREEN CONTROLLER ====================
-        let appSplashTimer = null;
-        let appSplashDismissed = false;
-
-        function dismissAppSplash() {
-            if (appSplashDismissed) return;
-            appSplashDismissed = true;
-            if (appSplashTimer) {
-                clearTimeout(appSplashTimer);
-                appSplashTimer = null;
-            }
-            document.documentElement.classList.remove('splash-active');
-            document.documentElement.style.backgroundColor = '';
-            const splash = document.getElementById('app-royal-splash') || document.getElementById('app-splash-screen');
-            if (splash) {
-                splash.classList.add('splash-fade-out');
-                setTimeout(() => {
-                    if (splash && splash.parentNode) {
-                        splash.remove();
-                    }
-                    ensurePageScrollUnlocked();
-                }, 460);
-            }
-            ensurePageScrollUnlocked();
-        }
-
         // ==================== 1. ANNUAL MEMBERSHIP FEE TRACKER + WHATSAPP REMINDER ====================
         function openFeeTracker(returnView) {
             if (!isAdmin()) {
@@ -13104,17 +13064,6 @@
                 passInput.focus();
             }
             showToast('कृपया अपने पासवर्ड से लॉगिन करें और नया 4-अंकीय PIN सेट करें');
-        }
-
-        function initAppSplash() {
-            const splashLogo = document.getElementById('app-splash-logo');
-            const pinLogo = document.getElementById('pin-lock-logo');
-            const officialLogo = document.querySelector('#screen-auth img');
-            if (officialLogo && officialLogo.src) {
-                if (splashLogo) splashLogo.src = officialLogo.src;
-                if (pinLogo) pinLogo.src = officialLogo.src;
-            }
-            appSplashTimer = setTimeout(dismissAppSplash, 4200);
         }
 
         // ==================== MY MEMBERSHIP FEE STATEMENT (MEMBER ONLY) ====================
@@ -14305,7 +14254,6 @@
         // ==================== INIT ====================
         (function initApp() {
             ensurePageScrollUnlocked();
-            initAppSplash();
             applySavedTheme();
             loadData();
             const today = new Date().toISOString().slice(0, 10);
