@@ -1,21 +1,50 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="hi" class="splash-active" style="background-color:#F57C14;">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) - संगठन प्रबंधन एवं डिजिटल पोर्टल</title>
-    <link rel="manifest" href="/manifest.json?v=8">
+    <link rel="manifest" href="/manifest.json?v=9">
     <meta name="theme-color" content="#F57C14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="/icon-192.png?v=6">
     <link rel="icon" type="image/png" href="/icon-192.png?v=6">
+    <style id="critical-boot-splash-style">
+        html.splash-active,
+        html.splash-active body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #F57C14 !important;
+            background-color: #F57C14 !important;
+        }
+        #app-royal-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: linear-gradient(165deg, #FA8112 0%, #F57C14 55%, #EA580C 100%);
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            opacity: 1;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+        }
+        #app-royal-splash.splash-fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+    </style>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
-    <!-- Google Fonts: Noto Sans Devanagari & Inter -->
+    <!-- Google Fonts: Noto Sans Devanagari & Inter (non-blocking paint) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
     <script>
         tailwind.config = {
@@ -740,7 +769,7 @@
     <div id="app-royal-splash" role="dialog" aria-label="युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) स्वागत स्क्रीन" onclick="dismissAppSplash()">
         <div class="splash-card-wrap">
             <div class="splash-card">
-                <img id="app-splash-logo" decoding="sync" loading="eager" alt="युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) लोगो">
+                <img id="app-splash-logo" src="icon-192.png" decoding="sync" loading="eager" alt="युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) लोगो">
             </div>
         </div>
         <div class="splash-text-group">
@@ -12422,6 +12451,8 @@
                 clearTimeout(appSplashTimer);
                 appSplashTimer = null;
             }
+            document.documentElement.classList.remove('splash-active');
+            document.documentElement.style.backgroundColor = '';
             const splash = document.getElementById('app-royal-splash') || document.getElementById('app-splash-screen');
             if (splash) {
                 splash.classList.add('splash-fade-out');
