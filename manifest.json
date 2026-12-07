@@ -5,8 +5,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#F57C14",
+  "theme_color": "#F57C14",
   "description": "युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) - संगठन प्रबंधन एवं डिजिटल पोर्टल",
   "icons": [
     {

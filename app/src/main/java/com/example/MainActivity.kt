@@ -496,7 +496,7 @@ private fun PortalWebScreen(
                     }
                 }
                 clearCache(true)
-                setBackgroundColor(AndroidColor.parseColor("#FFFFFF"))
+                setBackgroundColor(AndroidColor.parseColor("#F57C14"))
                 loadUrl("file:///android_asset/index.html")
                 webViewRef = this
             }
