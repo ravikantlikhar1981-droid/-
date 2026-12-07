@@ -128,7 +128,7 @@ private fun AppContent() {
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = ComposeColor(0xFFF57C14)
+        containerColor = ComposeColor.White
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -500,7 +500,7 @@ private fun PortalWebScreen(
                     }
                 }
                 clearCache(true)
-                setBackgroundColor(AndroidColor.parseColor("#F57C14"))
+                setBackgroundColor(AndroidColor.WHITE)
                 loadUrl("file:///android_asset/index.html")
                 webViewRef = this
             }
