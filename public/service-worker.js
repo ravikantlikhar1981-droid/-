@@ -1,8 +1,7 @@
-const CACHE_NAME = 'kosta-samaj-v41';
+const CACHE_NAME = 'kosta-samaj-v42';
 const urlsToCache = [
   '/',
   '/index.html',
-  '/manifest.json',
   '/icon-192.png',
   '/icon-512.png'
 ];
@@ -33,6 +32,16 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Always fetch fresh manifest.json directly from network (never serve stale cached manifest)
+  if (url.pathname.endsWith('/manifest.json')) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
   const isHtmlRequest =
     event.request.mode === 'navigate' ||
     url.pathname === '/' ||
@@ -54,9 +63,9 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Network-First with cache fallback for manifest & icons
+  // Network-First with cache fallback for icons & static files
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then(networkResponse => {
         if (networkResponse && networkResponse.ok) {
           const copy = networkResponse.clone();
