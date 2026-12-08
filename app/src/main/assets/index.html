@@ -1789,6 +1789,13 @@ setTimeout(dismissRoyalSplash, 5600);
 
                 <!-- ==================== VIEW 2A: प्राप्त/व्यय विवरण दर्ज करें ==================== -->
                 <section id="view-accounts-entry" class="hidden space-y-3 view-enter">
+                    <div class="bg-blue-50/95 border border-blue-200 rounded-2xl p-3.5 flex items-start gap-2.5 shadow-xs">
+                        <span class="w-6 h-6 rounded-full bg-[#1E3A8A] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">i</span>
+                        <p class="text-[11.5px] font-bold text-slate-800 leading-relaxed">
+                            ऑनलाइन / पोर्टल से आए और वेरीफाई किए गए सदस्य शुल्क स्वतः कोष में जुड़ जाते हैं। यहाँ केवल ऑफ़लाइन नकद सहयोग या समिति के व्यय (खर्च) दर्ज करें।
+                        </p>
+                    </div>
+
                     <div class="bg-white rounded-2xl border border-orange-200 shadow-sm p-3.5 space-y-2.5">
                         <p class="text-xs font-extrabold text-slate-700 px-0.5">प्रविष्टि की श्रेणी चुनें</p>
 
@@ -1797,8 +1804,8 @@ setTimeout(dismissRoyalSplash, 5600);
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
                                 <div class="min-w-0">
-                                    <p class="text-sm font-extrabold text-emerald-950">1. सदस्यता शुल्क</p>
-                                    <p class="text-[11px] text-emerald-800/85 mt-0.5">सदस्य का नाम, रसीद दिनांक, अमाउंट व माध्यम</p>
+                                    <p class="text-sm font-extrabold text-emerald-950">1. सदस्यता शुल्क (नकद)</p>
+                                    <p class="text-[11px] text-emerald-800/85 mt-0.5">ऑफ़लाइन नकद सदस्यता शुल्क, रसीद दिनांक, अमाउंट व माध्यम</p>
                                 </div>
                             </div>
                             <span class="text-emerald-700 font-extrabold text-base shrink-0">→</span>
@@ -1809,8 +1816,8 @@ setTimeout(dismissRoyalSplash, 5600);
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-10 h-10 rounded-xl bg-[#1E3A8A] text-white font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
                                 <div class="min-w-0">
-                                    <p class="text-sm font-extrabold text-indigo-950">2. अन्य सहयोग</p>
-                                    <p class="text-[11px] text-indigo-800/85 mt-0.5">देने वाले का नाम, दिनांक, धनराशि व माध्यम</p>
+                                    <p class="text-sm font-extrabold text-indigo-950">2. अन्य सहयोग (नकद)</p>
+                                    <p class="text-[11px] text-indigo-800/85 mt-0.5">ऑफ़लाइन नकद सहयोग, देने वाले का नाम, दिनांक, धनराशि व माध्यम</p>
                                 </div>
                             </div>
                             <span class="text-[#1E3A8A] font-extrabold text-base shrink-0">→</span>
@@ -7837,7 +7844,7 @@ setTimeout(dismissRoyalSplash, 5600);
                 const amt = Number(t.amount) || 0;
                 if (t.type === 'expense') {
                     expenseTotal += amt;
-                } else if (t.txCategory === 'membership') {
+                } else if (t.txCategory === 'membership' || (!t.txCategory && String(t.purpose || '').includes('सदस्यता'))) {
                     membershipTotal += amt;
                 } else {
                     otherTotal += amt;
@@ -7911,21 +7918,43 @@ setTimeout(dismissRoyalSplash, 5600);
             dl.innerHTML = (appData.users || []).map(u => `<option value="${escapeHtml(getUserDisplayName(u))}"></option>`).join('');
         }
 
+        function generateAutoReceiptNo(dateStr) {
+            const yearStr = (dateStr && /^\d{4}/.test(String(dateStr)))
+                ? String(dateStr).slice(0, 4)
+                : String(new Date().getFullYear());
+            const prefix = `NYKSS-${yearStr}-`;
+            let maxSeq = 0;
+            (appData.transactions || []).forEach(t => {
+                if (!t || !t.receiptNo) return;
+                const rn = String(t.receiptNo);
+                if (rn.startsWith(prefix)) {
+                    const num = parseInt(rn.slice(prefix.length), 10);
+                    if (Number.isInteger(num) && num > maxSeq) maxSeq = num;
+                }
+            });
+            const nextSeq = Math.max(maxSeq + 1, (appData.transactions || []).length + 1);
+            return `${prefix}${String(nextSeq).padStart(3, '0')}`;
+        }
+
         function openTransactionModalWithType(presetType) {
             if (!isTreasurerAdmin()) {
                 return showToast('आय-व्यय विवरण भरने की अनुमति केवल कोषाध्यक्ष / एडमिन को है');
             }
             openTransactionModal();
             document.getElementById('tx-type').value = presetType;
+            const modeEl = document.getElementById('tx-mode');
             if (presetType === 'membership') {
-                document.getElementById('tx-modal-title').textContent = 'सदस्यता शुल्क जोड़ें';
+                document.getElementById('tx-modal-title').textContent = 'सदस्यता शुल्क (नकद) जोड़ें';
                 document.getElementById('tx-purpose').value = `वार्षिक सदस्यता शुल्क (${getSelectedAccountYear()})`;
+                if (modeEl) modeEl.value = 'नकद';
             } else if (presetType === 'other') {
-                document.getElementById('tx-modal-title').textContent = 'अन्य सहयोग जोड़ें';
+                document.getElementById('tx-modal-title').textContent = 'अन्य सहयोग (नकद) जोड़ें';
+                if (modeEl) modeEl.value = 'नकद';
             } else if (presetType === 'expense') {
                 document.getElementById('tx-modal-title').textContent = 'व्यय धनराशि (खर्च) जोड़ें';
             }
             handleTxTypeChange();
+            toggleUtrRequirement();
         }
 
         function openOpeningBalanceModal() {
@@ -8968,28 +8997,38 @@ setTimeout(dismissRoyalSplash, 5600);
             };
             appData.users.unshift(newMember);
 
-            const seq = String(appData.transactions.length + 1).padStart(3, '0');
-            appData.transactions.unshift({
-                id: 'tx_' + Date.now(),
-                userId: newMember.id,
-                memberSn: finalSn,
-                receiptNo: `NYKSS-${new Date().getFullYear()}-${seq}`,
-                type: 'income',
-                amount: Number(req.feeAmount) || 500,
-                person: `${formatNameWithSn(req.name, finalSn)} (${loginId})`,
-                txCategory: 'membership',
-                purpose: req.memberType === 'old' ? 'सदस्यता शुल्क — पुराना सदस्य (वेरीफाई)' : 'नई सदस्यता शुल्क (वेरीफाई)',
-                mode: req.mode || 'UPI',
-                utr: req.utr || 'VERIFIED',
-                proofId: req.proofId || '',
-                verified: true,
-                date: req.appliedDate || today
-            });
+            if (!Array.isArray(appData.transactions)) appData.transactions = [];
+            const alreadyPosted = appData.transactions.some(t => t && t.pendingId && t.pendingId === reqId);
+            const txDate = req.appliedDate || today;
+            if (!alreadyPosted) {
+                const receiptNo = generateAutoReceiptNo(txDate);
+                appData.transactions.unshift({
+                    id: 'tx_' + Date.now(),
+                    pendingId: reqId,
+                    userId: newMember.id,
+                    memberRefId: newMember.id,
+                    memberSn: finalSn,
+                    receiptNo: receiptNo,
+                    type: 'income',
+                    amount: Number(req.feeAmount) || 500,
+                    person: `${formatNameWithSn(req.name, finalSn)} (${loginId})`,
+                    txCategory: 'membership',
+                    purpose: req.memberType === 'old' ? 'सदस्यता शुल्क — पुराना सदस्य (वेरीफाई)' : 'नई सदस्यता शुल्क (वेरीफाई)',
+                    mode: req.mode || 'UPI',
+                    utr: req.utr || 'VERIFIED',
+                    proofId: req.proofId || '',
+                    verified: true,
+                    verifiedAt: new Date().toISOString(),
+                    date: txDate
+                });
+            }
 
-            recordAuditLog('MEMBER_VERIFY', `नया सदस्य सत्यापित: ${formatNameWithSn(req.name, finalSn)} (${loginId}) • शुल्क ${formatINR(req.feeAmount)}`);
-            saveData();
+            recordAuditLog('MEMBER_VERIFY', `नया सदस्य सत्यापित: ${formatNameWithSn(req.name, finalSn)} (${loginId}) • शुल्क ${formatINR(req.feeAmount)} (कोष में स्वतः जुड़ा)`);
+            saveData(true);
             renderMembers();
-            openCredentialsModal(newMember, `सदस्यता वेरीफाई एवं S.N. ${finalSn} जारी ✓`);
+            renderDashboard();
+            renderAccounts();
+            openCredentialsModal(newMember, `सदस्यता वेरीफाई, S.N. ${finalSn} जारी एवं शुल्क कोष में जुड़ा ✓`);
         }
 
         function resetMemberPassword(userId) {
@@ -14047,11 +14086,28 @@ setTimeout(dismissRoyalSplash, 5600);
             }).join('');
         }
 
+        function verifyMemberFeePayment(feeId) {
+            return approvePendingMemberFee(feeId);
+        }
+
         function approvePendingMemberFee(feeId) {
             if (!isTreasurerAdmin()) return;
             if (!Array.isArray(appData.pendingMemberFees)) return;
+            if (!Array.isArray(appData.transactions)) appData.transactions = [];
+
             const idx = appData.pendingMemberFees.findIndex(f => f && f.id === feeId);
             if (idx === -1) return;
+
+            // Duplicate guard: prevent double-posting the same pendingId into organization fund
+            const alreadyPosted = appData.transactions.some(t => t && t.pendingId && t.pendingId === feeId);
+            if (alreadyPosted) {
+                appData.pendingMemberFees.splice(idx, 1);
+                saveData(true);
+                renderAdminFeeNotifyView();
+                renderDashboard();
+                renderAccounts();
+                return showToast('यह भुगतान पहले ही वेरीफाई होकर संगठन कोष में जुड़ चुका है');
+            }
 
             const req = appData.pendingMemberFees[idx];
             appData.pendingMemberFees.splice(idx, 1);
@@ -14059,6 +14115,7 @@ setTimeout(dismissRoyalSplash, 5600);
             const feeWin = getFeeCollectionWindow();
             const nowIso = new Date().toISOString();
             const today = nowIso.slice(0, 10);
+            const txDate = req.submittedDate || today;
             const memberObj = (appData.users || []).find(u =>
                 (req.memberId && u.id === req.memberId) || (req.memberLoginId && u.loginId === req.memberLoginId)
             );
@@ -14070,43 +14127,48 @@ setTimeout(dismissRoyalSplash, 5600);
                 ? `${formatNameWithSn(resolvedName, resolvedSn)} (${resolvedLoginId})`
                 : formatNameWithSn(resolvedName, resolvedSn);
 
-            const seq = String((appData.transactions || []).length + 1).padStart(3, '0');
-            const txCategory = req.feeType === 'अन्य सहयोग राशि' ? 'other' : 'membership';
+            const feeTypeText = String(req.feeType || 'वार्षिक सदस्यता शुल्क').trim();
+            const txCategory = (feeTypeText === 'अन्य सहयोग राशि' || feeTypeText.includes('सहयोग')) ? 'other' : 'membership';
+            const receiptNo = generateAutoReceiptNo(txDate);
             const newTx = {
                 id: 'tx_' + Date.now(),
+                pendingId: feeId,
                 userId: resolvedMemberId,
                 memberRefId: resolvedMemberId,
                 memberSn: resolvedSn || undefined,
-                receiptNo: `NYKSS-${new Date().getFullYear()}-${seq}`,
+                receiptNo: receiptNo,
                 type: 'income',
                 txCategory: txCategory,
                 amount: Number(req.amount) || 500,
                 person: personLabel,
-                purpose: req.feeType || 'वार्षिक सदस्यता शुल्क',
+                purpose: feeTypeText,
                 mode: req.mode || 'UPI',
                 utr: req.utr || 'VERIFIED',
                 proofId: req.proofId || '',
                 verified: true,
-                date: req.submittedDate || today,
+                date: txDate,
                 verifiedAt: nowIso,
                 windowOpenedAt: feeWin.openedAt || req.windowOpenedAt || ''
             };
             appData.transactions.unshift(newTx);
 
-            if (memberObj) {
-                if (feeWin.cycleId) memberObj.lastFeeCycleId = feeWin.cycleId;
-                if (feeWin.openedAt) memberObj.lastFeeCyclePaidAt = feeWin.openedAt;
-            }
-            if (resolvedMemberId && !feeWin.verifiedMemberIds.includes(resolvedMemberId)) {
-                feeWin.verifiedMemberIds.push(resolvedMemberId);
+            if (txCategory === 'membership') {
+                if (memberObj) {
+                    if (feeWin.cycleId) memberObj.lastFeeCycleId = feeWin.cycleId;
+                    if (feeWin.openedAt) memberObj.lastFeeCyclePaidAt = feeWin.openedAt;
+                }
+                if (resolvedMemberId && !feeWin.verifiedMemberIds.includes(resolvedMemberId)) {
+                    feeWin.verifiedMemberIds.push(resolvedMemberId);
+                }
             }
 
-            recordAuditLog('MEMBER_FEE_VERIFY', `सदस्य शुल्क सत्यापित (${newTx.receiptNo}): ${personLabel} • ${formatINR(newTx.amount)} (${newTx.mode})`);
+            recordAuditLog('MEMBER_FEE_VERIFY', `सदस्य भुगतान सत्यापित (${newTx.receiptNo}): ${personLabel} • ${formatINR(newTx.amount)} (${txCategory === 'membership' ? 'सदस्यता शुल्क' : 'अन्य सहयोग'}) • कोष में स्वतः जुड़ा`);
             saveData(true);
             renderAdminFeeNotifyView();
             renderDashboard();
+            renderAccounts();
             if (currentView === 'members') renderMembers();
-            showToast(`शुल्क सत्यापित ✓ रसीद ${newTx.receiptNo} जारी एवं सदस्य सामान्य (सफ़ेद) हो गया`);
+            showToast(`वेरीफाई ✓ रसीद ${newTx.receiptNo} जारी व ${formatINR(newTx.amount)} संगठन कोष में जुड़ गए`);
         }
 
         function rejectPendingMemberFee(feeId) {
