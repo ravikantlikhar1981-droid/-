@@ -125,21 +125,20 @@
     animation: royalFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
 }
 .splash-progress-track {
-    width: 132px;
-    height: 4px;
-    border-radius: 9999px;
-    background: #FED7AA;
+    width: 190px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(234, 88, 12, 0.15);
+    margin: 16px auto 0;
     overflow: hidden;
-    margin: 20px auto 0 auto;
-    opacity: 0;
-    animation: royalFadeUp 0.5s ease 0.65s forwards;
 }
 .splash-progress-bar {
     height: 100%;
     width: 0%;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, #F97316, #F59E0B, #EA580C);
-    animation: royalProgressFill 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FBBF24 0%, #F97316 55%, #EA580C 100%);
+    box-shadow: 0 0 8px rgba(249, 115, 22, 0.45);
+    animation: splashProgressFill 5.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 @keyframes royalAuraSpin {
     0% { transform: rotate(0deg); }
@@ -153,7 +152,7 @@
     0% { opacity: 0; transform: translateY(14px); }
     100% { opacity: 1; transform: translateY(0); }
 }
-@keyframes royalProgressFill {
+@keyframes splashProgressFill {
     0% { width: 0%; }
     100% { width: 100%; }
 }
@@ -810,7 +809,7 @@ function dismissRoyalSplash() {
     el.classList.add('splash-hide');
     setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 480);
 }
-setTimeout(dismissRoyalSplash, 2600);
+setTimeout(dismissRoyalSplash, 5600);
 </script>
 <!-- === ROYAL SPLASH END === -->
 
