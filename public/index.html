@@ -1804,31 +1804,19 @@ setTimeout(dismissRoyalSplash, 5600);
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
                                 <div class="min-w-0">
-                                    <p class="text-sm font-extrabold text-emerald-950">1. सदस्यता शुल्क (नकद)</p>
-                                    <p class="text-[11px] text-emerald-800/85 mt-0.5">ऑफ़लाइन नकद सदस्यता शुल्क, रसीद दिनांक, अमाउंट व माध्यम</p>
+                                    <p class="text-sm font-extrabold text-emerald-950">1. सदस्यता शुल्क / अन्य सहयोग (नकद)</p>
+                                    <p class="text-[11px] text-emerald-800/85 mt-0.5">ऑफ़लाइन नकद सदस्यता शुल्क या अन्य सहयोग दर्ज करें</p>
                                 </div>
                             </div>
                             <span class="text-emerald-700 font-extrabold text-base shrink-0">→</span>
                         </button>
 
-                        <button type="button" onclick="selectTodayEntryType('other')"
-                            class="w-full px-4 py-4 rounded-2xl bg-indigo-50/90 hover:bg-indigo-100 active:scale-[0.99] border border-indigo-200 text-left flex items-center justify-between gap-3 transition shadow-xs">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-10 h-10 rounded-xl bg-[#1E3A8A] text-white font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
-                                <div class="min-w-0">
-                                    <p class="text-sm font-extrabold text-indigo-950">2. अन्य सहयोग (नकद)</p>
-                                    <p class="text-[11px] text-indigo-800/85 mt-0.5">ऑफ़लाइन नकद सहयोग, देने वाले का नाम, दिनांक, धनराशि व माध्यम</p>
-                                </div>
-                            </div>
-                            <span class="text-[#1E3A8A] font-extrabold text-base shrink-0">→</span>
-                        </button>
-
                         <button id="btn-action-expense" type="button" onclick="selectTodayEntryType('expense')"
                             class="w-full px-4 py-4 rounded-2xl bg-rose-50/90 hover:bg-rose-100 active:scale-[0.99] border border-rose-200 text-left flex items-center justify-between gap-3 transition shadow-xs">
                             <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-10 h-10 rounded-xl bg-rose-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
+                                <span class="w-10 h-10 rounded-xl bg-rose-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
                                 <div class="min-w-0">
-                                    <p class="text-sm font-extrabold text-rose-950">3. व्यय धनराशि (खर्च)</p>
+                                    <p class="text-sm font-extrabold text-rose-950">2. व्यय धनराशि (खर्च)</p>
                                     <p class="text-[11px] text-rose-800/85 mt-0.5">अमाउंट, किस मद में खर्च, माध्यम व बिल अपलोड</p>
                                 </div>
                             </div>
@@ -3541,6 +3529,16 @@ setTimeout(dismissRoyalSplash, 5600);
                 <input type="hidden" id="tx-edit-id">
 
                 <input type="hidden" id="tx-type" value="membership">
+
+                <!-- Cash Income Category Selector (सदस्यता शुल्क / अन्य सहयोग) -->
+                <div id="tx-cash-category-wrap" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5 space-y-1">
+                    <label for="tx-cash-category" class="block text-xs font-extrabold text-emerald-950">नकद सहयोग का प्रकार *</label>
+                    <select id="tx-cash-category" onchange="onTxCashCategoryChange()"
+                        class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-white text-sm font-extrabold text-slate-900 outline-none focus:border-emerald-600">
+                        <option value="membership">सदस्यता शुल्क</option>
+                        <option value="other">अन्य सहयोग</option>
+                    </select>
+                </div>
 
                 <!-- Person Name (सदस्य का नाम / धनराशि देने वाले का नाम — Hidden/Optional for Expense) -->
                 <div id="tx-person-wrapper" class="space-y-2.5">
@@ -7943,18 +7941,40 @@ setTimeout(dismissRoyalSplash, 5600);
             openTransactionModal();
             document.getElementById('tx-type').value = presetType;
             const modeEl = document.getElementById('tx-mode');
+            const catEl = document.getElementById('tx-cash-category');
             if (presetType === 'membership') {
-                document.getElementById('tx-modal-title').textContent = 'सदस्यता शुल्क (नकद) जोड़ें';
+                document.getElementById('tx-modal-title').textContent = 'सदस्यता शुल्क / अन्य सहयोग (नकद)';
                 document.getElementById('tx-purpose').value = `वार्षिक सदस्यता शुल्क (${getSelectedAccountYear()})`;
+                if (catEl) catEl.value = 'membership';
                 if (modeEl) modeEl.value = 'नकद';
             } else if (presetType === 'other') {
-                document.getElementById('tx-modal-title').textContent = 'अन्य सहयोग (नकद) जोड़ें';
+                document.getElementById('tx-modal-title').textContent = 'सदस्यता शुल्क / अन्य सहयोग (नकद)';
+                document.getElementById('tx-purpose').value = '';
+                if (catEl) catEl.value = 'other';
                 if (modeEl) modeEl.value = 'नकद';
             } else if (presetType === 'expense') {
                 document.getElementById('tx-modal-title').textContent = 'व्यय धनराशि (खर्च) जोड़ें';
             }
             handleTxTypeChange();
             toggleUtrRequirement();
+        }
+
+        function onTxCashCategoryChange() {
+            const catEl = document.getElementById('tx-cash-category');
+            if (!catEl) return;
+            const selectedCat = catEl.value === 'other' ? 'other' : 'membership';
+            document.getElementById('tx-type').value = selectedCat;
+            const purposeInput = document.getElementById('tx-purpose');
+            if (selectedCat === 'membership') {
+                if (purposeInput && !purposeInput.value.trim()) {
+                    purposeInput.value = `वार्षिक सदस्यता शुल्क (${getSelectedAccountYear()})`;
+                }
+            } else {
+                if (purposeInput && purposeInput.value.trim().startsWith('वार्षिक सदस्यता शुल्क')) {
+                    purposeInput.value = '';
+                }
+            }
+            handleTxTypeChange();
         }
 
         function openOpeningBalanceModal() {
@@ -8010,6 +8030,12 @@ setTimeout(dismissRoyalSplash, 5600);
             orgBox.classList.toggle('hidden', isAdmin());
             const snLookupWrap = document.getElementById('tx-sn-lookup-wrap');
             if (snLookupWrap) snLookupWrap.classList.toggle('hidden', !isAdmin() || txVal === 'expense');
+            const cashCatWrap = document.getElementById('tx-cash-category-wrap');
+            const cashCatSel = document.getElementById('tx-cash-category');
+            if (cashCatWrap) cashCatWrap.classList.toggle('hidden', txVal === 'expense');
+            if (cashCatSel && txVal !== 'expense') {
+                cashCatSel.value = txVal === 'other' ? 'other' : 'membership';
+            }
 
             if (txVal === 'membership') {
                 personWrap.classList.remove('hidden');
@@ -8023,15 +8049,15 @@ setTimeout(dismissRoyalSplash, 5600);
                 billBox.classList.add('hidden');
             } else if (txVal === 'other') {
                 personWrap.classList.remove('hidden');
-                personLabel.textContent = 'धनराशि देने वाले का नाम *';
+                personLabel.textContent = 'देने वाले का नाम *';
                 personInput.required = true;
-                personInput.placeholder = 'सहयोगकर्ता का पूरा नाम';
+                personInput.placeholder = 'सहयोगकर्ता का पूरा नाम लिखें या चुनें';
                 dateLabel.textContent = 'दिनांक *';
-                amountLabel.textContent = 'धनराशि (₹) *';
+                amountLabel.textContent = 'अमाउंट (₹) *';
                 purposeWrap.classList.remove('hidden');
-                purposeLabel.textContent = 'सहयोग विवरण (वैकल्पिक)';
+                purposeLabel.textContent = 'सहयोग का उद्देश्य / मद';
                 purposeInput.required = false;
-                purposeInput.placeholder = 'उदा. उत्सव / धर्मशाला सहयोग';
+                purposeInput.placeholder = 'उदा. उत्सव / धर्मशाला / सामाजिक कार्यक्रम सहयोग';
                 billBox.classList.add('hidden');
             } else {
                 // expense
