@@ -17,11 +17,6 @@
     inset: 0;
     z-index: 9999;
     background: radial-gradient(circle at 50% 42%, #FFFDF9 0%, #FFFFFF 65%, #FFF7ED 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
     transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
     cursor: pointer;
     overflow: hidden;
@@ -33,19 +28,21 @@
     visibility: hidden;
     pointer-events: none;
 }
-.splash-aura-wrap {
-    position: relative;
-    width: 176px;
-    height: 176px;
+.splash-center-stage {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 156px;
+    height: 156px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 24px;
-    animation: royalLogoPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    z-index: 2;
 }
 .splash-rainbow-blur {
     position: absolute;
-    inset: -12px;
+    inset: -18px;
     border-radius: 9999px;
     background: conic-gradient(from 0deg, #F97316, #FACC15, #EC4899, #8B5CF6, #0EA5E9, #10B981, #F97316);
     filter: blur(22px);
@@ -54,8 +51,8 @@
 }
 .splash-glow-ring {
     position: absolute;
-    inset: 6px;
-    border-radius: 36px;
+    inset: -6px;
+    border-radius: 38px;
     padding: 3px;
     background: conic-gradient(from 45deg, #EA580C, #F59E0B, #EC4899, #6366F1, #0EA5E9, #F59E0B, #EA580C);
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -66,8 +63,8 @@
 .splash-white-card {
     position: relative;
     z-index: 2;
-    width: 148px;
-    height: 148px;
+    width: 156px;
+    height: 156px;
     border-radius: 32px;
     background: #ffffff;
     box-shadow: 0 14px 36px rgba(234, 88, 12, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
@@ -75,6 +72,7 @@
     align-items: center;
     justify-content: center;
     padding: 10px;
+    box-sizing: border-box;
     overflow: hidden;
 }
 .splash-white-card img {
@@ -84,10 +82,15 @@
     border-radius: 22px;
 }
 .splash-text-block {
-    position: relative;
-    z-index: 2;
+    position: fixed;
+    top: calc(50% + 105px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    padding: 0 20px;
+    box-sizing: border-box;
     text-align: center;
-    max-width: 340px;
+    z-index: 2;
     font-family: "Noto Sans Devanagari", Inter, system-ui, -apple-system, sans-serif;
 }
 .splash-motto {
@@ -784,7 +787,7 @@
 
 <!-- === ROYAL SPLASH START === -->
 <div id="app-royal-splash" onclick="dismissRoyalSplash()" role="presentation" aria-label="स्वागत स्क्रीन">
-    <div class="splash-aura-wrap">
+    <div class="splash-center-stage">
         <div class="splash-rainbow-blur"></div>
         <div class="splash-glow-ring"></div>
         <div class="splash-white-card">
