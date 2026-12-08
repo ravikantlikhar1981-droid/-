@@ -709,6 +709,9 @@
                 border: 2px solid #1E3A8A !important;
                 box-shadow: none !important;
             }
+            body.print-statement #stmt-rows {
+                overflow: visible !important;
+            }
             #app-royal-splash,
             #app-splash-screen {
                 display: none !important;
@@ -8335,13 +8338,21 @@ setTimeout(dismissRoyalSplash, 5600);
             const summaryCard = document.getElementById('stmt-summary-card');
             const rowsBox = document.getElementById('stmt-rows');
 
+            const formatPdfUtrLine = (t) => {
+                const refVal = String(t && t.utr ? t.utr : '').trim();
+                if (!refVal) return '';
+                const modeStr = String(t && t.mode ? t.mode : '').trim();
+                const label = modeStr === 'नकद' ? 'नकद रिमार्क' : 'UTR / ट्रांज़ैक्शन ID';
+                return `<div class="font-mono text-[10px] font-bold text-[#1E3A8A] mt-0.5 break-all">${label}: ${escapeHtml(refVal)}</div>`;
+            };
+
             document.getElementById('stmt-gen-date').textContent = formatDateHindi(new Date().toISOString().slice(0, 10));
 
             if (activeAccountPdfMode === 'membership') {
                 if (titleEl) titleEl.textContent = '|| प्राप्त सदस्यता शुल्क रजिस्टर (A4 PDF रिपोर्ट) ||';
                 document.getElementById('stmt-period-label').textContent = `सदस्यता शुल्क विवरण — वर्ष ${baseYear} (सत्र ${l.year})`;
                 if (summaryCard) summaryCard.classList.add('hidden');
-                const feeList = verifiedTx.filter(t => t.type !== 'expense' && getTxCategory(t) === 'membership');
+                const feeList = verifiedTx.filter(t => t.type !== 'expense' && (t.txCategory === 'membership' || String(t.purpose || '').includes('सदस्यता')));
                 const totalFee = feeList.reduce((sum, t) => sum + Number(t.amount || 0), 0);
                 if (feeList.length === 0) {
                     rowsBox.innerHTML = '<div class="p-4 text-center text-slate-500">इस वर्ष में कोई सत्यापित सदस्यता शुल्क प्रविष्टि दर्ज नहीं है।</div>';
@@ -8364,16 +8375,22 @@ setTimeout(dismissRoyalSplash, 5600);
                                         <td class="p-1.5 font-mono font-bold text-slate-600 border-r border-slate-200">${idx + 1}</td>
                                         <td class="p-1.5 whitespace-nowrap border-r border-slate-200">${escapeHtml(formatDateHindi(t.date))}</td>
                                         <td class="p-1.5 font-mono text-[10px] border-r border-slate-200">${escapeHtml(t.receiptNo || '-')}</td>
-                                        <td class="p-1.5 font-bold text-slate-900 border-r border-slate-200">${escapeHtml(getTxDisplayPerson(t))}</td>
-                                        <td class="p-1.5 text-slate-600 border-r border-slate-200">${escapeHtml(t.mode || '-')}${t.utr ? ` (${escapeHtml(t.utr)})` : ''}</td>
-                                        <td class="p-1.5 text-right font-mono font-extrabold text-emerald-800">${formatINR(t.amount)}</td>
+                                        <td class="p-1.5 border-r border-slate-200">
+                                            <div class="font-bold text-slate-900">${escapeHtml(getTxDisplayPerson(t))}</div>
+                                            ${t.purpose ? `<div class="text-[10px] text-slate-600">${escapeHtml(t.purpose)}</div>` : ''}
+                                        </td>
+                                        <td class="p-1.5 text-slate-600 border-r border-slate-200">
+                                            <div>${escapeHtml(t.mode || '-')}</div>
+                                            ${formatPdfUtrLine(t)}
+                                        </td>
+                                        <td class="p-1.5 text-right font-mono font-extrabold text-emerald-800 whitespace-nowrap">${formatINR(t.amount)}</td>
                                     </tr>
                                 `).join('')}
                             </tbody>
                             <tfoot>
                                 <tr class="bg-emerald-100/80 border-t-2 border-emerald-300 font-extrabold text-emerald-950">
                                     <td colspan="5" class="p-2 text-right">कुल प्राप्त सदस्यता शुल्क (${feeList.length} रसीदें):</td>
-                                    <td class="p-2 text-right font-mono text-xs">${formatINR(totalFee)}</td>
+                                    <td class="p-2 text-right font-mono text-xs whitespace-nowrap">${formatINR(totalFee)}</td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -8412,15 +8429,18 @@ setTimeout(dismissRoyalSplash, 5600);
                                         <td class="p-1.5 font-mono text-[10px] border-r border-slate-200">${escapeHtml(t.receiptNo || '-')}</td>
                                         <td class="p-1.5 font-bold text-slate-900 border-r border-slate-200">${escapeHtml(t.purpose || '-')}</td>
                                         <td class="p-1.5 text-slate-800 border-r border-slate-200">${escapeHtml(getTxDisplayPerson(t))}</td>
-                                        <td class="p-1.5 text-slate-600 border-r border-slate-200">${escapeHtml(t.mode || '-')}${t.utr ? ` (${escapeHtml(t.utr)})` : ''}</td>
-                                        <td class="p-1.5 text-right font-mono font-extrabold text-rose-700">${formatINR(t.amount)}</td>
+                                        <td class="p-1.5 text-slate-600 border-r border-slate-200">
+                                            <div>${escapeHtml(t.mode || '-')}</div>
+                                            ${formatPdfUtrLine(t)}
+                                        </td>
+                                        <td class="p-1.5 text-right font-mono font-extrabold text-rose-700 whitespace-nowrap">${formatINR(t.amount)}</td>
                                     </tr>
                                 `).join('')}
                             </tbody>
                             <tfoot>
                                 <tr class="bg-rose-100/80 border-t-2 border-rose-300 font-extrabold text-rose-950">
                                     <td colspan="6" class="p-2 text-right">कुल व्यय योग (${expList.length} वाउचर):</td>
-                                    <td class="p-2 text-right font-mono text-xs">${formatINR(totalExp)}</td>
+                                    <td class="p-2 text-right font-mono text-xs whitespace-nowrap">${formatINR(totalExp)}</td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -8468,6 +8488,7 @@ setTimeout(dismissRoyalSplash, 5600);
                                         <td class="p-1.5 border-r border-slate-200">
                                             <div class="font-bold text-slate-900">${escapeHtml(getTxDisplayPerson(t))}</div>
                                             <div class="text-slate-600">${escapeHtml(t.purpose || '-')} • ${escapeHtml(t.mode || '-')}</div>
+                                            ${formatPdfUtrLine(t)}
                                         </td>
                                         <td class="p-1.5 text-right font-mono font-extrabold whitespace-nowrap ${t.type !== 'expense' ? 'text-emerald-700' : 'text-rose-700'}">
                                             ${t.type !== 'expense' ? '+' : '-'}${formatINR(t.amount)}
