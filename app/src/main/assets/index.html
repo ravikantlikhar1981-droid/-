@@ -8037,6 +8037,22 @@ setTimeout(dismissRoyalSplash, 5600);
                 cashCatSel.value = txVal === 'other' ? 'other' : 'membership';
             }
 
+            const modeEl = document.getElementById('tx-mode');
+            if (modeEl) {
+                const editIdVal = document.getElementById('tx-edit-id') ? document.getElementById('tx-edit-id').value : '';
+                const editingTx = editIdVal ? (appData.transactions || []).find(t => t && t.id === editIdVal) : null;
+                const keepOnlineForEdit = !!(editingTx && editingTx.mode && editingTx.mode !== 'नकद');
+                const cashOnlyMode = isAdmin() && txVal !== 'expense' && !keepOnlineForEdit;
+                const prevMode = modeEl.value;
+                if (cashOnlyMode) {
+                    modeEl.innerHTML = '<option value="नकद">नकद</option>';
+                    modeEl.value = 'नकद';
+                } else {
+                    modeEl.innerHTML = '<option value="नकद">नकद</option><option value="UPI / A/C ट्रांसफर">UPI / A/C ट्रांसफर</option>';
+                    modeEl.value = (prevMode === 'UPI / A/C ट्रांसफर') ? 'UPI / A/C ट्रांसफर' : 'नकद';
+                }
+            }
+
             if (txVal === 'membership') {
                 personWrap.classList.remove('hidden');
                 personLabel.textContent = 'सदस्य का नाम *';
@@ -8172,6 +8188,7 @@ setTimeout(dismissRoyalSplash, 5600);
             document.getElementById('tx-modal-title').textContent = `प्रविष्टि संपादित करें (${tx.receiptNo})`;
             document.getElementById('tx-submit-btn').textContent = 'बदलाव सहेजें';
             document.getElementById('tx-type').value = tx.type === 'expense' ? 'expense' : (tx.txCategory || 'other');
+            handleTxTypeChange();
             document.getElementById('tx-amount').value = tx.amount;
             document.getElementById('tx-mode').value = (tx.mode === 'नकद') ? 'नकद' : 'UPI / A/C ट्रांसफर';
             document.getElementById('tx-date').value = tx.date;
@@ -8192,7 +8209,7 @@ setTimeout(dismissRoyalSplash, 5600);
                 document.getElementById('tx-bill-status').className = 'text-[10.5px] font-bold text-emerald-700';
                 document.getElementById('btn-clear-tx-bill').classList.remove('hidden');
             }
-            handleTxTypeChange();
+            toggleUtrRequirement();
         }
 
         function openTxBillViewer(txId) {
