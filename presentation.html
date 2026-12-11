@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>युवा कोष्टा समाज समिति, झाँसी — आधिकारिक ऐप प्रेजेंटेशन (PDF)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #1E3A8A;
+            --navy-dark: #0F172A;
+            --saffron: #EA580C;
+            --saffron-light: #F97316;
+            --gold: #D97706;
+            --emerald: #047857;
+            --rose: #BE123C;
+            --teal: #0F766E;
+            --bg-page: #F1F5F9;
+            --card-border: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans Devanagari', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-page);
+            color: #0F172A;
+            line-height: 1.48;
+        }
+
+        /* Sticky Presentation Toolbar (Hidden in Print/PDF) */
+        .pres-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #C2410C 100%);
+            color: #FFFFFF;
+            padding: 12px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.25);
+        }
+
+        .pres-toolbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pres-toolbar-brand img {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #FFFDE8;
+            padding: 2px;
+            object-fit: contain;
+        }
+
+        .pres-toolbar-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .pres-toolbar-sub {
+            font-size: 11px;
+            color: #FDE68A;
+            margin: 2px 0 0;
+            font-weight: 600;
+        }
+
+        .pres-toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.14s ease, opacity 0.14s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+            color: #FFFFFF;
+            box-shadow: 0 3px 12px rgba(234, 88, 12, 0.4);
+        }
+
+        .btn-slideshow {
+            background: rgba(255, 255, 255, 0.16);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.92);
+            color: #1E3A8A;
+        }
+
+        .pres-tip-bar {
+            max-width: 820px;
+            margin: 14px auto 0;
+            padding: 10px 16px;
+            background: #FFF7ED;
+            border: 1px solid #FDBA74;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #9A3412;
+            text-align: center;
+        }
+
+        /* Slides Container */
+        .deck-container {
+            max-width: 820px;
+            margin: 18px auto 40px;
+            padding: 0 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Individual A4 Slide Sheet */
+        .slide {
+            background: #FFFFFF;
+            border-radius: 18px;
+            border: 1.5px solid #CBD5E1;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 1030px;
+            position: relative;
+            page-break-after: always;
+            break-after: page;
+        }
+
+        .slide:last-child {
+            page-break-after: auto;
+            break-after: auto;
+        }
+
+        /* Cover Slide */
+        .slide-cover {
+            background: linear-gradient(160deg, #FFFBEB 0%, #FFFFFF 45%, #EFF6FF 100%);
+            border: 3px solid var(--navy);
+        }
+
+        .cover-top-ribbon {
+            background: linear-gradient(90deg, #1E3A8A 0%, #EA580C 52%, #1E3A8A 100%);
+            color: #FEF3C7;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
+        .cover-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 36px 34px;
+        }
+
+        .cover-logo-ring {
+            width: 170px;
+            height: 170px;
+            border-radius: 36px;
+            padding: 10px;
+            background: linear-gradient(135deg, #FBBF24 0%, #F97316 50%, #1E3A8A 100%);
+            box-shadow: 0 14px 36px rgba(234, 88, 12, 0.25);
+            margin-bottom: 24px;
+        }
+
+        .cover-logo-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 28px;
+            background: #FFFDE8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .cover-logo-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .cover-org {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--navy);
+            margin: 0;
+            line-height: 1.28;
+        }
+
+        .cover-suborg {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--saffron);
+            margin: 6px 0 10px;
+        }
+
+        .cover-reg-pill {
+            display: inline-block;
+            background: #EEF2FF;
+            border: 1.5px solid #C7D2FE;
+            color: var(--navy);
+            padding: 6px 18px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 800;
+            margin-bottom: 28px;
+        }
+
+        .cover-title-box {
+            width: 100%;
+            max-width: 660px;
+            background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 60%, #EA580C 100%);
+            color: #FFFFFF;
+            border-radius: 20px;
+            padding: 24px 28px;
+            box-shadow: 0 10px 26px rgba(30, 58, 138, 0.22);
+            margin-bottom: 28px;
+        }
+
+        .cover-title-box h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+            font-weight: 900;
+            line-height: 1.3;
+        }
+
+        .cover-title-box p {
+            margin: 0;
+            font-size: 14px;
+            color: #FEF3C7;
+            font-weight: 600;
+        }
+
+        .cover-highlights {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 660px;
+            margin-bottom: 24px;
+        }
+
+        .cover-pill {
+            background: #FFFFFF;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 12px 10px;
+            text-align: center;
+        }
+
+        .cover-pill strong {
+            display: block;
+            font-size: 13.5px;
+            color: var(--navy);
+            font-weight: 800;
+        }
+
+        .cover-pill span {
+            display: block;
+            font-size: 11px;
+            color: #475569;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .cover-footer {
+            background: #F8FAFC;
+            border-top: 1.5px solid #E2E8F0;
+            padding: 14px 26px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        /* Standard Slide Header & Footer */
+        .slide-header {
+            background: linear-gradient(120deg, #1E3A8A 0%, #1D4ED8 68%, #EA580C 100%);
+            color: #FFFFFF;
+            padding: 18px 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .slide-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slide-num-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: 900;
+            color: #FEF3C7;
+            flex-shrink: 0;
+        }
+
+        .slide-header h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 900;
+            line-height: 1.25;
+        }
+
+        .slide-header p {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: #E0E7FF;
+            font-weight: 600;
+        }
+
+        .slide-header-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: #FFFDE8;
+            padding: 3px;
+            flex-shrink: 0;
+        }
+
+        .slide-header-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .slide-body {
+            flex: 1;
+            padding: 24px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .slide-footer {
+            background: #F8FAFC;
+            border-top: 1px solid #E2E8F0;
+            padding: 11px 26px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        /* Content Building Blocks */
+        .lead-banner {
+            background: #FFF7ED;
+            border-left: 5px solid var(--saffron);
+            border-radius: 12px;
+            padding: 13px 16px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #7C2D12;
+        }
+
+        .lead-banner.blue {
+            background: #EFF6FF;
+            border-left-color: var(--navy);
+            color: #1E3A8A;
+        }
+
+        .lead-banner.green {
+            background: #ECFDF5;
+            border-left-color: var(--emerald);
+            color: #065F46;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .card {
+            background: #FFFFFF;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 15px 16px;
+        }
+
+        .card.soft-blue { background: #F8FAFF; border-color: #BFDBFE; }
+        .card.soft-orange { background: #FFFBF5; border-color: #FED7AA; }
+        .card.soft-green { background: #F3FDF8; border-color: #A7F3D0; }
+        .card.soft-rose { background: #FFF5F7; border-color: #FECDD3; }
+        .card.soft-purple { background: #FAF5FF; border-color: #DDD6FE; }
+        .card.soft-teal { background: #F0FDFA; border-color: #99F6E4; }
+
+        .card-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--navy);
+            margin: 0 0 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .card-title.orange { color: #C2410C; }
+        .card-title.green { color: #047857; }
+        .card-title.rose { color: #9F1239; }
+        .card-title.purple { color: #6D28D9; }
+        .card-title.teal { color: #0F766E; }
+
+        .card p {
+            margin: 0;
+            font-size: 12.5px;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .bullet-list {
+            margin: 6px 0 0;
+            padding-left: 18px;
+            font-size: 12.5px;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        .bullet-list li {
+            margin-bottom: 5px;
+        }
+
+        /* Workflow Step Strip */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .flow-step {
+            background: #F8FAFC;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 14px;
+            padding: 13px 11px;
+            text-align: center;
+            position: relative;
+        }
+
+        .flow-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            background: var(--saffron);
+            color: #FFFFFF;
+            font-weight: 900;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 7px;
+        }
+
+        .flow-step h4 {
+            margin: 0 0 4px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--navy);
+        }
+
+        .flow-step p {
+            margin: 0;
+            font-size: 11.2px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        /* Role Table */
+        .role-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.2px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1.5px solid #CBD5E1;
+        }
+
+        .role-table th {
+            background: #1E3A8A;
+            color: #FFFFFF;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 800;
+        }
+
+        .role-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #E2E8F0;
+            vertical-align: top;
+            font-weight: 600;
+            color: #1E293B;
+        }
+
+        .role-table tr:nth-child(even) td {
+            background: #F8FAFC;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .b-purple { background: #EDE9FE; color: #5B21B6; }
+        .b-blue { background: #DBEAFE; color: #1E40AF; }
+        .b-green { background: #D1FAE5; color: #065F46; }
+        .b-orange { background: #FFEDD5; color: #9A3412; }
+        .b-teal { background: #CCFBF1; color: #115E59; }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+            color: #FFFFFF;
+            border-radius: 14px;
+            padding: 15px 18px;
+        }
+
+        .highlight-box h4 {
+            margin: 0 0 6px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #FDE68A;
+        }
+
+        .highlight-box p {
+            margin: 0;
+            font-size: 12.5px;
+            color: #E2E8F0;
+            font-weight: 500;
+        }
+
+        /* Slideshow Mode */
+        body.slideshow-active {
+            background: #0F172A;
+            overflow: hidden;
+        }
+
+        body.slideshow-active .pres-tip-bar {
+            display: none;
+        }
+
+        body.slideshow-active .deck-container {
+            max-width: 860px;
+            margin: 12px auto;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        body.slideshow-active .slide {
+            display: none;
+            min-height: auto;
+        }
+
+        body.slideshow-active .slide.active-slide {
+            display: flex;
+        }
+
+        .slideshow-nav {
+            display: none;
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 8px 14px;
+            border-radius: 999px;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+        }
+
+        body.slideshow-active .slideshow-nav {
+            display: flex;
+        }
+
+        .slideshow-counter {
+            color: #FDE68A;
+            font-size: 13px;
+            font-weight: 800;
+            min-width: 96px;
+            text-align: center;
+        }
+
+        @media (max-width: 680px) {
+            .grid-2, .grid-3, .flow-grid, .cover-highlights {
+                grid-template-columns: 1fr;
+            }
+            .slide {
+                min-height: auto;
+            }
+            .cover-org {
+                font-size: 22px;
+            }
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+
+        @media print {
+            body {
+                background: #FFFFFF !important;
+                overflow: visible !important;
+            }
+            .no-print, .pres-toolbar, .pres-tip-bar, .slideshow-nav {
+                display: none !important;
+            }
+            .deck-container {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                gap: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .slide {
+                display: flex !important;
+                border-radius: 10px !important;
+                box-shadow: none !important;
+                min-height: 277mm !important;
+                max-height: 278mm !important;
+                margin: 0 !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            .slide:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+            .grid-2 {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+            .grid-3, .cover-highlights {
+                grid-template-columns: repeat(3, 1fr) !important;
+            }
+            .flow-grid {
+                grid-template-columns: repeat(4, 1fr) !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Sticky Bar (Hidden in PDF) -->
+    <header class="pres-toolbar no-print">
+        <div class="pres-toolbar-brand">
+            <img src="./icon-192.png" alt="YKSS Jhansi Logo">
+            <div>
+                <p class="pres-toolbar-title">YKSS झाँसी — ऐप प्रेजेंटेशन (10 स्लाइड्स)</p>
+                <p class="pres-toolbar-sub">युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</p>
+            </div>
+        </div>
+        <div class="pres-toolbar-actions">
+            <button type="button" class="btn btn-pdf" onclick="exportPresentationPdf()">
+                📥 PDF डाउनलोड / प्रिंट करें
+            </button>
+            <button type="button" id="btn-toggle-slideshow" class="btn btn-slideshow" onclick="toggleSlideshow()">
+                🖥️ स्लाइड शो मोड
+            </button>
+            <button type="button" class="btn btn-back" onclick="goBackToPortal()">
+                ← पोर्टल पर लौटें
+            </button>
+        </div>
+    </header>
+
+    <div class="pres-tip-bar no-print">
+        💡 PDF सेव करने के लिए ऊपर <strong>"📥 PDF डाउनलोड / प्रिंट करें"</strong> दबाएँ और प्रिंट विकल्प में <strong>"Save as PDF"</strong> चुनें (Background Graphics ऑन रखें) — सभी 10 स्लाइड्स A4 साइज में अलग-अलग पेज पर सेव होंगी।
+    </div>
+
+    <main class="deck-container" id="presentation-deck">
+
+        <!-- ==================== SLIDE 1: COVER ==================== -->
+        <section class="slide slide-cover active-slide">
+            <div class="cover-top-ribbon">
+                <span>।। शिक्षित बनो ।।</span>
+                <span>।। संघर्ष करो ।।</span>
+                <span>।। संगठित रहो ।।</span>
+            </div>
+            <div class="cover-body">
+                <div class="cover-logo-ring">
+                    <div class="cover-logo-inner">
+                        <img src="./icon-192.png" alt="युवा कोष्टा समाज समिति, महानगर - झाँसी लोगो">
+                    </div>
+                </div>
+                <p class="cover-org">युवा कोष्टा समाज समिति</p>
+                <p class="cover-suborg">महानगर - झाँसी (उत्तर प्रदेश)</p>
+                <span class="cover-reg-pill">पंजीयन संख्या : JHA/04043/2025-26</span>
+
+                <div class="cover-title-box">
+                    <h1>आधिकारिक डिजिटल पोर्टल एवं Android मोबाइल ऐप</h1>
+                    <p>संपूर्ण परिचय, कार्यप्रणाली, पारदर्शी कोष प्रबंधन एवं सुरक्षा प्रेजेंटेशन</p>
+                </div>
+
+                <div class="cover-highlights">
+                    <div class="cover-pill">
+                        <strong>100% पारदर्शी कोष</strong>
+                        <span>ऑटो रसीद एवं A4 PDF रिपोर्ट्स</span>
+                    </div>
+                    <div class="cover-pill">
+                        <strong>क्लाउड डेटा सिंक</strong>
+                        <span>सुरक्षित Firebase बैकअप</span>
+                    </div>
+                    <div class="cover-pill">
+                        <strong>डिजिटल समाज मंच</strong>
+                        <span>सदस्यता, वैवाहिक व छात्र सम्मान</span>
+                    </div>
+                </div>
+            </div>
+            <div class="cover-footer">
+                <span>मुख्य कार्यालय: कोस्टा समाज धर्मशाला, बड़ा बाज़ार, झाँसी - 284002 (उ.प्र.)</span>
+                <span>App v1.0 • Ravikant Likhar (Asst. Teacher)</span>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 2: VISION & OVERVIEW ==================== -->
+        <section class="slide">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <div class="slide-num-badge">02</div>
+                    <div>
+                        <h2>डिजिटल पहल का उद्देश्य एवं मुख्य लाभ</h2>
+                        <p>समिति के सभी कार्यों को सरल, पारदर्शी और पेपरलेस बनाने का आधुनिक मंच</p>
+                    </div>
+                </div>
+                <div class="slide-header-logo"><img src="./icon-192.png" alt="Logo"></div>
+            </div>
+            <div class="slide-body">
+                <div class="lead-banner">
+                    यह ऐप <strong>युवा कोष्टा समाज समिति, महानगर - झाँसी</strong> के सभी सदस्यों, पदाधिकारियों और समाज के परिवारों को एक सुरक्षित डिजिटल प्लेटफॉर्म पर जोड़ने के लिए तैयार किया गया है।
+                </div>
+
+                <div class="grid-2">
+                    <div class="card soft-blue">
+                        <h3 class="card-title">📊 पूर्ण वित्तीय पारदर्शिता</h3>
+                        <p>प्रत्येक सदस्यता शुल्क, अन्य सहयोग और समिति के खर्च का हर रुपया तारीख, रसीद क्रमांक और UTR / नकद रिमार्क सहित दर्ज होता है, जिसे सदस्य भी देख सकते हैं।</p>
+                    </div>
+                    <div class="card soft-orange">
+                        <h3 class="card-title orange">📱 मोबाइल ऐप + वेब पोर्टल</h3>
+                        <p>यह Android मोबाइल ऐप (APK) और वेब ब्राउज़र (PWA) दोनों पर काम करता है। हर सदस्य अपने फोन से कभी भी जानकारी और रसीदें देख सकता है।</p>
+                    </div>
+                    <div class="card soft-green">
+                        <h3 class="card-title green">☁️ रीयल-टाइम क्लाउड सिंक</h3>
+                        <p>सभी रिकॉर्ड सुरक्षित क्लाउड डेटाबेस (Firebase Firestore) में तुरंत सिंक होते हैं — मोबाइल बदलने या खोने पर भी समिति का डेटा पूरी तरह सुरक्षित रहता है।</p>
+                    </div>
+                    <div class="card soft-purple">
+                        <h3 class="card-title purple">⚡ 1-क्लिक PDF एवं WhatsApp शेयर</h3>
+                        <p>सदस्य की रसीद, वार्षिक आय-व्यय A4 PDF, छात्र पावती, वैवाहिक बायोडाटा और लॉगिन ID कार्ड सीधे PDF में प्रिंट व WhatsApp पर शेयर किए जा सकते हैं।</p>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>🎯 एक ही ऐप में समिति की सभी प्रमुख सेवाएँ</h4>
+                    <p>सदस्यता आवेदन एवं डायरेक्टरी • ऑनलाइन शुल्क जमा एवं ऑटो वेरिफिकेशन • आय-व्यय खाता एवं A4 PDF रिपोर्ट्स • वैवाहिक परिचय मंच • छात्र-छात्रा सम्मान पंजीयन • सूचना पटल एवं कार्यकारिणी सूची • फोटो गैलरी • ऑडिट लॉग एवं सुरक्षित बैकअप।</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</span>
+                <span>स्लाइड 2 / 10</span>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 3: ROLES & ACCESS CONTROL ==================== -->
+        <section class="slide">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <div class="slide-num-badge">03</div>
+                    <div>
+                        <h2>भूमिका-आधारित सुरक्षा व्यवस्था (Role-Based Access)</h2>
+                        <p>प्रत्येक पदाधिकारी एवं सदस्य के लिए स्पष्ट अधिकार और सुरक्षित नियंत्रण</p>
+                    </div>
+                </div>
+                <div class="slide-header-logo"><img src="./icon-192.png" alt="Logo"></div>
+            </div>
+            <div class="slide-body">
+                <div class="lead-banner blue">
+                    ऐप में 5 स्तरों की सुरक्षा प्रणाली है ताकि कोई भी अनधिकृत व्यक्ति संवेदनशील वित्तीय या एडमिन डेटा में बदलाव न कर सके।
+                </div>
+
+                <table class="role-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 24%;">भूमिका (Role)</th>
+                            <th style="width: 44%;">प्रमुख अधिकार एवं कार्य</th>
+                            <th style="width: 32%;">विशेष सुरक्षा नियंत्रण</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge b-purple">मास्टर एडमिन</span><br><small>(सुपर एडमिन)</small></td>
+                            <td>सभी मॉड्यूल का पूर्ण नियंत्रण, एडमिन ID बनाना/हटाना, S.N. सेटिंग, रजिस्ट्रेशन विंडो ऑन/ऑफ़, कस्टम टैब्स, पूरा बैकअप व रीस्टोर।</td>
+                            <td>सुपर एडमिन ट्रांसफर (ID हैंडओवर), Read-Only ऑडिट लॉग, Google रिकवरी।</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge b-blue">अध्यक्ष</span><br><small>(President)</small></td>
+                            <td>समिति डैशबोर्ड, आय-व्यय समीक्षा, सदस्य वेरिफिकेशन, सूचनाएँ, कार्यकारिणी, गैलरी और वैवाहिक/छात्र प्रबंधन।</td>
+                            <td>बैंक खाता / UPI / QR में किसी भी बदलाव हेतु <strong>अध्यक्ष की अनिवार्य सहमति (Dual Approval)</strong>।</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge b-green">कोषाध्यक्ष / एडमिन</span><br><small>(Treasurer)</small></td>
+                            <td>सदस्य शुल्क वेरिफाई करना, ऑफ़लाइन नकद आय व खर्च दर्ज करना, A4 PDF रिपोर्ट्स व शुल्क रिमाइंडर भेजना।</td>
+                            <td>बैंक/UPI विवरण बदलने का प्रस्ताव केवल अध्यक्ष की मंजूरी के बाद लागू होता है।</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge b-orange">हेल्पडेस्क / उप-एडमिन</span><br><small>(Support / Sub-Admin)</small></td>
+                            <td>सदस्यों की पासवर्ड रीसेट सहायता, छात्र पंजीयन, वैवाहिक बायोडाटा व सूचनाएँ अपडेट करने में सहयोग।</td>
+                            <td>वित्तीय कोष या बैंक सेटिंग में सीधे बदलाव पर प्रतिबंध।</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge b-teal">सामान्य सदस्य</span><br><small>(Verified Member)</small></td>
+                            <td>अपना डैशबोर्ड, ऑनलाइन शुल्क जमा, अपनी रसीदें व इतिहास, समिति का पारदर्शी कोष, सूचना पटल, गैलरी और वैवाहिक सेवा।</td>
+                            <td>व्यक्तिगत पासवर्ड + <strong>PhonePe जैसा 4-अंकीय ऐप PIN</strong> लॉक।</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="card soft-orange">
+                    <h3 class="card-title orange">🔐 लॉगिन सुरक्षा एवं 4-अंकीय ऐप PIN</h3>
+                    <p>प्रत्येक सदस्य या पदाधिकारी को पहली बार लॉगिन करने पर अस्थायी पासवर्ड बदलना अनिवार्य होता है। इसके बाद वे बार-बार पासवर्ड डाले बिना सुरक्षित <strong>4-अंकीय ऐप PIN</strong> से तुरंत ऐप अनलॉक कर सकते हैं।</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</span>
+                <span>स्लाइड 3 / 10</span>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 4: MEMBERSHIP & ONBOARDING ==================== -->
+        <section class="slide">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <div class="slide-num-badge">04</div>
+                    <div>
+                        <h2>ऑनलाइन सदस्यता पंजीयन एवं ऑटो S.N. प्रणाली</h2>
+                        <p>बिना कागज़ी झंझट के नया सदस्य जोड़ने और डिजिटल ID जारी करने की सरल प्रक्रिया</p>
+                    </div>
+                </div>
+                <div class="slide-header-logo"><img src="./icon-192.png" alt="Logo"></div>
+            </div>
+            <div class="slide-body">
+                <div class="lead-banner green">
+                    वेलकम स्क्रीन पर ही <strong>"सदस्यता के लिए आवेदन करें"</strong> विकल्प दिया गया है (जिसे मास्टर एडमिन आवश्यकतानुसार चालू या बंद कर सकते हैं)।
+                </div>
+
+                <div class="flow-grid">
+                    <div class="flow-step">
+                        <div class="flow-num">1</div>
+                        <h4>ऑनलाइन आवेदन</h4>
+                        <p>आवेदक नाम, पता, मोबाइल, Gmail, फोटो और सदस्यता शुल्क का UTR व रसीद स्क्रीनशॉट अपलोड करते हैं।</p>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-num">2</div>
+                        <h4>एडमिन जाँच</h4>
+                        <p>डैशबोर्ड पर लंबित आवेदन का तुरंत अलर्ट दिखता है। एडमिन भुगतान व विवरण की पुष्टि करते हैं।</p>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-num">3</div>
+                        <h4>ऑटो S.N. व कोष अपडेट</h4>
+                        <p>स्वीकृत करते ही ऑटो S.N. नंबर, लॉगिन ID व अस्थायी पासवर्ड बनता है और शुल्क कोष में जुड़ जाता है।</p>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-num">4</div>
+                        <h4>WhatsApp / Gmail शेयर</h4>
+                        <p>1-क्लिक में सदस्य को लॉगिन ID और पासवर्ड कार्ड भेज दिया जाता है — सदस्य तुरंत लॉगिन कर सकते हैं।</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card soft-blue">
+                        <h3 class="card-title">📋 डिजिटल सदस्य डायरेक्टरी</h3>
+                        <ul class="bullet-list">
+                            <li>S.N. क्रमांक, नाम या मोबाइल नंबर से तुरंत सदस्य खोजें।</li>
+                            <li>प्रत्येक सदस्य की सक्रिय स्थिति, पता, फ़ोटो व शुल्क इतिहास एक क्लिक में।</li>
+                            <li>मास्टर एडमिन द्वारा S.N. श्रृंखला (Starting S.N.) का आसान नियंत्रण।</li>
+                        </ul>
+                    </div>
+                    <div class="card soft-teal">
+                        <h3 class="card-title teal">🔔 शुल्क अनुस्मारक (Fee Tracker)</h3>
+                        <ul class="bullet-list">
+                            <li>मासिक / वार्षिक शुल्क जमा व बकाया सदस्यों की स्वचालित ट्रैकिंग।</li>
+                            <li>बकाया शुल्क वाले सदस्यों को एक क्लिक में आधिकारिक रिमाइंडर सूचना।</li>
+                            <li>सदस्य को ऐप के अंदर "मेरा सदस्यता शुल्क विवरण" में पूरा रिकॉर्ड दिखता है।</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>✨ डुप्लीकेट से पूर्ण सुरक्षा</h4>
+                    <p>प्रत्येक सदस्य आवेदन और शुल्क भुगतान पर यूनिक आईडी की जाँच होती है, जिससे एक ही भुगतान या सदस्यता गलती से दो बार दर्ज नहीं हो सकती।</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</span>
+                <span>स्लाइड 4 / 10</span>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 5: FEE PAYMENT & AUTO FUND ==================== -->
+        <section class="slide">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <div class="slide-num-badge">05</div>
+                    <div>
+                        <h2>शुल्क जमा एवं ऑटोमेटिक कोष अपडेट प्रणाली</h2>
+                        <p>सदस्य द्वारा ऑनलाइन भुगतान और कोषाध्यक्ष द्वारा 1-क्लिक वेरिफिकेशन से स्वतः कोष में जमा</p>
+                    </div>
+                </div>
+                <div class="slide-header-logo"><img src="./icon-192.png" alt="Logo"></div>
+            </div>
+            <div class="slide-body">
+                <div class="lead-banner">
+                    ऑनलाइन भुगतान और ऑफ़लाइन नकद संग्रह — दोनों को पूरी स्पष्टता के साथ अलग रखा गया है ताकि हिसाब में कभी कोई भ्रम (Confusion) न हो।
+                </div>
+
+                <div class="grid-2">
+                    <div class="card soft-green">
+                        <h3 class="card-title green">📲 1. ऑनलाइन सदस्य शुल्क / सहयोग</h3>
+                        <ul class="bullet-list">
+                            <li>सदस्य <strong>"शुल्क जमा"</strong> पेज से <strong>सदस्यता शुल्क</strong> या <strong>अन्य सहयोग</strong> चुनते हैं।</li>
+                            <li>समिति का आधिकारिक <strong>UPI QR कोड</strong> व बैंक खाता विवरण स्क्रीन पर दिखता है।</li>
+                            <li>भुगतान के बाद सदस्य राशि, UTR / ट्रांज़ैक्शन ID और स्क्रीनशॉट सबमिट करते हैं।</li>
+                            <li>कोषाध्यक्ष / एडमिन जैसे ही <strong>"वेरीफाई ✓"</strong> दबाते हैं:
+                                <br>• राशि <strong>ऑटोमेटिक समिति कोष</strong> में जुड़ जाती है।
+                                <br>• ऑटो रसीद नंबर (<strong>NYKSS-YYYY-XXX</strong>) बनता है।
+                                <br>• सदस्य के खाते में वेरीफाई रसीद दिखने लगती है।
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="card soft-orange">
+                        <h3 class="card-title orange">💵 2. ऑफ़लाइन नकद एंट्री (एडमिन हेतु)</h3>
+                        <ul class="bullet-list">
+                            <li><strong>"प्राप्त/व्यय विवरण दर्ज करें"</strong> पेज पर केवल 2 सरल विकल्प हैं:
+                                <br><strong>(1) सदस्यता शुल्क / अन्य सहयोग (नकद)</strong>
+                                <br><strong>(2) व्यय धनराशि (खर्च)</strong>
+                            </li>
+                            <li>आय दर्ज करते समय केवल <strong>"नकद"</strong> माध्यम का विकल्प रहता है, क्योंकि ऑनलाइन भुगतान सदस्य के वेरिफिकेशन से स्वतः कोष में जुड़ते हैं।</li>
+                            <li>S.N. नंबर डालते ही सदस्य का नाम अपने-आप भर जाता है और किस पदाधिकारी को नकद मिला, इसका रिमार्क दर्ज होता है।</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card soft-blue">
+                    <h3 class="card-title">🏦 बैंक खाता / UPI / QR बदलाव पर दोहरी सुरक्षा (Dual Approval)</h3>
+                    <p>यदि कोषाध्यक्ष या कोई एडमिन समिति का बैंक खाता, UPI ID या QR कोड बदलना चाहें, तो वह सीधे लागू नहीं होता। पहले <strong>अध्यक्ष के डैशबोर्ड पर विशेष अलर्ट</strong> जाता है और अध्यक्ष की स्वीकृति मिलने के बाद ही नया QR / बैंक खाता सदस्यों को दिखाई देता है।</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</span>
+                <span>स्लाइड 5 / 10</span>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 6: ACCOUNTS & A4 PDF REPORTS ==================== -->
+        <section class="slide">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <div class="slide-num-badge">06</div>
+                    <div>
+                        <h2>आय-व्यय खाता एवं आधिकारिक A4 PDF रिपोर्ट्स</h2>
+                        <p>वित्तीय वर्ष के अनुसार सटीक लेखा-जोखा, UTR विवरण और प्रिंट-तैयार PDF स्टेटमेंट</p>
+                    </div>
+                </div>
+                <div class="slide-header-logo"><img src="./icon-192.png" alt="Logo"></div>
+            </div>
+            <div class="slide-body">
+                <div class="lead-banner blue">
+                    समिति की आम बैठक या वार्षिक ऑडिट के लिए अब अलग से रजिस्टर बनाने की ज़रूरत नहीं — एक क्लिक में 3 प्रकार की आधिकारिक A4 PDF रिपोर्ट्स तैयार होती हैं।
+                </div>
+
+                <div class="grid-3">
+                    <div class="card soft-green">
+                        <h3 class="card-title green">1️⃣ प्राप्त सदस्यता शुल्क PDF</h3>
+                        <p>केवल वेरीफाई सदस्यता शुल्क की अलग सूची — सदस्य का नाम, दिनांक, रसीद क्रमांक, राशि और भुगतान माध्यम/UTR सहित।</p>
+                    </div>
+                    <div class="card soft-rose">
+                        <h3 class="card-title rose">2️⃣ कुल व्यय (खर्च) PDF</h3>
+                        <p>समिति के सभी खर्चों का प्रमाणिक विवरण — खर्च का उद्देश्य, दिनांक, भुगतान माध्यम, UTR या नकद रिमार्क सहित।</p>
+                    </div>
+                    <div class="card soft-blue">
+                        <h3 class="card-title">3️⃣ संपूर्ण वार्षिक आय-व्यय PDF</h3>
+                        <p>कुल प्राप्त सदस्यता शुल्क, कुल अन्य सहयोग, कुल व्यय और वर्तमान शेष धनराशि का पूरा वार्षिक सारांश।</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card soft-orange">
+                        <h3 class="card-title orange">🧾 हर प्रविष्टि में UTR / नकद रिमार्क</h3>
+                        <ul class="bullet-list">
+                            <li>UPI / बैंक भुगतान पर स्पष्ट प्रिंट: <strong>UTR / ट्रांज़ैक्शन ID</strong></li>
+                            <li>नकद भुगतान पर स्पष्ट प्रिंट: <strong>नकद रिमार्क</strong> (पदाधिकारी नाम व दिनांक)</li>
+                            <li>डिजिटल रसीद (Receipt) अलग से A4 PDF में प्रिंट व WhatsApp पर साझा करने योग्य।</li>
+                        </ul>
+                    </div>
+                    <div class="card soft-teal">
+                        <h3 class="card-title teal">📊 Excel (CSV) व वित्तीय वर्ष फ़िल्टर</h3>
+                        <ul class="bullet-list">
+                            <li>किसी भी वित्तीय वर्ष (जैसे 2025-26, 2026-27) का हिसाब एक टैप में फ़िल्टर करें।</li>
+                            <li>मास्टर एडमिन 1 क्लिक में पूरा डेटा <strong>Excel (CSV)</strong> फ़ाइल में डाउनलोड कर सकते हैं।</li>
+                            <li>आम सदस्य भी डैशबोर्ड से <strong>"आय-व्यय हिसाब देखें"</strong> द्वारा पारदर्शी कोष देख सकते हैं।</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>🖨️ मोबाइल ऐप में भी सीधा A4 PDF सेव</h4>
+                    <p>रिपोर्ट खोलकर <strong>"प्रिंट / A4 PDF"</strong> दबाते ही Android का नेटिव PDF सेवर खुलता है, जिससे बिना कंप्यूटर के फोन से ही साफ A4 PDF सेव करके समिति के WhatsApp ग्रुप में भेजा जा सकता है।</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</span>
+                <span>स्लाइड 6 / 10</span>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 7: MATRIMONY PORTAL ==================== -->
+        <section class="slide">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <div class="slide-num-badge">07</div>
+                    <div>
+                        <h2>वैवाहिक परिचय मंच (सुरक्षित मैट्रिमोनी सेवा)</h2>
+                        <p>समाज के विवाह योग्य युवक-युवतियों के लिए गोपनीय, व्यवस्थित और विश्वसनीय परिचय पोर्टल</p>
+                    </div>
+                </div>
+                <div class="slide-header-logo"><img src="./icon-192.png" alt="Logo"></div>
+            </div>
+            <div class="slide-body">
+                <div class="lead-banner">
+                    वैवाहिक परिचय सम्मेलन या ऑनलाइन परिचय के लिए परिवार घर बैठे सुरक्षित रूप से बायोडाटा दर्ज कर सकते हैं और उचित रिश्ते हेतु संपर्क अनुरोध भेज सकते हैं।
+                </div>
+
+                <div class="grid-2">
+                    <div class="card soft-rose">
+                        <h3 class="card-title rose">💍 बायोडाटा पंजीयन एवं A4 प्रिंट</h3>
+                        <ul class="bullet-list">
+                            <li>वर / वधू श्रेणी के अनुसार संपूर्ण पारिवारिक, शैक्षणिक और पेशेवर विवरण।</li>
+                            <li>स्पष्ट फ़ोटो अपलोड और स्वचालित यूनिक <strong>प्रोफ़ाइल कोड</strong> जनरेशन।</li>
+                            <li>किसी भी बायोडाटा को आकर्षक बॉर्डर के साथ <strong>A4 PDF प्रिंट</strong> करने की सुविधा।</li>
+                        </ul>
+                    </div>
+                    <div class="card soft-purple">
+                        <h3 class="card-title purple">🔒 गोपनीयता एवं संपर्क अनुरोध प्रणाली</h3>
+                        <ul class="bullet-list">
+                            <li>प्रोफ़ाइल ID और व्यक्तिगत <strong>PIN</strong> से सुरक्षित मैट्रिमोनी लॉगिन।</li>
+                            <li>पसंदीदा प्रोफ़ाइल पर सीधा <strong>"संपर्क अनुरोध भेजें"</strong> विकल्प।</li>
+                            <li>जब दूसरा परिवार अनुरोध स्वीकार करता है, तभी संपर्क विवरण साझा होता है — पूर्ण निजता सुरक्षा।</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card soft-blue">
+                    <h3 class="card-title">🎛️ एडमिन द्वारा पंजीयन विंडो नियंत्रण</h3>
+                    <p>समिति के पदाधिकारी जब चाहें तब वैवाहिक पंजीयन विंडो को सार्वजनिक रूप से <strong>चालू (Open)</strong> या <strong>बंद (Close)</strong> कर सकते हैं, जिससे सम्मेलन या तय समय-सीमा के अनुसार पंजीयन का अनुशासित संचालन संभव होता है।</p>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>🤝 समाज के लिए सुरक्षित और भरोसेमंद पहल</h4>
+                    <p>सत्यापित समाज पोर्टल पर बायोडाटा उपलब्ध होने से अभिभावकों का समय बचता है और झाँसी सहित आसपास के परिवारों के बीच पारदर्शी संवाद स्थापित होता है।</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</span>
+                <span>स्लाइड 7 / 10</span>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 8: STUDENTS, NOTICES, COMMITTEE, GALLERY ==================== -->
+        <section class="slide">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <div class="slide-num-badge">08</div>
+                    <div>
+                        <h2>छात्र-छात्रा सम्मान, सूचना पटल, कार्यकारिणी एवं गैलरी</h2>
+                        <p>शिक्षा प्रोत्साहन से लेकर सामाजिक आयोजनों तक — हर गतिविधि का डिजिटल प्रबंधन</p>
+                    </div>
+                </div>
+                <div class="slide-header-logo"><img src="./icon-192.png" alt="Logo"></div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="card soft-teal">
+                        <h3 class="card-title teal">🎓 छात्र-छात्रा प्रतिभा सम्मान पंजीयन</h3>
+                        <ul class="bullet-list">
+                            <li>कक्षा 10वीं, 12वीं, स्नातक व अन्य कक्षाओं के मेधावी विद्यार्थियों का ऑनलाइन पंजीयन।</li>
+                            <li>अंकतालिका / प्रतिशत, विद्यालय नाम व अभिभावक विवरण सुरक्षित दर्ज।</li>
+                            <li>पंजीयन होते ही विद्यार्थी के लिए तुरंत <strong>"पावती प्रिंट / PDF"</strong> स्लिप उपलब्ध।</li>
+                            <li>एडमिन द्वारा पंजीयन विंडो ऑन/ऑफ़ नियंत्रण।</li>
+                        </ul>
+                    </div>
+                    <div class="card soft-blue">
+                        <h3 class="card-title">📢 आधिकारिक सूचना पटल (Notices)</h3>
+                        <ul class="bullet-list">
+                            <li>बैठकों, कार्यक्रमों, वार्षिक उत्सव और महत्वपूर्ण घोषणाओं का तुरंत प्रकाशन।</li>
+                            <li>सभी सदस्यों के ऐप पर एक साथ ताज़ा सूचनाएँ दिखाई देती हैं।</li>
+                            <li>महत्वपूर्ण सूचनाओं को WhatsApp पर सीधे साझा करने की सुविधा।</li>
+                        </ul>
+                    </div>
+                    <div class="card soft-orange">
+                        <h3 class="card-title orange">🏛️ कार्यकारिणी सूची एवं कस्टम टैब्स</h3>
+                        <ul class="bullet-list">
+                            <li>अध्यक्ष, महामंत्री, कोषाध्यक्ष व समस्त पदाधिकारियों की फ़ोटो, पदनाम व संपर्क सूची।</li>
+                            <li>मास्टर एडमिन आवश्यकतानुसार नए <strong>कस्टम टैब्स</strong> (जैसे धर्मशाला नियम, संविधान, हेल्पलाइन) कभी भी जोड़ सकते हैं।</li>
+                        </ul>
+                    </div>
+                    <div class="card soft-purple">
+                        <h3 class="card-title purple">🖼️ सामाजिक कार्यक्रम फ़ोटो गैलरी</h3>
+                        <ul class="bullet-list">
+                            <li>समिति के कार्यक्रमों, सम्मान समारोह व सांस्कृतिक आयोजनों की यादगार तस्वीरें।</li>
+                            <li>सदस्य फ़ोटो को ज़ूम करके देख सकते हैं और 1 क्लिक में फोन में डाउनलोड कर सकते हैं।</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="lead-banner green">
+                    💡 <strong>डार्क / लाइट थीम:</strong> सभी उपयोगकर्ता अपनी सुविधा के अनुसार सेटिंग से लाइट या डार्क मोड चुन सकते हैं।
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</span>
+                <span>स्लाइड 8 / 10</span>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 9: SECURITY, BACKUP & SUPER ADMIN TRANSFER ==================== -->
+        <section class="slide">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <div class="slide-num-badge">09</div>
+                    <div>
+                        <h2>डेटा सुरक्षा, ऑडिट लॉग एवं सुपर एडमिन हैंडओवर</h2>
+                        <p>भविष्य की कार्यकारिणी के लिए पूर्णतः सुरक्षित, पारदर्शी और दीर्घकालीन व्यवस्था</p>
+                    </div>
+                </div>
+                <div class="slide-header-logo"><img src="./icon-192.png" alt="Logo"></div>
+            </div>
+            <div class="slide-body">
+                <div class="lead-banner blue">
+                    समिति का नेतृत्व बदलने पर भी ऐप और सारा रिकॉर्ड बिना किसी डेटा नुकसान के नई कार्यकारिणी को सुरक्षित हस्तांतरित (Handover) किया जा सकता है।
+                </div>
+
+                <div class="grid-2">
+                    <div class="card soft-purple">
+                        <h3 class="card-title purple">📜 Read-Only ऑडिट लॉग</h3>
+                        <p>हर महत्वपूर्ण कार्य — जैसे शुल्क वेरिफिकेशन, खर्च एंट्री, एडमिन बदलाव, बैंक अपडेट और सुपर एडमिन ट्रांसफर — तारीख, समय और करने वाले पदाधिकारी के नाम सहित स्थायी रूप से दर्ज होता है। इसे कोई हटा नहीं सकता।</p>
+                    </div>
+                    <div class="card soft-green">
+                        <h3 class="card-title green">💾 पूरा बैकअप व रीस्टोर (.JSON / CSV)</h3>
+                        <p>मास्टर एडमिन कभी भी पूरे पोर्टल का 100% बैकअप <strong>.json</strong> फ़ाइल के रूप में डाउनलोड कर सकते हैं और ज़रूरत पड़ने पर एक क्लिक में रीस्टोर कर सकते हैं। साथ ही <strong>Excel (CSV)</strong> निर्यात भी उपलब्ध है।</p>
+                    </div>
+                </div>
+
+                <div class="card soft-rose">
+                    <h3 class="card-title rose">🔄 सुपर एडमिन ट्रांसफर (ID हैंडओवर प्रक्रिया)</h3>
+                    <div class="flow-grid" style="margin-top: 10px;">
+                        <div class="flow-step">
+                            <div class="flow-num">1</div>
+                            <h4>मेन्यू खोलें</h4>
+                            <p>प्रोफ़ाइल मेन्यू → समिति प्रबंधन → <strong>सुपर एडमिन ट्रांसफर</strong></p>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-num">2</div>
+                            <h4>विवरण भरें</h4>
+                            <p>वर्तमान पासवर्ड तथा नए सुपर एडमिन का नाम, Gmail व मोबाइल दर्ज करें</p>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-num">3</div>
+                            <h4>ID कार्ड भेजें</h4>
+                            <p>ऑटो अस्थायी पासवर्ड बनता है — WhatsApp / Gmail से सीधे भेजें</p>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-num">4</div>
+                            <h4>ऑटो लॉग-आउट</h4>
+                            <p>पुराना सेशन व PIN स्वतः बंद; नए एडमिन अपना नया पासवर्ड सेट करते हैं</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>☁️ क्लाउड + ऑफ़लाइन विश्वसनीयता</h4>
+                    <p>Firebase क्लाउड सिंक के कारण सभी पदाधिकारियों के मोबाइल पर डेटा हमेशा ताज़ा रहता है, और "क्लाउड सिंक अभी करें" बटन से किसी भी समय तुरंत सिंक किया जा सकता है।</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</span>
+                <span>स्लाइड 9 / 10</span>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 10: THANK YOU & SUMMARY ==================== -->
+        <section class="slide slide-cover">
+            <div class="cover-top-ribbon">
+                <span>।। शिक्षित बनो ।।</span>
+                <span>।। संघर्ष करो ।।</span>
+                <span>।। संगठित रहो ।।</span>
+            </div>
+            <div class="cover-body">
+                <div class="cover-logo-ring" style="width: 140px; height: 140px; margin-bottom: 18px;">
+                    <div class="cover-logo-inner">
+                        <img src="./icon-192.png" alt="YKSS Jhansi Logo">
+                    </div>
+                </div>
+
+                <div class="cover-title-box" style="margin-bottom: 22px;">
+                    <h1>धन्यवाद! — एक ऐप, संपूर्ण समाज का डिजिटल मंच</h1>
+                    <p>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) • रजि. सं. JHA/04043/2025-26</p>
+                </div>
+
+                <div class="grid-2" style="width: 100%; max-width: 660px; text-align: left; margin-bottom: 22px;">
+                    <div class="card soft-green">
+                        <h3 class="card-title green">✅ समाज को मुख्य लाभ</h3>
+                        <ul class="bullet-list">
+                            <li>100% पारदर्शी कोष और ऑटो रसीदें</li>
+                            <li>कागज़-रहित सदस्यता, छात्र व वैवाहिक पंजीयन</li>
+                            <li>तुरंत A4 PDF रिपोर्ट्स व WhatsApp शेयर</li>
+                        </ul>
+                    </div>
+                    <div class="card soft-blue">
+                        <h3 class="card-title">🚀 ऐप का उपयोग कैसे शुरू करें</h3>
+                        <ul class="bullet-list">
+                            <li>आधिकारिक Android APK इंस्टॉल करें या वेब लिंक खोलें</li>
+                            <li>नए सदस्य ऑनलाइन आवेदन कर S.N. व ID प्राप्त करें</li>
+                            <li>4-अंकीय PIN सेट कर हर सेवा का सुरक्षित लाभ उठाएँ</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card soft-orange" style="width: 100%; max-width: 660px; text-align: center;">
+                    <p style="font-size: 13.5px; font-weight: 800; color: #9A3412;">
+                        मुख्य कार्यालय : कोस्टा समाज धर्मशाला, बड़ा बाज़ार, झाँसी - 284002 (उत्तर प्रदेश)
+                    </p>
+                    <p style="font-size: 12px; font-weight: 700; color: #475569; margin-top: 4px;">
+                        तकनीकी निर्माण एवं डिजिटल पहल : App v1.0 • Ravikant Likhar (Asst. Teacher)
+                    </p>
+                </div>
+            </div>
+            <div class="cover-footer">
+                <span>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)</span>
+                <span>स्लाइड 10 / 10</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Slideshow Navigation Floating Bar -->
+    <div class="slideshow-nav no-print" id="slideshow-nav">
+        <button type="button" class="btn btn-slideshow" onclick="changeSlide(-1)">← पिछली</button>
+        <span class="slideshow-counter" id="slideshow-counter">स्लाइड 1 / 10</span>
+        <button type="button" class="btn btn-slideshow" onclick="changeSlide(1)">अगली →</button>
+        <button type="button" class="btn btn-pdf" onclick="exportPresentationPdf()">PDF</button>
+        <button type="button" class="btn btn-back" onclick="toggleSlideshow()">बंद करें</button>
+    </div>
+
+    <script>
+        let slideshowMode = false;
+        let currentSlideIdx = 0;
+
+        function getSlides() {
+            return Array.from(document.querySelectorAll('#presentation-deck .slide'));
+        }
+
+        function showSlide(index) {
+            const slides = getSlides();
+            if (!slides.length) return;
+            currentSlideIdx = (index + slides.length) % slides.length;
+            slides.forEach((s, i) => {
+                s.classList.toggle('active-slide', i === currentSlideIdx);
+            });
+            const counter = document.getElementById('slideshow-counter');
+            if (counter) counter.textContent = `स्लाइड ${currentSlideIdx + 1} / ${slides.length}`;
+        }
+
+        function changeSlide(delta) {
+            showSlide(currentSlideIdx + delta);
+        }
+
+        function toggleSlideshow() {
+            slideshowMode = !slideshowMode;
+            document.body.classList.toggle('slideshow-active', slideshowMode);
+            const btn = document.getElementById('btn-toggle-slideshow');
+            if (btn) btn.textContent = slideshowMode ? '📄 सभी स्लाइड्स देखें' : '🖥️ स्लाइड शो मोड';
+            if (slideshowMode) showSlide(currentSlideIdx);
+        }
+
+        function exportPresentationPdf() {
+            const wasSlideshow = slideshowMode;
+            if (wasSlideshow) {
+                document.body.classList.remove('slideshow-active');
+            }
+            if (window.AndroidDownloads && typeof window.AndroidDownloads.printPage === 'function') {
+                window.AndroidDownloads.printPage('YKSS_Jhansi_App_Presentation_PDF');
+            } else {
+                window.print();
+            }
+            if (wasSlideshow) {
+                window.addEventListener('afterprint', () => {
+                    document.body.classList.add('slideshow-active');
+                }, { once: true });
+            }
+        }
+
+        function goBackToPortal() {
+            try { sessionStorage.setItem('nykss_skip_splash_once', '1'); } catch (e) {}
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = './index.html';
+            }
+        }
+
+        window.__handleSmartBack = function () {
+            if (slideshowMode) {
+                toggleSlideshow();
+                return true;
+            }
+            goBackToPortal();
+            return true;
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (!slideshowMode) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                e.preventDefault();
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                changeSlide(-1);
+            } else if (e.key === 'Escape') {
+                toggleSlideshow();
+            }
+        });
+    </script>
+</body>
+</html>

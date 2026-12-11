@@ -812,7 +812,17 @@ function dismissRoyalSplash() {
     el.classList.add('splash-hide');
     setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 480);
 }
-setTimeout(dismissRoyalSplash, 5600);
+try {
+    if (sessionStorage.getItem('nykss_skip_splash_once') === '1') {
+        sessionStorage.removeItem('nykss_skip_splash_once');
+        var _sp = document.getElementById('app-royal-splash');
+        if (_sp && _sp.parentNode) _sp.parentNode.removeChild(_sp);
+    } else {
+        setTimeout(dismissRoyalSplash, 5600);
+    }
+} catch (e) {
+    setTimeout(dismissRoyalSplash, 5600);
+}
 </script>
 <!-- === ROYAL SPLASH END === -->
 
@@ -1000,9 +1010,16 @@ setTimeout(dismissRoyalSplash, 5600);
                     </button>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 space-y-0.5">
-                    <p class="text-xs font-extrabold text-slate-800">मुख्य कार्यालय</p>
-                    <p id="landing-office-address" class="text-[11.5px] text-slate-600">कोस्टा समाज धर्मशाला, बड़ा बाज़ार, झांसी - 284002 (उ.प्र.)</p>
+                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                    <div class="space-y-0.5">
+                        <p class="text-xs font-extrabold text-slate-800">मुख्य कार्यालय</p>
+                        <p id="landing-office-address" class="text-[11.5px] text-slate-600">कोस्टा समाज धर्मशाला, बड़ा बाज़ार, झांसी - 284002 (उ.प्र.)</p>
+                    </div>
+                    <button id="btn-public-presentation" type="button" onclick="openAppPresentation()"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-indigo-50/90 hover:bg-indigo-100 active:scale-[0.99] border border-indigo-200 text-[#1E3A8A] text-xs font-extrabold flex items-center justify-between gap-2 transition">
+                        <span>📊 ऐप प्रेजेंटेशन देखें / PDF डाउनलोड करें (10 स्लाइड्स)</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#1E3A8A] text-white text-[10px] font-extrabold shrink-0">PDF</span>
+                    </button>
                 </div>
             </div>
 
@@ -4595,6 +4612,11 @@ setTimeout(dismissRoyalSplash, 5600);
                         class="w-full px-3 py-2.5 rounded-xl hover:bg-amber-50 text-slate-800 flex items-center justify-between gap-2 text-left transition">
                         <span>थीम (डार्क / लाइट)</span>
                         <span id="pm-theme-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-extrabold">लाइट</span>
+                    </button>
+                    <button id="pm-btn-app-presentation" type="button" onclick="closeProfileMenu(); openAppPresentation()"
+                        class="w-full px-3 py-2.5 rounded-xl hover:bg-indigo-50 text-[#1E3A8A] flex items-center justify-between gap-2 text-left transition">
+                        <span>📊 ऐप प्रेजेंटेशन (PDF / स्लाइड्स)</span>
+                        <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-[#1E3A8A] text-[9.5px] font-extrabold">10 स्लाइड</span>
                     </button>
                     <button id="pm-btn-manual-cloud-sync" type="button" onclick="manualSyncCloudNow()"
                         class="w-full px-3 py-2.5 rounded-xl hover:bg-emerald-50 text-emerald-800 flex items-center justify-between gap-2 text-left transition">
@@ -10246,16 +10268,43 @@ setTimeout(dismissRoyalSplash, 5600);
             }
         }
 
+        function openAppPresentation() {
+            window.location.href = './presentation.html';
+        }
+
         function printSection(type) {
             document.body.classList.remove('print-receipt', 'print-biodata', 'print-student', 'print-statement');
-            if (type === 'receipt') document.body.classList.add('print-receipt');
-            if (type === 'biodata') document.body.classList.add('print-biodata');
-            if (type === 'student') document.body.classList.add('print-student');
-            if (type === 'statement') document.body.classList.add('print-statement');
-            window.print();
-            setTimeout(() => {
+            let jobName = 'YKSS_Jhansi_Document';
+            if (type === 'receipt') {
+                document.body.classList.add('print-receipt');
+                jobName = 'YKSS_Jhansi_Receipt_PDF';
+            } else if (type === 'biodata') {
+                document.body.classList.add('print-biodata');
+                jobName = 'YKSS_Jhansi_Biodata_PDF';
+            } else if (type === 'student') {
+                document.body.classList.add('print-student');
+                jobName = 'YKSS_Jhansi_Student_Slip_PDF';
+            } else if (type === 'statement') {
+                document.body.classList.add('print-statement');
+                jobName = 'YKSS_Jhansi_Account_Report_A4_PDF';
+            }
+
+            const cleanupPrintClasses = () => {
                 document.body.classList.remove('print-receipt', 'print-biodata', 'print-student', 'print-statement');
-            }, 500);
+            };
+
+            if (window.AndroidDownloads && typeof window.AndroidDownloads.printPage === 'function') {
+                window.AndroidDownloads.printPage(jobName);
+                const onFocusBack = () => {
+                    setTimeout(cleanupPrintClasses, 400);
+                    window.removeEventListener('focus', onFocusBack);
+                };
+                window.addEventListener('focus', onFocusBack);
+            } else {
+                window.addEventListener('afterprint', cleanupPrintClasses, { once: true });
+                window.print();
+                setTimeout(cleanupPrintClasses, 1200);
+            }
         }
 
         // ==================== FORM EVENT LISTENERS ====================

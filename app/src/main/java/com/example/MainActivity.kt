@@ -10,6 +10,8 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.print.PrintAttributes
+import android.print.PrintManager
 import android.provider.MediaStore
 import android.util.Base64
 import android.view.ViewGroup
@@ -490,7 +492,11 @@ private fun PortalWebScreen(
                     "AndroidFirestore"
                 )
                 addJavascriptInterface(
-                    AndroidDownloadsJsBridge(viewContext.applicationContext),
+                    AndroidDownloadsJsBridge(
+                        context = viewContext.applicationContext,
+                        activityProvider = { activity },
+                        webViewProvider = { this }
+                    ),
                     "AndroidDownloads"
                 )
                 webViewClient = object : WebViewClient() {
@@ -509,9 +515,37 @@ private fun PortalWebScreen(
 }
 
 private class AndroidDownloadsJsBridge(
-    private val context: Context
+    private val context: Context,
+    private val activityProvider: () -> Activity?,
+    private val webViewProvider: () -> WebView?
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    @JavascriptInterface
+    fun printPage(jobName: String?): Boolean {
+        val act = activityProvider() ?: return false
+        val wv = webViewProvider() ?: return false
+        val safeJob = (jobName?.trim().takeUnless { it.isNullOrBlank() } ?: "YKSS_Jhansi_Document")
+            .take(80)
+        mainHandler.post {
+            try {
+                val printManager = act.getSystemService(Context.PRINT_SERVICE) as? PrintManager
+                if (printManager == null) {
+                    Toast.makeText(context, "प्रिंट / PDF सेवा उपलब्ध नहीं है", Toast.LENGTH_SHORT).show()
+                    return@post
+                }
+                val adapter = wv.createPrintDocumentAdapter(safeJob)
+                val attrs = PrintAttributes.Builder()
+                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                    .build()
+                printManager.print(safeJob, adapter, attrs)
+            } catch (_: Exception) {
+                Toast.makeText(context, "PDF प्रिंट शुरू करने में समस्या आई", Toast.LENGTH_SHORT).show()
+            }
+        }
+        return true
+    }
 
     @JavascriptInterface
     fun saveTextFile(filename: String?, mimeType: String?, content: String?): Boolean {

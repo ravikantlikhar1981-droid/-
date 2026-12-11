@@ -1,7 +1,8 @@
-const CACHE_NAME = 'kosta-samaj-v50';
+const CACHE_NAME = 'kosta-samaj-v51';
 const urlsToCache = [
   '/',
   '/index.html',
+  '/presentation.html',
   '/icon-192.png',
   '/icon-512.png'
 ];
@@ -45,7 +46,8 @@ self.addEventListener('fetch', event => {
   const isHtmlRequest =
     event.request.mode === 'navigate' ||
     url.pathname === '/' ||
-    url.pathname.endsWith('/index.html');
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/presentation.html');
 
   // Network-First for HTML so new updates appear immediately on mobile PWA
   if (isHtmlRequest) {
