@@ -1650,15 +1650,16 @@ try {
 
                         <div class="p-3.5 divide-y divide-dashed divide-slate-200 text-xs">
                             <div class="flex items-center justify-between py-2 gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-800">खाते में प्रारंभिक अवशेष</p>
+                                <div class="min-w-0">
+                                    <p class="font-bold text-slate-800">खाते में प्रारंभिक अवशेष (Cash in Account)</p>
                                     <p id="acc-opening-date-label" class="text-[10.5px] text-slate-500">दिनांक 01/01/2026 को अवशेष</p>
+                                    <p id="acc-opening-breakdown" class="hidden text-[10px] font-bold text-indigo-800 mt-0.5"></p>
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0">
                                     <span id="acc-opening-amt" class="font-mono font-extrabold text-slate-900 text-sm">₹0</span>
                                     <button id="btn-set-opening" type="button" onclick="openOpeningBalanceModal()"
-                                        class="hidden px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-[10px] font-extrabold">
-                                        बदलें
+                                        class="hidden px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-950 border border-purple-300 text-[10.5px] font-extrabold">
+                                        एडिट करें
                                     </button>
                                 </div>
                             </div>
@@ -2794,16 +2795,20 @@ try {
     </div>
 
     <!-- MODAL: SET ANNUAL OPENING BALANCE (ADMIN) -->
-    <div id="modal-opening-balance" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
-        <div class="w-full max-w-[400px] bg-white rounded-2xl p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900">वार्षिक प्रारंभिक अवशेष सेट करें</h3>
+    <div id="modal-opening-balance" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-3 overflow-y-auto">
+        <div class="w-full max-w-[430px] max-h-[92vh] overflow-y-auto bg-white rounded-2xl p-5 shadow-2xl space-y-4 my-auto">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 text-[10px] font-extrabold mb-1">केवल मास्टर एडमिन</span>
+                    <h3 class="text-base font-extrabold text-slate-900">कोष / कैश इन अकाउंट मैनुअल एडिट</h3>
+                </div>
                 <button type="button" onclick="closeModal('modal-opening-balance')" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none px-1">&times;</button>
             </div>
+
             <form id="form-opening-balance" class="space-y-3">
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">वर्ष *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">वित्तीय वर्ष *</label>
                         <input id="ob-year" type="text" required placeholder="उदा. 2026-27"
                             class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold outline-none">
                     </div>
@@ -2813,17 +2818,64 @@ try {
                             class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">उस दिनांक को खाते में अवशेष राशि (₹) *</label>
-                    <input id="ob-amount" type="number" min="0" required placeholder="उदा. 25000"
-                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold outline-none focus:border-[#1E3A8A]">
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-indigo-900 mb-1">बैंक खाते में (Cash in Account ₹) *</label>
+                        <input id="ob-bank-amount" type="number" min="0" step="1" required placeholder="0" oninput="updateOpeningTotalPreview()"
+                            class="w-full px-3 py-2.5 rounded-xl border border-indigo-300 bg-indigo-50/40 text-sm font-mono font-extrabold text-indigo-950 outline-none focus:border-[#1E3A8A]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-900 mb-1">नकद हाथ में (Cash in Hand ₹)</label>
+                        <input id="ob-cash-amount" type="number" min="0" step="1" value="0" placeholder="0" oninput="updateOpeningTotalPreview()"
+                            class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-sm font-mono font-extrabold text-emerald-950 outline-none focus:border-emerald-700">
+                    </div>
                 </div>
-                <p class="text-[11px] text-slate-500">उदाहरण: 1 जनवरी 2026 को समिति के खाते में मौजूद प्रारंभिक राशि दर्ज करें।</p>
-                <div class="flex gap-2.5 pt-1">
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-sm">अवशेष सहेजें</button>
+
+                <input id="ob-amount" type="hidden" value="0">
+
+                <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-amber-950">कुल प्रारंभिक कोष (बैंक + नकद)</span>
+                    <span id="ob-total-preview" class="text-base font-mono font-extrabold text-[#1E3A8A]">₹0</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">विवरण / रिमार्क (वैकल्पिक)</label>
+                    <input id="ob-note" type="text" placeholder="उदा. समिति खाते में पूर्व शेष (Cash in Account)"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:border-[#1E3A8A]">
+                </div>
+
+                <p class="text-[11px] text-slate-500 leading-relaxed">₹0 से नई शुरुआत करते समय समिति के बैंक खाते या नकद में पहले से मौजूद राशि यहाँ दर्ज/एडिट करें। यह राशि सीधे कुल धनराशि में जुड़ जाएगी।</p>
+
+                <div class="flex gap-2.5 pt-0.5">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-sm">कैश इन अकाउंट सहेजें ✓</button>
                     <button type="button" onclick="closeModal('modal-opening-balance')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">रद्द करें</button>
                 </div>
             </form>
+
+            <!-- Master Admin Only: Reset Existing Test Fund Data to ₹0 -->
+            <div class="border-t border-slate-200 pt-3.5 space-y-2.5">
+                <div class="rounded-xl bg-rose-50 border border-rose-200 p-3.5 space-y-2.5">
+                    <div>
+                        <p class="text-xs font-extrabold text-rose-900">🔄 सारा टेस्ट कोष व आय-व्यय डेटा ₹0 करें (नई शुरुआत)</p>
+                        <p class="text-[11px] text-rose-800/90 mt-0.5 leading-relaxed">यदि पोर्टल में टेस्टिंग का पुराना कोष भरा है, तो मास्टर पासवर्ड की पुष्टि करके कुल धनराशि को तुरंत ₹0 कर दें। पदाधिकारी व सदस्य ID सुरक्षित रहेंगे।</p>
+                    </div>
+                    <input id="reset-fund-pass" type="password" placeholder="वर्तमान मास्टर एडमिन पासवर्ड दर्ज करें *"
+                        class="w-full px-3 py-2 rounded-xl bg-white border border-rose-300 text-xs font-mono font-bold outline-none focus:border-rose-600">
+                    <label class="flex items-start gap-2 text-[11px] font-bold text-rose-950 cursor-pointer">
+                        <input id="reset-fund-confirm" type="checkbox" class="mt-0.5 accent-rose-600">
+                        <span>मैं पुष्टि करता/करती हूँ कि सभी आय-व्यय प्रविष्टियाँ और प्रारंभिक अवशेष हटाकर कुल कोष ₹0 कर दिया जाए।</span>
+                    </label>
+                    <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                        <input id="reset-fund-extras" type="checkbox" class="mt-0.5 accent-rose-600">
+                        <span>टेस्ट छात्र-छात्रा व वैवाहिक बायोडाटा भी खाली करें (वैकल्पिक)</span>
+                    </label>
+                    <button type="button" onclick="handleMasterFundResetZero()"
+                        class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition">
+                        कुल कोष ₹0 रीसेट करें
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -4503,6 +4555,11 @@ try {
                         <span>ऑडिट लॉग</span>
                         <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9.5px] font-extrabold">Read-Only</span>
                     </button>
+                    <button id="pm-btn-master-fund" type="button" onclick="closeProfileMenu(); openOpeningBalanceModal()"
+                        class="hidden w-full px-3 py-2.5 rounded-xl hover:bg-amber-50 text-amber-950 flex items-center justify-between gap-2 text-left transition">
+                        <span>💰 कोष / कैश इन अकाउंट एडिट</span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">₹0 / एडिट</span>
+                    </button>
                     <button id="pm-btn-super-transfer" type="button" onclick="closeProfileMenu(); openSuperAdminTransferModal()"
                         class="hidden w-full px-3 py-2.5 rounded-xl hover:bg-rose-50 text-rose-800 flex items-center justify-between gap-2 text-left transition">
                         <span>सुपर एडमिन ट्रांसफर</span>
@@ -4626,7 +4683,7 @@ try {
             officeAddress: 'कोस्टा समाज धर्मशाला, बड़ा बाज़ार, झांसी - 284002 (उ.प्र.)',
             nextMatrimonySeq: 103,
             openingBalances: {
-                '2026-27': { date: '2026-01-01', amount: 25000 }
+                '2026-27': { date: '2026-01-01', amount: 0, bankAmount: 0, cashAmount: 0, note: '' }
             },
             paymentInfo: {
                 accountHolder: 'युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)',
@@ -4657,24 +4714,7 @@ try {
                 deadline: '2026-12-31',
                 note: 'वार्षिक प्रतिभा सम्मान एवं छात्रवृत्ति हेतु समाज के मेधावी छात्र-छात्राएँ वर्ष में एक बार अपना पंजीकरण कराएँ।'
             },
-            students: [
-                {
-                    id: 's1',
-                    regNo: 'STU-2026-001',
-                    session: '2026-27',
-                    name: 'आरव कोस्टा',
-                    father: 'श्री अनिल कुमार कोस्टा',
-                    mother: 'श्रीमती मीना कोस्टा',
-                    dob: '2010-08-12',
-                    gender: 'छात्र',
-                    studentClass: 'कक्षा 10वीं (CBSE)',
-                    percent: '91.4%',
-                    school: 'केंद्रीय विद्यालय, झांसी',
-                    mobile: '9876543210',
-                    address: 'सीपरी बाज़ार, झांसी',
-                    date: '2026-11-18'
-                }
-            ],
+            students: [],
             pendingBankChange: null,
             pendingMembers: [],
             passwordResetRequests: [],
@@ -4686,86 +4726,8 @@ try {
                 { id: 'u_demo_admin', sn: 2, loginId: 'admin', email: 'treasurer.nykss@gmail.com', password: 'Treas@2026', mustChangePassword: false, name: 'कोषाध्यक्ष / एडमिन', designation: 'कोषाध्यक्ष', mobile: '9999900002', address: 'महानगर, झाँसी', role: 'admin', joined: '2024-01-01' },
                 { id: 'u_demo_support', loginId: 'admin', email: 'support.nykss@gmail.com', password: 'Help@2026', mustChangePassword: false, name: 'हेल्पडेस्क एडमिन', designation: 'हेल्पडेस्क एडमिन', mobile: '9999900003', address: 'मुख्य कार्यालय, झाँसी', role: 'support', joined: '2024-01-01' }
             ],
-            transactions: [
-                { id: 't1', userId: 'u1', receiptNo: 'NYKSS-2026-001', type: 'income', txCategory: 'other', amount: 11000, person: 'श्री राजेश कोस्टा', purpose: 'वार्षिक समाज उत्सव सहयोग राशि', mode: 'UPI', utr: '428612904511', verified: true, date: '2026-10-12' },
-                { id: 't2', userId: 'u2', receiptNo: 'NYKSS-2026-002', type: 'income', txCategory: 'other', amount: 5100, person: 'श्री अनिल कुमार कोस्टा', purpose: 'धर्मशाला नवीनीकरण सहयोग', mode: 'नकद', utr: 'CASH-002', verified: true, date: '2026-10-28' },
-                { id: 't3', userId: 'u1', receiptNo: 'NYKSS-2026-003', type: 'expense', txCategory: 'expense', amount: 3400, person: 'झांसी टेंट एवं लाइट हाउस', purpose: 'मासिक बैठक एवं टेंट व्यवस्था व्यय', mode: 'बैंक ट्रांसफर', utr: 'NEFT261105882', verified: true, date: '2026-11-05' },
-                { id: 't4', userId: 'u3', receiptNo: 'NYKSS-2026-004', type: 'income', txCategory: 'membership', amount: 2100, person: 'श्री दीपक कोस्टा', purpose: 'वार्षिक सदस्यता शुल्क', mode: 'UPI', utr: '431987441029', verified: true, date: '2026-11-15' }
-            ],
-            biodata: [
-                {
-                    id: 'b1',
-                    profileCode: 'MAT-101',
-                    pin: '1234',
-                    photo: '',
-                    type: 'वर',
-                    maritalStatus: 'अविवाहित',
-                    name: 'अभिषेक कोस्टा',
-                    dob: '1999-05-14',
-                    birthTime: 'प्रातः 07:45 बजे',
-                    birthPlace: 'झांसी (उ.प्र.)',
-                    age: '27 वर्ष',
-                    gotra: 'कश्यप',
-                    mamaGotra: 'भारद्वाज',
-                    height: '5\'9"',
-                    complexion: 'गेहुँआ',
-                    manglik: 'नहीं',
-                    verificationStatus: 'verified',
-                    aadhaar: 'एडमिन सत्यापित ✓',
-                    fatherAadhaar: 'एडमिन सत्यापित ✓',
-                    motherAadhaar: 'एडमिन सत्यापित ✓',
-                    docApplicant: '',
-                    docParent: '',
-                    societyRef: 'श्री राजेश कोस्टा (अध्यक्ष)',
-                    education: 'B.Tech (CS)',
-                    job: 'सॉफ्टवेयर इंजीनियर, नोएडा',
-                    income: '₹12 लाख / वर्ष',
-                    father: 'श्री सुरेश कोस्टा',
-                    fatherJob: 'कपड़ा व्यवसाय (बड़ा बाज़ार)',
-                    mother: 'श्रीमती सुनीता कोस्टा',
-                    motherJob: 'गृहिणी',
-                    siblings: '1 छोटी बहन (अविवाहित)',
-                    city: 'सीपरी बाज़ार, झांसी',
-                    contact: '9876543210',
-                    expectation: 'शिक्षित एवं संस्कारी परिवार से वधू'
-                },
-                {
-                    id: 'b2',
-                    profileCode: 'MAT-102',
-                    pin: '1234',
-                    photo: '',
-                    type: 'वधू',
-                    maritalStatus: 'अविवाहित',
-                    name: 'प्रिया कोस्टा',
-                    dob: '2002-09-21',
-                    birthTime: 'सायं 06:15 बजे',
-                    birthPlace: 'झांसी (उ.प्र.)',
-                    age: '24 वर्ष',
-                    gotra: 'भारद्वाज',
-                    mamaGotra: 'कश्यप',
-                    height: '5\'4"',
-                    complexion: 'गोरा',
-                    manglik: 'नहीं',
-                    verificationStatus: 'verified',
-                    aadhaar: 'एडमिन सत्यापित ✓',
-                    fatherAadhaar: 'एडमिन सत्यापित ✓',
-                    motherAadhaar: 'एडमिन सत्यापित ✓',
-                    docApplicant: '',
-                    docParent: '',
-                    societyRef: 'श्री राजेश कोस्टा (अध्यक्ष)',
-                    education: 'M.Sc (गणित), B.Ed',
-                    job: 'प्रवक्ता (निजी विद्यालय)',
-                    income: '₹3.6 लाख / वर्ष',
-                    father: 'श्री रमेश चंद्र कोस्टा',
-                    fatherJob: 'शासकीय सेवा (रेलवे झांसी)',
-                    mother: 'श्रीमती रेखा कोस्टा',
-                    motherJob: 'गृहिणी',
-                    siblings: '1 बड़ा भाई (विवाहित)',
-                    city: 'बड़ा बाज़ार, झांसी',
-                    contact: '9415012345',
-                    expectation: 'सुयोग्य, शिक्षित एवं आत्मनिर्भर वर'
-                }
-            ],
+            transactions: [],
+            biodata: [],
             contactRequests: [],
             notices: [
                 { id: 'n1', title: 'वार्षिक युवक-युवती परिचय सम्मेलन एवं आम सभा', tag: 'उत्सव', date: '2026-12-06', venue: 'कोस्टा समाज धर्मशाला, बड़ा बाज़ार, झांसी', body: 'समस्त समाज बंधुओं को सूचित किया जाता है कि वार्षिक परिचय सम्मेलन प्रातः 10:00 बजे से आयोजित होगा। कृपया सपरिवार पधारें।' },
@@ -7712,10 +7674,19 @@ try {
 
         function getOpeningBalanceForYear(fy) {
             const map = appData.openingBalances || {};
-            if (map[fy]) return map[fy];
             const baseYear = String(fy).slice(0, 4);
-            if (map[baseYear]) return map[baseYear];
-            return { date: `${baseYear}-01-01`, amount: 0 };
+            const raw = map[fy] || map[baseYear] || { date: `${baseYear}-01-01`, amount: 0, bankAmount: 0, cashAmount: 0, note: '' };
+            const totalAmt = Number(raw.amount || 0);
+            const hasSplit = raw.bankAmount !== undefined || raw.cashAmount !== undefined;
+            const bankAmt = hasSplit ? (Number(raw.bankAmount) || 0) : totalAmt;
+            const cashAmt = hasSplit ? (Number(raw.cashAmount) || 0) : 0;
+            return {
+                date: raw.date || `${baseYear}-01-01`,
+                amount: totalAmt,
+                bankAmount: bankAmt,
+                cashAmount: cashAmt,
+                note: raw.note || ''
+            };
         }
 
         function computeAnnualLedger(fy) {
@@ -7743,6 +7714,9 @@ try {
                 year: String(fy),
                 openingDate: opening.date || `${baseYear}-01-01`,
                 openingAmount: Number(opening.amount || 0),
+                openingBankAmount: Number(opening.bankAmount || 0),
+                openingCashAmount: Number(opening.cashAmount || 0),
+                openingNote: opening.note || '',
                 membershipTotal,
                 otherTotal,
                 expenseTotal,
@@ -7866,14 +7840,83 @@ try {
             handleTxTypeChange();
         }
 
+        function updateOpeningTotalPreview() {
+            const bankVal = Math.max(0, Number(document.getElementById('ob-bank-amount')?.value) || 0);
+            const cashVal = Math.max(0, Number(document.getElementById('ob-cash-amount')?.value) || 0);
+            const total = bankVal + cashVal;
+            const hiddenAmt = document.getElementById('ob-amount');
+            if (hiddenAmt) hiddenAmt.value = total;
+            const previewEl = document.getElementById('ob-total-preview');
+            if (previewEl) previewEl.textContent = formatINR(total);
+        }
+
         function openOpeningBalanceModal() {
-            if (!isTreasurerAdmin()) return showToast('प्रारंभिक अवशेष केवल कोषाध्यक्ष / एडमिन बदल सकते हैं');
+            if (!isMasterAdmin()) return showToast('कोष व कैश इन अकाउंट मैनुअल एडिट केवल मास्टर एडमिन कर सकते हैं');
             const year = getSelectedAccountYear();
             const ob = getOpeningBalanceForYear(year);
             document.getElementById('ob-year').value = year;
-            document.getElementById('ob-date').value = ob.date || `${year}-01-01`;
-            document.getElementById('ob-amount').value = ob.amount || 0;
+            document.getElementById('ob-date').value = ob.date || `${String(year).slice(0, 4)}-01-01`;
+            const bankEl = document.getElementById('ob-bank-amount');
+            const cashEl = document.getElementById('ob-cash-amount');
+            const noteEl = document.getElementById('ob-note');
+            if (bankEl) bankEl.value = ob.bankAmount || 0;
+            if (cashEl) cashEl.value = ob.cashAmount || 0;
+            if (noteEl) noteEl.value = ob.note || '';
+            const passEl = document.getElementById('reset-fund-pass');
+            const confEl = document.getElementById('reset-fund-confirm');
+            const extraEl = document.getElementById('reset-fund-extras');
+            if (passEl) passEl.value = '';
+            if (confEl) confEl.checked = false;
+            if (extraEl) extraEl.checked = false;
+            updateOpeningTotalPreview();
             openModal('modal-opening-balance');
+        }
+
+        function handleMasterFundResetZero() {
+            if (!isMasterAdmin() || !currentUser) {
+                return showToast('यह सुविधा केवल मास्टर एडमिन के लिए उपलब्ध है');
+            }
+            const enteredPass = (document.getElementById('reset-fund-pass')?.value || '').trim();
+            const confirmed = Boolean(document.getElementById('reset-fund-confirm')?.checked);
+            const clearExtras = Boolean(document.getElementById('reset-fund-extras')?.checked);
+
+            if (!enteredPass || enteredPass !== String(currentUser.password || '')) {
+                return showToast('वर्तमान मास्टर एडमिन पासवर्ड गलत है!');
+            }
+            if (!confirmed) {
+                return showToast('कृपया कोष ₹0 रीसेट पुष्टि चेकबॉक्स चुनें');
+            }
+
+            const prevTxCount = Array.isArray(appData.transactions) ? appData.transactions.length : 0;
+            const year = getSelectedAccountYear();
+            const todayStr = new Date().toISOString().slice(0, 10);
+
+            appData.transactions = [];
+            appData.pendingMemberFees = [];
+            appData.openingBalances = {};
+            appData.openingBalances[year] = {
+                date: todayStr,
+                amount: 0,
+                bankAmount: 0,
+                cashAmount: 0,
+                note: 'मास्टर एडमिन द्वारा ₹0 से नई शुरुआत'
+            };
+            if (clearExtras) {
+                appData.students = [];
+                appData.biodata = [];
+                appData.contactRequests = [];
+            }
+
+            recordAuditLog(
+                'MASTER_FUND_RESET_ZERO',
+                `मास्टर एडमिन द्वारा पूरा कोष ₹0 रीसेट किया गया (${prevTxCount} पुरानी प्रविष्टियाँ हटाई गईं${clearExtras ? ' + टेस्ट छात्र/वैवाहिक डेटा खाली किया गया' : ''})`
+            );
+            saveData(true);
+            closeModal('modal-opening-balance');
+            populateAccountYearOptions();
+            renderDashboard();
+            renderAccounts();
+            showToast('कुल कोष सफलतापूर्वक ₹0 रीसेट हो गया ✓ अब आप कैश इन अकाउंट दर्ज कर सकते हैं');
         }
 
         function handleTxBillPhotoChange(event) {
@@ -8150,7 +8193,7 @@ try {
             const entryTabBtn = document.getElementById('btn-acc-tab-entry');
             if (entryTabBtn) entryTabBtn.classList.toggle('hidden', !isTreasurerAdmin());
             const obBtn2 = document.getElementById('btn-set-opening');
-            if (obBtn2) obBtn2.classList.toggle('hidden', !isTreasurerAdmin());
+            if (obBtn2) obBtn2.classList.toggle('hidden', !isMasterAdmin());
             const ledgerBar = document.getElementById('acc-ledger-actions-bar');
             if (ledgerBar) ledgerBar.classList.toggle('hidden', !isAdmin());
             const expBtn = document.getElementById('btn-action-expense');
@@ -8159,6 +8202,20 @@ try {
             if (ledgerYearPill) ledgerYearPill.textContent = `वर्ष ${year}`;
 
             document.getElementById('acc-opening-date-label').textContent = `दिनांक ${formatDateHindi(ledger.openingDate)} को अवशेष`;
+            const breakdownEl = document.getElementById('acc-opening-breakdown');
+            if (breakdownEl) {
+                if (ledger.openingAmount > 0 || ledger.openingNote) {
+                    const splitParts = [];
+                    if (ledger.openingBankAmount > 0) splitParts.push(`बैंक (Cash in A/C): ${formatINR(ledger.openingBankAmount)}`);
+                    if (ledger.openingCashAmount > 0) splitParts.push(`नकद: ${formatINR(ledger.openingCashAmount)}`);
+                    if (ledger.openingNote) splitParts.push(ledger.openingNote);
+                    breakdownEl.textContent = splitParts.join(' • ');
+                    breakdownEl.classList.toggle('hidden', splitParts.length === 0);
+                } else {
+                    breakdownEl.textContent = '';
+                    breakdownEl.classList.add('hidden');
+                }
+            }
             document.getElementById('acc-opening-amt').textContent = formatINR(ledger.openingAmount);
             document.getElementById('acc-membership-total').textContent = '+' + formatINR(ledger.membershipTotal);
             document.getElementById('acc-other-total').textContent = '+' + formatINR(ledger.otherTotal);
@@ -10889,22 +10946,29 @@ try {
 
         document.getElementById('form-opening-balance').addEventListener('submit', function (e) {
             e.preventDefault();
-            if (!isTreasurerAdmin()) return;
+            if (!isMasterAdmin()) return showToast('कोष व कैश इन अकाउंट केवल मास्टर एडमिन एडिट कर सकते हैं');
             const year = String(document.getElementById('ob-year').value).trim();
             const date = document.getElementById('ob-date').value;
-            const amount = Number(document.getElementById('ob-amount').value);
-            if (!year || !date || isNaN(amount) || amount < 0) {
-                return showToast('कृपया सही वर्ष, दिनांक और अवशेष राशि दर्ज करें');
+            const bankAmount = Number(document.getElementById('ob-bank-amount')?.value || 0);
+            const cashAmount = Number(document.getElementById('ob-cash-amount')?.value || 0);
+            const note = (document.getElementById('ob-note')?.value || '').trim();
+            const amount = bankAmount + cashAmount;
+            if (!year || !date || isNaN(bankAmount) || bankAmount < 0 || isNaN(cashAmount) || cashAmount < 0) {
+                return showToast('कृपया सही वर्ष, दिनांक और बैंक/नकद राशि दर्ज करें');
             }
             appData.openingBalances = appData.openingBalances || {};
-            appData.openingBalances[year] = { date, amount };
-            recordAuditLog('OPENING_BALANCE', `वर्ष ${year} का प्रारंभिक अवशेष ${formatINR(amount)} (${formatDateHindi(date)}) अपडेट किया गया`);
-            saveData();
+            appData.openingBalances[year] = { date, amount, bankAmount, cashAmount, note };
+            recordAuditLog(
+                'OPENING_BALANCE',
+                `मास्टर एडमिन द्वारा वर्ष ${year} का प्रारंभिक अवशेष ${formatINR(amount)} (बैंक: ${formatINR(bankAmount)}, नकद: ${formatINR(cashAmount)}, दिनांक ${formatDateHindi(date)}${note ? `, रिमार्क: ${note}` : ''}) अपडेट किया गया`
+            );
+            saveData(true);
             closeModal('modal-opening-balance');
             selectedAccountYear = year;
             populateAccountYearOptions();
+            renderDashboard();
             renderAccounts();
-            showToast(`वर्ष ${year} का प्रारंभिक अवशेष (${formatINR(amount)}) सहेजा गया ✓`);
+            showToast(`वर्ष ${year} का प्रारंभिक कोष (${formatINR(amount)}) सहेजा गया ✓`);
         });
 
         document.getElementById('form-transaction').addEventListener('submit', function (e) {
@@ -11979,11 +12043,13 @@ try {
             const adminMgrBtn = document.getElementById('pm-btn-admin-mgr');
             const officeAddrBtn = document.getElementById('pm-btn-office-addr');
             const auditBtn = document.getElementById('pm-btn-audit-log');
+            const masterFundBtn = document.getElementById('pm-btn-master-fund');
             const transferBtn = document.getElementById('pm-btn-super-transfer');
             const masterBackupGroup = document.getElementById('pm-master-backup-group');
             if (adminMgrBtn) adminMgrBtn.classList.toggle('hidden', !isMasterAdmin());
             if (officeAddrBtn) officeAddrBtn.classList.toggle('hidden', !isMasterAdmin());
             if (auditBtn) auditBtn.classList.toggle('hidden', !canSeeCommittee);
+            if (masterFundBtn) masterFundBtn.classList.toggle('hidden', !isMasterAdmin());
             if (transferBtn) transferBtn.classList.toggle('hidden', !isMasterAdmin());
             if (masterBackupGroup) masterBackupGroup.classList.toggle('hidden', !isMasterAdmin());
 
