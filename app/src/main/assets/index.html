@@ -5,7 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) - संगठन प्रबंधन एवं डिजिटल पोर्टल</title>
     <link rel="manifest" href="/manifest.json?v=11">
-    <meta name="theme-color" content="#F57C14">
+    <meta name="theme-color" content="#0f766e">
+    <script>
+        (function () {
+            var THEME_META = {
+                teal: '#0f766e',
+                indigo: '#4338ca',
+                violet: '#6d28d9',
+                ocean: '#0369a1',
+                forest: '#047857',
+                amber: '#b45309',
+                rose: '#be123c',
+                magenta: '#a21caf'
+            };
+            var id = 'teal';
+            try {
+                var saved = localStorage.getItem('nykss_color_theme');
+                if (saved && Object.prototype.hasOwnProperty.call(THEME_META, saved)) {
+                    id = saved;
+                }
+            } catch (e) {}
+            document.documentElement.setAttribute('data-theme', id);
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', THEME_META[id]);
+        })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="/icon-192.png?v=7">
@@ -174,6 +198,21 @@
                 extend: {
                     fontFamily: {
                         sans: ['"Noto Sans Devanagari"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        teal: {
+                            50: 'rgb(var(--color-teal-50-rgb) / <alpha-value>)',
+                            100: 'rgb(var(--color-teal-100-rgb) / <alpha-value>)',
+                            200: 'rgb(var(--color-teal-200-rgb) / <alpha-value>)',
+                            300: 'rgb(var(--color-teal-300-rgb) / <alpha-value>)',
+                            400: 'rgb(var(--color-teal-400-rgb) / <alpha-value>)',
+                            500: 'rgb(var(--color-teal-500-rgb) / <alpha-value>)',
+                            600: 'rgb(var(--color-teal-600-rgb) / <alpha-value>)',
+                            700: 'rgb(var(--color-teal-700-rgb) / <alpha-value>)',
+                            800: 'rgb(var(--color-teal-800-rgb) / <alpha-value>)',
+                            900: 'rgb(var(--color-teal-900-rgb) / <alpha-value>)',
+                            950: 'rgb(var(--color-teal-950-rgb) / <alpha-value>)',
+                        }
                     }
                 }
             }
@@ -181,6 +220,322 @@
     </script>
 
     <style>
+        /* ==================== 8-COLOR PREMIUM DYNAMIC THEME PACK ==================== */
+        :root,
+        :root[data-theme='teal'] {
+            --color-teal-50: #f0fdfa; --color-teal-50-rgb: 240 253 250;
+            --color-teal-100: #ccfbf1; --color-teal-100-rgb: 204 251 241;
+            --color-teal-200: #99f6e4; --color-teal-200-rgb: 153 246 228;
+            --color-teal-300: #5eead4; --color-teal-300-rgb: 94 234 212;
+            --color-teal-400: #2dd4bf; --color-teal-400-rgb: 45 212 191;
+            --color-teal-500: #14b8a6; --color-teal-500-rgb: 20 184 166;
+            --color-teal-600: #0d9488; --color-teal-600-rgb: 13 148 136;
+            --color-teal-700: #0f766e; --color-teal-700-rgb: 15 118 110;
+            --color-teal-800: #115e59; --color-teal-800-rgb: 17 94 89;
+            --color-teal-900: #134e4a; --color-teal-900-rgb: 19 78 74;
+            --color-teal-950: #042f2e; --color-teal-950-rgb: 4 47 46;
+            --theme-primary: #0f766e;
+            --theme-secondary: #0f172a;
+            --theme-page-bg: #f1f5f9;
+            --theme-focus-ring: rgba(15, 118, 110, 0.24);
+            --theme-btn-shadow: #115e59;
+            --theme-btn-glow: rgba(15, 118, 110, 0.45);
+            --theme-hero1-from: #0f172a;
+            --theme-hero1-to: #1e293b;
+            --theme-hero1-border: #334155;
+            --theme-hero2-from: #115e59;
+            --theme-hero2-to: #064e3b;
+            --theme-hero2-border: rgba(13, 148, 136, 0.82);
+        }
+
+        :root[data-theme='indigo'] {
+            --color-teal-50: #eef2ff; --color-teal-50-rgb: 238 242 255;
+            --color-teal-100: #e0e7ff; --color-teal-100-rgb: 224 231 255;
+            --color-teal-200: #c7d2fe; --color-teal-200-rgb: 199 210 254;
+            --color-teal-300: #a5b4fc; --color-teal-300-rgb: 165 180 252;
+            --color-teal-400: #818cf8; --color-teal-400-rgb: 129 140 248;
+            --color-teal-500: #6366f1; --color-teal-500-rgb: 99 102 241;
+            --color-teal-600: #4f46e5; --color-teal-600-rgb: 79 70 229;
+            --color-teal-700: #4338ca; --color-teal-700-rgb: 67 56 202;
+            --color-teal-800: #3730a3; --color-teal-800-rgb: 55 48 163;
+            --color-teal-900: #312e81; --color-teal-900-rgb: 49 46 129;
+            --color-teal-950: #1e1b4b; --color-teal-950-rgb: 30 27 75;
+            --theme-primary: #4338ca;
+            --theme-secondary: #0f172a;
+            --theme-page-bg: #eef2ff;
+            --theme-focus-ring: rgba(67, 56, 202, 0.24);
+            --theme-btn-shadow: #312e81;
+            --theme-btn-glow: rgba(67, 56, 202, 0.46);
+            --theme-hero1-from: #0f172a;
+            --theme-hero1-to: #1e293b;
+            --theme-hero1-border: #334155;
+            --theme-hero2-from: #3730a3;
+            --theme-hero2-to: #1e1b4b;
+            --theme-hero2-border: rgba(99, 102, 241, 0.78);
+        }
+
+        :root[data-theme='violet'] {
+            --color-teal-50: #f5f3ff; --color-teal-50-rgb: 245 243 255;
+            --color-teal-100: #ede9fe; --color-teal-100-rgb: 237 233 254;
+            --color-teal-200: #ddd6fe; --color-teal-200-rgb: 221 214 254;
+            --color-teal-300: #c4b5fd; --color-teal-300-rgb: 196 181 253;
+            --color-teal-400: #a78bfa; --color-teal-400-rgb: 167 139 250;
+            --color-teal-500: #8b5cf6; --color-teal-500-rgb: 139 92 246;
+            --color-teal-600: #7c3aed; --color-teal-600-rgb: 124 58 237;
+            --color-teal-700: #6d28d9; --color-teal-700-rgb: 109 40 217;
+            --color-teal-800: #5b21b6; --color-teal-800-rgb: 91 33 182;
+            --color-teal-900: #4c1d95; --color-teal-900-rgb: 76 29 149;
+            --color-teal-950: #2e1065; --color-teal-950-rgb: 46 16 101;
+            --theme-primary: #6d28d9;
+            --theme-secondary: #1e1b4b;
+            --theme-page-bg: #f5f3ff;
+            --theme-focus-ring: rgba(109, 40, 217, 0.24);
+            --theme-btn-shadow: #4c1d95;
+            --theme-btn-glow: rgba(109, 40, 217, 0.46);
+            --theme-hero1-from: #1e1b4b;
+            --theme-hero1-to: #312e81;
+            --theme-hero1-border: #4338ca;
+            --theme-hero2-from: #6d28d9;
+            --theme-hero2-to: #4c1d95;
+            --theme-hero2-border: rgba(139, 92, 246, 0.8);
+        }
+
+        :root[data-theme='ocean'] {
+            --color-teal-50: #f0f9ff; --color-teal-50-rgb: 240 249 255;
+            --color-teal-100: #e0f2fe; --color-teal-100-rgb: 224 242 254;
+            --color-teal-200: #bae6fd; --color-teal-200-rgb: 186 230 253;
+            --color-teal-300: #7dd3fc; --color-teal-300-rgb: 125 211 252;
+            --color-teal-400: #38bdf8; --color-teal-400-rgb: 56 189 248;
+            --color-teal-500: #0ea5e9; --color-teal-500-rgb: 14 165 233;
+            --color-teal-600: #0284c7; --color-teal-600-rgb: 2 132 199;
+            --color-teal-700: #0369a1; --color-teal-700-rgb: 3 105 161;
+            --color-teal-800: #075985; --color-teal-800-rgb: 7 89 133;
+            --color-teal-900: #0c4a6e; --color-teal-900-rgb: 12 74 110;
+            --color-teal-950: #082f49; --color-teal-950-rgb: 8 47 73;
+            --theme-primary: #0369a1;
+            --theme-secondary: #0c192c;
+            --theme-page-bg: #f0f9ff;
+            --theme-focus-ring: rgba(3, 105, 161, 0.24);
+            --theme-btn-shadow: #0c4a6e;
+            --theme-btn-glow: rgba(3, 105, 161, 0.45);
+            --theme-hero1-from: #0c192c;
+            --theme-hero1-to: #162a45;
+            --theme-hero1-border: #28466e;
+            --theme-hero2-from: #0369a1;
+            --theme-hero2-to: #0c4a6e;
+            --theme-hero2-border: rgba(14, 165, 233, 0.78);
+        }
+
+        :root[data-theme='forest'] {
+            --color-teal-50: #ecfdf5; --color-teal-50-rgb: 236 253 245;
+            --color-teal-100: #d1fae5; --color-teal-100-rgb: 209 250 229;
+            --color-teal-200: #a7f3d0; --color-teal-200-rgb: 167 243 208;
+            --color-teal-300: #6ee7b7; --color-teal-300-rgb: 110 231 183;
+            --color-teal-400: #34d399; --color-teal-400-rgb: 52 211 153;
+            --color-teal-500: #10b981; --color-teal-500-rgb: 16 185 129;
+            --color-teal-600: #059669; --color-teal-600-rgb: 5 150 105;
+            --color-teal-700: #047857; --color-teal-700-rgb: 4 120 87;
+            --color-teal-800: #065f46; --color-teal-800-rgb: 6 95 70;
+            --color-teal-900: #064e3b; --color-teal-900-rgb: 6 78 59;
+            --color-teal-950: #022c22; --color-teal-950-rgb: 2 44 34;
+            --theme-primary: #047857;
+            --theme-secondary: #052e16;
+            --theme-page-bg: #ecfdf5;
+            --theme-focus-ring: rgba(4, 120, 87, 0.24);
+            --theme-btn-shadow: #064e3b;
+            --theme-btn-glow: rgba(4, 120, 87, 0.45);
+            --theme-hero1-from: #0f2419;
+            --theme-hero1-to: #173828;
+            --theme-hero1-border: #25543d;
+            --theme-hero2-from: #047857;
+            --theme-hero2-to: #064e3b;
+            --theme-hero2-border: rgba(16, 185, 129, 0.78);
+        }
+
+        :root[data-theme='amber'] {
+            --color-teal-50: #fffbeb; --color-teal-50-rgb: 255 251 235;
+            --color-teal-100: #fef3c7; --color-teal-100-rgb: 254 243 199;
+            --color-teal-200: #fde68a; --color-teal-200-rgb: 253 230 138;
+            --color-teal-300: #fcd34d; --color-teal-300-rgb: 252 211 77;
+            --color-teal-400: #f59e0b; --color-teal-400-rgb: 245 158 11;
+            --color-teal-500: #d97706; --color-teal-500-rgb: 217 119 6;
+            --color-teal-600: #b45309; --color-teal-600-rgb: 180 83 9;
+            --color-teal-700: #92400e; --color-teal-700-rgb: 146 64 14;
+            --color-teal-800: #78350f; --color-teal-800-rgb: 120 53 15;
+            --color-teal-900: #632b0d; --color-teal-900-rgb: 99 43 13;
+            --color-teal-950: #451a03; --color-teal-950-rgb: 69 26 3;
+            --theme-primary: #b45309;
+            --theme-secondary: #29170b;
+            --theme-page-bg: #fef9ef;
+            --theme-focus-ring: rgba(180, 83, 9, 0.24);
+            --theme-btn-shadow: #78350f;
+            --theme-btn-glow: rgba(180, 83, 9, 0.42);
+            --theme-hero1-from: #29170b;
+            --theme-hero1-to: #3f2412;
+            --theme-hero1-border: #5c361b;
+            --theme-hero2-from: #b45309;
+            --theme-hero2-to: #78350f;
+            --theme-hero2-border: rgba(217, 119, 6, 0.85);
+        }
+
+        :root[data-theme='rose'] {
+            --color-teal-50: #fff1f2; --color-teal-50-rgb: 255 241 242;
+            --color-teal-100: #ffe4e6; --color-teal-100-rgb: 255 228 230;
+            --color-teal-200: #fecdd3; --color-teal-200-rgb: 254 205 211;
+            --color-teal-300: #fda4af; --color-teal-300-rgb: 253 164 175;
+            --color-teal-400: #fb7185; --color-teal-400-rgb: 251 113 133;
+            --color-teal-500: #f43f5e; --color-teal-500-rgb: 244 63 94;
+            --color-teal-600: #e11d48; --color-teal-600-rgb: 225 29 72;
+            --color-teal-700: #be123c; --color-teal-700-rgb: 190 18 60;
+            --color-teal-800: #9f1239; --color-teal-800-rgb: 159 18 57;
+            --color-teal-900: #881337; --color-teal-900-rgb: 136 19 55;
+            --color-teal-950: #4c0519; --color-teal-950-rgb: 76 5 25;
+            --theme-primary: #be123c;
+            --theme-secondary: #2a0a18;
+            --theme-page-bg: #fff1f2;
+            --theme-focus-ring: rgba(190, 18, 60, 0.24);
+            --theme-btn-shadow: #881337;
+            --theme-btn-glow: rgba(190, 18, 60, 0.45);
+            --theme-hero1-from: #260b16;
+            --theme-hero1-to: #3b1222;
+            --theme-hero1-border: #5c1c36;
+            --theme-hero2-from: #be123c;
+            --theme-hero2-to: #881337;
+            --theme-hero2-border: rgba(244, 63, 94, 0.8);
+        }
+
+        :root[data-theme='magenta'] {
+            --color-teal-50: #fdf4ff; --color-teal-50-rgb: 253 244 255;
+            --color-teal-100: #fae8ff; --color-teal-100-rgb: 250 232 255;
+            --color-teal-200: #f5d0fe; --color-teal-200-rgb: 245 208 254;
+            --color-teal-300: #f0abfc; --color-teal-300-rgb: 240 171 252;
+            --color-teal-400: #e879f9; --color-teal-400-rgb: 232 121 249;
+            --color-teal-500: #d946ef; --color-teal-500-rgb: 217 70 239;
+            --color-teal-600: #c026d3; --color-teal-600-rgb: 192 38 211;
+            --color-teal-700: #a21caf; --color-teal-700-rgb: 162 28 175;
+            --color-teal-800: #86198f; --color-teal-800-rgb: 134 25 143;
+            --color-teal-900: #701a75; --color-teal-900-rgb: 112 26 117;
+            --color-teal-950: #4a044e; --color-teal-950-rgb: 74 4 78;
+            --theme-primary: #a21caf;
+            --theme-secondary: #2e0736;
+            --theme-page-bg: #fdf4ff;
+            --theme-focus-ring: rgba(162, 28, 175, 0.24);
+            --theme-btn-shadow: #701a75;
+            --theme-btn-glow: rgba(162, 28, 175, 0.45);
+            --theme-hero1-from: #28082f;
+            --theme-hero1-to: #3c0f47;
+            --theme-hero1-border: #5c1b6b;
+            --theme-hero2-from: #a21caf;
+            --theme-hero2-to: #701a75;
+            --theme-hero2-border: rgba(217, 70, 239, 0.8);
+        }
+
+        /* 3D Tactile Theme Classes */
+        .app-canvas {
+            background-color: var(--theme-page-bg);
+            transition: background-color 220ms ease;
+        }
+
+        .btn-3d-primary,
+        .fab-3d-primary {
+            background: linear-gradient(180deg, var(--color-teal-600) 0%, var(--color-teal-800) 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 3px 0 var(--theme-btn-shadow),
+                0 8px 18px -4px var(--theme-btn-glow);
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
+        }
+        .btn-3d-primary:hover,
+        .fab-3d-primary:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                0 4px 0 var(--theme-btn-shadow),
+                0 12px 22px -4px var(--theme-btn-glow);
+        }
+        .btn-3d-primary:active,
+        .fab-3d-primary:active {
+            transform: translateY(2px);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.22),
+                0 1px 0 var(--theme-btn-shadow),
+                0 3px 8px -2px var(--theme-btn-glow);
+        }
+
+        .hero-card-1 {
+            background: linear-gradient(145deg, var(--theme-hero1-from) 0%, var(--theme-hero1-to) 100%);
+            border: 1.5px solid var(--theme-hero1-border);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                0 4px 0 rgba(2, 6, 23, 0.42),
+                0 14px 28px -8px rgba(15, 23, 42, 0.45);
+        }
+
+        .hero-card-2 {
+            background: linear-gradient(145deg, var(--theme-hero2-from) 0%, var(--theme-hero2-to) 100%);
+            border: 1.5px solid var(--theme-hero2-border);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                0 4px 0 var(--theme-btn-shadow),
+                0 14px 28px -6px var(--theme-btn-glow);
+        }
+
+        .surface-card,
+        .item-card-3d {
+            background: #ffffff;
+            border: 1.5px solid #94a3b8;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.96),
+                0 3px 0 rgba(148, 163, 184, 0.34),
+                0 10px 20px -6px rgba(15, 23, 42, 0.12);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .item-card-3d:hover {
+            border-color: var(--color-teal-500);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 1),
+                0 4px 0 var(--color-teal-200),
+                0 14px 24px -6px var(--theme-btn-glow);
+        }
+
+        .icon-badge-3d {
+            background: linear-gradient(160deg, #1e293b 0%, #0f172a 55%, #020617 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                0 2px 0 rgba(2, 6, 23, 0.65),
+                0 6px 12px -2px rgba(15, 23, 42, 0.35);
+        }
+
+        /* Theme Modal Sheet Responsive Animation */
+        #modal-theme .theme-sheet-panel {
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+        .theme-option-card {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.95),
+                0 3px 0 rgba(148, 163, 184, 0.28),
+                0 8px 16px -6px rgba(15, 23, 42, 0.10);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+        }
+        .theme-option-card:active {
+            transform: translateY(1.5px) scale(0.985);
+        }
+        .theme-option-card.is-selected {
+            border: 2px solid #0f172a;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 1),
+                0 0 0 3px var(--theme-focus-ring),
+                0 4px 0 rgba(15, 23, 42, 0.18),
+                0 12px 22px -6px var(--theme-btn-glow);
+        }
+
         /* Base Mobile-First Reset & Typography */
         * {
             -webkit-tap-highlight-color: transparent;
@@ -228,45 +583,56 @@
         body {
             margin: 0;
             padding: 0;
-            background: radial-gradient(circle at 20% 10%, #FFFBF5 0%, #F5EFE4 55%, #EBE3D5 100%);
+            background-color: var(--theme-page-bg);
+            transition: background-color 220ms ease;
         }
 
         #app-shell {
+            background-color: var(--theme-page-bg);
+            transition: background-color 220ms ease;
             box-shadow:
                 0 28px 65px -12px rgba(15, 23, 42, 0.22),
-                0 8px 20px -6px rgba(15, 118, 110, 0.14),
+                0 8px 20px -6px var(--theme-btn-glow),
                 inset 0 1px 0 rgba(255, 255, 255, 0.9);
         }
 
-        /* 3D Glossy Yellow-Orange Floating Header & Banners */
+        #sticky-header-wrap {
+            background-color: var(--theme-page-bg) !important;
+            transition: background-color 220ms ease;
+        }
+
+        /* 3D Glossy Dynamic Theme Floating Header & Banners */
         .app-header-gradient {
-            background: linear-gradient(145deg, #FBBF24 0%, #F59E0B 26%, #F97316 64%, #EA580C 100%);
+            background: linear-gradient(145deg, var(--theme-hero2-from) 0%, var(--theme-hero2-to) 100%);
             border-radius: 20px;
             margin: 0;
-            border: 1px solid rgba(251, 191, 36, 0.50);
-            border-bottom: 3px solid rgba(194, 65, 12, 0.45);
+            border: 1.5px solid var(--theme-hero2-border);
+            border-bottom: 3.5px solid var(--theme-btn-shadow);
             box-shadow:
-                inset 0 2px 1px rgba(255, 255, 255, 0.42),
-                inset 0 -4px 10px rgba(154, 52, 18, 0.26),
-                0 12px 24px -4px rgba(234, 88, 12, 0.34);
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+                inset 0 -4px 10px rgba(0, 0, 0, 0.22),
+                0 12px 26px -6px var(--theme-btn-glow);
+            transition: background 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
         }
 
         .banner-light-orange {
-            background: linear-gradient(145deg, #FBBF24 0%, #F59E0B 26%, #F97316 64%, #EA580C 100%);
-            border: 1px solid rgba(251, 191, 36, 0.55);
-            border-bottom: 3px solid rgba(194, 65, 12, 0.45);
+            background: linear-gradient(145deg, var(--theme-hero2-from) 0%, var(--theme-hero2-to) 100%);
+            border: 1.5px solid var(--theme-hero2-border);
+            border-bottom: 3.5px solid var(--theme-btn-shadow);
             box-shadow:
-                inset 0 2px 1px rgba(255, 255, 255, 0.45),
-                inset 0 -4px 10px rgba(154, 52, 18, 0.26),
-                0 10px 22px -4px rgba(234, 88, 12, 0.34);
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+                inset 0 -4px 10px rgba(0, 0, 0, 0.22),
+                0 10px 24px -6px var(--theme-btn-glow);
+            transition: background 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
         }
 
         .brand-gradient {
-            background: linear-gradient(145deg, #115E59 0%, #0F766E 52%, #0D9488 100%);
+            background: linear-gradient(180deg, var(--color-teal-600) 0%, var(--color-teal-800) 100%);
             box-shadow:
-                inset 0 1.5px 0 rgba(255, 255, 255, 0.30),
-                inset 0 -3px 6px rgba(17, 94, 89, 0.34),
-                0 6px 14px -2px rgba(15, 118, 110, 0.34);
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                0 3px 0 var(--theme-btn-shadow),
+                0 8px 18px -4px var(--theme-btn-glow);
+            transition: background 220ms ease, box-shadow 140ms ease, transform 140ms ease;
         }
 
         /* 3D Extruded Tactile Primary Buttons */
@@ -331,11 +697,11 @@
 
         .dashboard-card:hover {
             transform: perspective(650px) translateY(-3px) rotateX(1.5deg);
-            border-color: #5EEAD4;
-            border-bottom-color: #0D9488;
+            border-color: var(--color-teal-300);
+            border-bottom-color: var(--color-teal-600);
             box-shadow:
                 inset 0 1.5px 0 rgba(255, 255, 255, 1),
-                0 16px 26px -6px rgba(15, 118, 110, 0.18),
+                0 16px 26px -6px var(--theme-btn-glow),
                 0 5px 10px -2px rgba(15, 23, 42, 0.09);
         }
 
@@ -351,7 +717,8 @@
         #screen-auth > .bg-white,
         #screen-main main .bg-white.rounded-2xl {
             background: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
-            border-bottom: 3.5px solid #CBD5E1;
+            border: 1.5px solid #cbd5e1;
+            border-bottom: 3.5px solid #94a3b8;
             box-shadow:
                 inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
                 0 10px 22px -6px rgba(15, 23, 42, 0.11),
@@ -372,7 +739,7 @@
             transform: translateY(-2px);
             box-shadow:
                 inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
-                0 12px 20px -5px rgba(15, 118, 110, 0.18);
+                0 12px 20px -5px var(--theme-btn-glow);
         }
 
         #landing-panel-services button[onclick^="openPublicModule"]:active,
@@ -394,7 +761,7 @@
         #screen-auth .w-24.h-24 {
             box-shadow:
                 0 14px 28px -4px rgba(15, 23, 42, 0.38),
-                0 4px 0 rgba(217, 119, 6, 0.55),
+                0 4px 0 var(--theme-btn-shadow),
                 inset 0 2px 3px rgba(255, 255, 255, 0.9);
             transform: perspective(500px) translateZ(8px);
         }
@@ -407,16 +774,24 @@
             transition: box-shadow 0.16s ease, border-color 0.16s ease;
         }
         input:focus, select:focus, textarea:focus {
-            box-shadow: inset 0 1px 3px rgba(15, 118, 110, 0.08), 0 0 0 3px rgba(13, 148, 136, 0.18);
+            border-color: var(--color-teal-600) !important;
+            box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06), 0 0 0 3px var(--theme-focus-ring);
         }
 
         /* 3D Dark Mode Overrides */
         body.dark-theme {
             background: radial-gradient(circle at 20% 10%, #111827 0%, #070B14 100%) !important;
         }
+        body.dark-theme #app-shell,
+        body.dark-theme #sticky-header-wrap {
+            background-color: #0F172A !important;
+        }
         body.dark-theme .dashboard-card,
         body.dark-theme #screen-auth > .bg-white,
-        body.dark-theme #screen-main main .bg-white.rounded-2xl {
+        body.dark-theme #screen-main main .bg-white.rounded-2xl,
+        body.dark-theme .surface-card,
+        body.dark-theme .item-card-3d,
+        body.dark-theme .theme-option-card {
             background: linear-gradient(180deg, #1E293B 0%, #162032 100%) !important;
             border-color: #334155 !important;
             border-bottom: 4px solid #0B1120 !important;
@@ -424,13 +799,17 @@
                 inset 0 1px 0 rgba(255, 255, 255, 0.08),
                 0 12px 24px -6px rgba(0, 0, 0, 0.55) !important;
         }
+        body.dark-theme .theme-option-card.is-selected {
+            border: 2px solid var(--color-teal-400) !important;
+        }
         body.dark-theme .dashboard-card:hover {
-            border-color: #2DD4BF !important;
-            border-bottom-color: #0F766E !important;
+            border-color: var(--color-teal-400) !important;
+            border-bottom-color: var(--color-teal-700) !important;
         }
         body.dark-theme .app-header-gradient,
         body.dark-theme .banner-light-orange {
-            background: linear-gradient(145deg, #FBBF24 0%, #F59E0B 26%, #F97316 64%, #EA580C 100%) !important;
+            background: linear-gradient(145deg, var(--theme-hero1-from) 0%, var(--theme-hero2-from) 100%) !important;
+            border-color: var(--theme-hero2-border) !important;
             color: #FFFFFF !important;
         }
 
@@ -785,7 +1164,7 @@
         }
     </style>
 </head>
-<body class="min-h-dvh sm:py-4 sm:px-3">
+<body class="app-canvas min-h-dvh sm:py-4 sm:px-3">
 
 <!-- === ROYAL SPLASH START === -->
 <div id="app-royal-splash" onclick="dismissRoyalSplash()" role="presentation" aria-label="स्वागत स्क्रीन">
@@ -826,7 +1205,7 @@ try {
 <!-- === ROYAL SPLASH END === -->
 
     <!-- ==================== MOBILE-FIRST APP CONTAINER ==================== -->
-    <div id="app-shell" class="w-full sm:max-w-[490px] mx-auto min-h-dvh sm:min-h-[850px] bg-[#F3F5FA] sm:rounded-[26px] sm:shadow-2xl sm:border sm:border-slate-300/70 flex flex-col relative">
+    <div id="app-shell" class="app-canvas w-full sm:max-w-[490px] mx-auto min-h-dvh sm:min-h-[850px] sm:rounded-[26px] sm:shadow-2xl sm:border sm:border-slate-300/70 flex flex-col relative">
 
         <!-- ====================================================================== -->
         <!-- SCREEN 0: PHONEPE-STYLE 4-DIGIT APP PIN UNLOCK SCREEN                  -->
@@ -1117,8 +1496,18 @@ try {
                         </div>
                     </div>
 
-                    <!-- Right Slot: Action Icons (Custom Tab Actions & Guest Home Exit Only) -->
-                    <div class="w-9 flex items-center justify-end gap-0.5 shrink-0 z-10">
+                    <!-- Right Slot: Action Icons (Theme Palette, Custom Tab Actions & Guest Home Exit) -->
+                    <div class="flex items-center justify-end gap-1 shrink-0 z-10 min-w-[36px]">
+                        <button id="btn-header-theme" type="button" onclick="openThemeModal()" aria-label="रंग थीम बदलें" title="8-कलर थीम चुनें"
+                            class="w-9 h-9 rounded-full bg-black/15 hover:bg-black/25 active:scale-95 border border-white/30 flex items-center justify-center text-white shadow-sm transition">
+                            <svg class="w-4.5 h-4.5" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+                                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+                                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                            </svg>
+                        </button>
                         <button id="btn-header-edit-tab" type="button" onclick="openEditCurrentCustomTab()" title="टैब संपादित करें"
                             class="hidden p-1.5 rounded-full hover:bg-white/20 active:scale-95 transition">
                             <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -4436,6 +4825,59 @@ try {
         </div>
     </div>
 
+    <!-- MODAL: 8-COLOR PREMIUM DYNAMIC THEME SELECTOR (ThemeModal) -->
+    <div id="modal-theme" class="hidden fixed inset-0 z-[95] bg-slate-950/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if (event.target === this) closeModal('modal-theme')">
+        <div class="theme-sheet-panel surface-card w-full sm:max-w-[460px] max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl border-0 sm:border-[1.5px]">
+            <!-- Mobile drag indicator -->
+            <div class="sm:hidden pt-2.5 flex justify-center">
+                <div class="w-10 h-1.5 rounded-full bg-slate-300"></div>
+            </div>
+            <!-- Modal Header -->
+            <div class="px-5 pt-3.5 pb-3 border-b border-slate-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="icon-badge-3d w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+                            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-base font-extrabold text-slate-900 leading-tight">ऐप रंग थीम चुनें</h3>
+                        <p class="text-[11px] font-semibold text-slate-500 mt-0.5">8-कलर प्रीमियम 3D डायनामिक थीम पैक</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-theme')" aria-label="बंद करें"
+                    class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-lg flex items-center justify-center shrink-0 transition">&times;</button>
+            </div>
+
+            <!-- Live Preview Mini Hero Strip -->
+            <div class="px-4 pt-3">
+                <div class="hero-card-2 rounded-2xl px-4 py-3 text-white flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-white/80">सक्रिय थीम (Active Theme)</p>
+                        <p id="theme-modal-active-title" class="text-sm font-extrabold truncate">शाही पन्ना (Royal Emerald)</p>
+                        <p id="theme-modal-active-sub" class="text-[11px] font-medium text-white/85 truncate">क्लासिक टील और स्लेट</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-white/20 border border-white/30 text-[10.5px] font-extrabold shrink-0">लाइव ✓</span>
+                </div>
+            </div>
+
+            <!-- 2-Column 8-Theme 3D Grid -->
+            <div id="theme-modal-grid" class="p-4 grid grid-cols-2 gap-3 overflow-y-auto flex-1"></div>
+
+            <!-- Footer -->
+            <div class="px-4 pb-4 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('modal-theme')"
+                    class="btn-3d-primary w-full py-3 rounded-xl text-sm font-extrabold tracking-wide">
+                    पूर्ण ✓ (Done)
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: GALLERY LIGHTBOX VIEWER -->
     <div id="modal-gallery-viewer" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3 overflow-y-auto">
         <div class="w-full max-w-[480px] bg-white rounded-2xl overflow-hidden shadow-2xl my-auto">
@@ -4622,6 +5064,14 @@ try {
                         class="w-full px-3 py-2.5 rounded-xl hover:bg-orange-50 text-slate-800 flex items-center justify-between gap-2 text-left transition">
                         <span>4-अंकीय ऐप PIN बदलें</span>
                         <span id="pm-pin-status-badge" class="px-2 py-0.5 rounded-full bg-orange-100 text-[#C2410C] text-[9.5px] font-extrabold">4-अंक</span>
+                    </button>
+                    <button id="pm-btn-color-theme" type="button" onclick="closeProfileMenu(); openThemeModal()"
+                        class="w-full px-3 py-2.5 rounded-xl hover:bg-teal-50 text-slate-800 flex items-center justify-between gap-2 text-left transition">
+                        <span class="flex items-center gap-2">
+                            <span id="pm-color-theme-dot" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm shrink-0" style="background-color: var(--theme-primary);"></span>
+                            <span>रंग थीम (8 कलर पैक)</span>
+                        </span>
+                        <span id="pm-color-theme-badge" class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 text-[9.5px] font-extrabold shrink-0">शाही पन्ना</span>
                     </button>
                     <button type="button" onclick="toggleAppTheme()"
                         class="w-full px-3 py-2.5 rounded-xl hover:bg-amber-50 text-slate-800 flex items-center justify-between gap-2 text-left transition">
@@ -11624,7 +12074,102 @@ try {
             if (e.cancelable) e.preventDefault();
         }
 
+        const COLOR_THEME_KEY = 'nykss_color_theme';
+        const COLOR_THEMES = [
+            { id: 'teal', nameHi: 'शाही पन्ना', nameEn: 'Royal Emerald', tagline: 'क्लासिक टील और स्लेट', primary: '#0f766e', secondary: '#0f172a', swatchBg: '#f1f5f9' },
+            { id: 'indigo', nameHi: 'रॉयल नीलम', nameEn: 'Royal Indigo', tagline: 'गहरा सफायर और नेवी', primary: '#4338ca', secondary: '#0f172a', swatchBg: '#eef2ff' },
+            { id: 'violet', nameHi: 'शाही जामुनी', nameEn: 'Royal Violet', tagline: 'रॉयल वॉयलेट और प्लम', primary: '#6d28d9', secondary: '#1e1b4b', swatchBg: '#f5f3ff' },
+            { id: 'ocean', nameHi: 'समुद्री नीला', nameEn: 'Ocean Blue', tagline: 'गहरा ओशन और आइस ब्लू', primary: '#0369a1', secondary: '#0c192c', swatchBg: '#f0f9ff' },
+            { id: 'forest', nameHi: 'वन हरित', nameEn: 'Forest Jade', tagline: 'लश एमरल्ड और पाइन', primary: '#047857', secondary: '#052e16', swatchBg: '#ecfdf5' },
+            { id: 'amber', nameHi: 'सूर्यास्त केसर', nameEn: 'Sunset Amber', tagline: 'वॉर्म कॉपर और एस्प्रेसो', primary: '#b45309', secondary: '#29170b', swatchBg: '#fffbeb' },
+            { id: 'rose', nameHi: 'रूबी रोज़', nameEn: 'Ruby Rose', tagline: 'ज्वेल क्रिमसन और वाइन', primary: '#be123c', secondary: '#2a0a18', swatchBg: '#fff1f2' },
+            { id: 'magenta', nameHi: 'ऑर्किड मजेंटा', nameEn: 'Orchid Magenta', tagline: 'फ्यूशिया और ऑबर्जिन', primary: '#a21caf', secondary: '#2e0736', swatchBg: '#fdf4ff' }
+        ];
+
+        function getActiveColorThemeObj(themeId) {
+            const target = themeId || document.documentElement.getAttribute('data-theme') || 'teal';
+            return COLOR_THEMES.find(t => t.id === target) || COLOR_THEMES[0];
+        }
+
+        function applyColorTheme(themeId, persist = true) {
+            const theme = getActiveColorThemeObj(themeId);
+            document.documentElement.setAttribute('data-theme', theme.id);
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', theme.primary);
+            if (window.AndroidDownloads && typeof window.AndroidDownloads.setThemeColor === 'function') {
+                try { window.AndroidDownloads.setThemeColor(theme.primary); } catch (e) {}
+            }
+            if (persist) {
+                try { localStorage.setItem(COLOR_THEME_KEY, theme.id); } catch (e) {}
+            }
+            const dot = document.getElementById('pm-color-theme-dot');
+            if (dot) dot.style.backgroundColor = theme.primary;
+            const badge = document.getElementById('pm-color-theme-badge');
+            if (badge) badge.textContent = theme.nameHi;
+            const activeTitle = document.getElementById('theme-modal-active-title');
+            if (activeTitle) activeTitle.textContent = `${theme.nameHi} (${theme.nameEn})`;
+            const activeSub = document.getElementById('theme-modal-active-sub');
+            if (activeSub) activeSub.textContent = theme.tagline;
+            renderThemeModalGrid();
+            return theme;
+        }
+
+        function renderThemeModalGrid() {
+            const grid = document.getElementById('theme-modal-grid');
+            if (!grid) return;
+            const activeId = getActiveColorThemeObj().id;
+            grid.innerHTML = COLOR_THEMES.map(t => {
+                const selected = t.id === activeId;
+                return `
+                    <button type="button" onclick="selectAppColorTheme('${t.id}')"
+                        aria-pressed="${selected ? 'true' : 'false'}"
+                        class="theme-option-card ${selected ? 'is-selected' : ''} relative rounded-2xl p-3 text-left flex flex-col gap-2 cursor-pointer">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center -space-x-2 shrink-0">
+                                <span class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background:${t.primary}"></span>
+                                <span class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background:${t.secondary}"></span>
+                                <span class="w-6 h-6 rounded-full border-2 border-slate-300 shadow-sm" style="background:${t.swatchBg}"></span>
+                            </div>
+                            ${selected ? `
+                                <span class="w-6 h-6 rounded-full flex items-center justify-center text-white shadow-sm shrink-0" style="background:${t.primary}">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </span>
+                            ` : `
+                                <span class="w-5 h-5 rounded-full border-2 border-slate-200 shrink-0"></span>
+                            `}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[12.5px] font-extrabold text-slate-900 leading-tight truncate">${t.nameHi}</p>
+                            <p class="text-[10.5px] font-bold leading-tight truncate mt-0.5" style="color:${t.primary}">${t.nameEn}</p>
+                            <p class="text-[10px] font-medium text-slate-500 leading-snug mt-0.5 truncate">${t.tagline}</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openThemeModal() {
+            renderThemeModalGrid();
+            const theme = getActiveColorThemeObj();
+            const activeTitle = document.getElementById('theme-modal-active-title');
+            if (activeTitle) activeTitle.textContent = `${theme.nameHi} (${theme.nameEn})`;
+            const activeSub = document.getElementById('theme-modal-active-sub');
+            if (activeSub) activeSub.textContent = theme.tagline;
+            openModal('modal-theme');
+        }
+
+        function selectAppColorTheme(themeId) {
+            const theme = applyColorTheme(themeId, true);
+            showToast(`${theme.nameHi} (${theme.nameEn}) थीम सक्रिय ✓`);
+        }
+
         function applySavedTheme() {
+            let savedColorId = 'teal';
+            try { savedColorId = localStorage.getItem(COLOR_THEME_KEY) || 'teal'; } catch (e) {}
+            applyColorTheme(savedColorId, false);
+
             let isDark = false;
             try { isDark = localStorage.getItem('nykss_theme') === 'dark'; } catch (e) {}
             document.body.classList.toggle('dark-theme', isDark);

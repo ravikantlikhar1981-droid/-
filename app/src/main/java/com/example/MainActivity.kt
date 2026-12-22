@@ -43,7 +43,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.firebase.GoogleAuthHelper
@@ -128,9 +131,18 @@ private fun AppContent() {
         }
     }
 
+    val view = LocalView.current
+    var themeBarColor by remember { mutableStateOf(ComposeColor.White) }
+    var useLightStatusBarIcons by remember { mutableStateOf(true) }
+
+    LaunchedEffect(activity, view, useLightStatusBarIcons) {
+        val window = activity?.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = useLightStatusBarIcons
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = ComposeColor.White
+        containerColor = themeBarColor
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -153,6 +165,15 @@ private fun AppContent() {
                 onSignOut = {
                     scope.launch {
                         GoogleAuthHelper.signOut(context)
+                    }
+                },
+                onThemeColorChanged = { hexColor ->
+                    val trimmed = hexColor.trim()
+                    try {
+                        val parsed = AndroidColor.parseColor(trimmed)
+                        themeBarColor = ComposeColor(parsed)
+                        useLightStatusBarIcons = ColorUtils.calculateLuminance(parsed) > 0.55
+                    } catch (_: IllegalArgumentException) {
                     }
                 }
             )
@@ -232,7 +253,8 @@ private fun PortalWebScreen(
     cloudUiState: UiState<PortalCloudState>?,
     webClientId: String,
     onSignIn: () -> Unit,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    onThemeColorChanged: (String) -> Unit
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
@@ -246,6 +268,7 @@ private fun PortalWebScreen(
     val latestUiState by rememberUpdatedState(cloudUiState)
     val latestOnSignIn by rememberUpdatedState(onSignIn)
     val latestOnSignOut by rememberUpdatedState(onSignOut)
+    val latestOnThemeColorChanged by rememberUpdatedState(onThemeColorChanged)
 
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var isPageFinished by remember { mutableStateOf(false) }
@@ -495,7 +518,8 @@ private fun PortalWebScreen(
                     AndroidDownloadsJsBridge(
                         context = viewContext.applicationContext,
                         activityProvider = { activity },
-                        webViewProvider = { this }
+                        webViewProvider = { this },
+                        onThemeColorChanged = { hex -> latestOnThemeColorChanged(hex) }
                     ),
                     "AndroidDownloads"
                 )
@@ -517,9 +541,19 @@ private fun PortalWebScreen(
 private class AndroidDownloadsJsBridge(
     private val context: Context,
     private val activityProvider: () -> Activity?,
-    private val webViewProvider: () -> WebView?
+    private val webViewProvider: () -> WebView?,
+    private val onThemeColorChanged: (String) -> Unit
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    @JavascriptInterface
+    fun setThemeColor(hexColor: String?) {
+        val safeHex = hexColor?.trim().orEmpty()
+        if (safeHex.isBlank()) return
+        mainHandler.post {
+            onThemeColorChanged(safeHex)
+        }
+    }
 
     @JavascriptInterface
     fun printPage(jobName: String?): Boolean {
