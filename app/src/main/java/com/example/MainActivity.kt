@@ -27,10 +27,20 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -69,8 +79,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE),
-            navigationBarStyle = SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+            statusBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
         )
         setContent {
             MyApplicationTheme {
@@ -142,22 +152,15 @@ private fun AppContent() {
 
     LaunchedEffect(activity, view, themeBarColorArgb, useLightSystemBarIcons) {
         val window = activity?.window ?: return@LaunchedEffect
-        val componentActivity = activity as? ComponentActivity
-        if (componentActivity != null) {
-            val style = if (useLightSystemBarIcons) {
-                SystemBarStyle.light(themeBarColorArgb, themeBarColorArgb)
-            } else {
-                SystemBarStyle.dark(themeBarColorArgb)
-            }
-            componentActivity.enableEdgeToEdge(
-                statusBarStyle = style,
-                navigationBarStyle = style
-            )
-        }
+        window.decorView.setBackgroundColor(themeBarColorArgb)
         @Suppress("DEPRECATION")
         run {
             window.statusBarColor = themeBarColorArgb
             window.navigationBarColor = themeBarColorArgb
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            @Suppress("DEPRECATION")
+            window.navigationBarDividerColor = themeBarColorArgb
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isStatusBarContrastEnforced = false
@@ -168,14 +171,22 @@ private fun AppContent() {
         controller.isAppearanceLightNavigationBars = useLightSystemBarIcons
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = themeBarColor
-    ) { innerPadding ->
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(themeBarColor)
+    ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(themeBarColor)
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
         ) {
             PortalWebScreen(
                 databaseId = databaseId,
@@ -207,6 +218,12 @@ private fun AppContent() {
                 }
             )
         }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsBottomHeight(WindowInsets.navigationBars)
+                .background(themeBarColor)
+        )
     }
 }
 
@@ -556,6 +573,10 @@ private fun PortalWebScreen(
                     override fun onPageFinished(view: WebView?, url: String?) {
                         super.onPageFinished(view, url)
                         isPageFinished = true
+                        view?.evaluateJavascript(
+                            "window.applyColorTheme && window.applyColorTheme(localStorage.getItem('nykss_color_theme') || 'teal', false);",
+                            null
+                        )
                     }
                 }
                 clearCache(true)

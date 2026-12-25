@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) - संगठन प्रबंधन एवं डिजिटल पोर्टल</title>
-    <link rel="manifest" href="/manifest.json?v=11">
+    <link rel="manifest" href="/manifest.json?v=12">
     <meta name="theme-color" content="#0f766e">
     <script>
         (function () {
@@ -28,6 +28,9 @@
             document.documentElement.setAttribute('data-theme', id);
             var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', THEME_META[id]);
+            if (window.AndroidDownloads && typeof window.AndroidDownloads.setThemeColor === 'function') {
+                try { window.AndroidDownloads.setThemeColor(THEME_META[id]); } catch (e) {}
+            }
         })();
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes">
