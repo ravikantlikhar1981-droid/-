@@ -23,6 +23,7 @@ import android.widget.Toast
 import java.io.File
 import java.io.FileOutputStream
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -67,7 +68,10 @@ import org.json.JSONObject
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE),
+            navigationBarStyle = SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+        )
         setContent {
             MyApplicationTheme {
                 AppContent()
@@ -132,12 +136,36 @@ private fun AppContent() {
     }
 
     val view = LocalView.current
+    var themeBarColorArgb by remember { mutableStateOf(AndroidColor.WHITE) }
     var themeBarColor by remember { mutableStateOf(ComposeColor.White) }
-    var useLightStatusBarIcons by remember { mutableStateOf(true) }
+    var useLightSystemBarIcons by remember { mutableStateOf(true) }
 
-    LaunchedEffect(activity, view, useLightStatusBarIcons) {
+    LaunchedEffect(activity, view, themeBarColorArgb, useLightSystemBarIcons) {
         val window = activity?.window ?: return@LaunchedEffect
-        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = useLightStatusBarIcons
+        val componentActivity = activity as? ComponentActivity
+        if (componentActivity != null) {
+            val style = if (useLightSystemBarIcons) {
+                SystemBarStyle.light(themeBarColorArgb, themeBarColorArgb)
+            } else {
+                SystemBarStyle.dark(themeBarColorArgb)
+            }
+            componentActivity.enableEdgeToEdge(
+                statusBarStyle = style,
+                navigationBarStyle = style
+            )
+        }
+        @Suppress("DEPRECATION")
+        run {
+            window.statusBarColor = themeBarColorArgb
+            window.navigationBarColor = themeBarColorArgb
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        val controller = WindowCompat.getInsetsController(window, view)
+        controller.isAppearanceLightStatusBars = useLightSystemBarIcons
+        controller.isAppearanceLightNavigationBars = useLightSystemBarIcons
     }
 
     Scaffold(
@@ -171,8 +199,9 @@ private fun AppContent() {
                     val trimmed = hexColor.trim()
                     try {
                         val parsed = AndroidColor.parseColor(trimmed)
+                        themeBarColorArgb = parsed
                         themeBarColor = ComposeColor(parsed)
-                        useLightStatusBarIcons = ColorUtils.calculateLuminance(parsed) > 0.55
+                        useLightSystemBarIcons = ColorUtils.calculateLuminance(parsed) > 0.55
                     } catch (_: IllegalArgumentException) {
                     }
                 }
