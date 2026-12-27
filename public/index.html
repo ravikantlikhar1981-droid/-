@@ -2649,6 +2649,46 @@ try {
                         </button>
                     </div>
 
+                    <!-- STRICT LOGIN / APPLY GATE (Shown to all non-logged-in visitors & guests) -->
+                    <div id="mat-access-gate" class="hidden bg-white border border-rose-200 rounded-3xl p-5 shadow-sm text-center space-y-4">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-md">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-1.5">
+                            <h3 class="text-base font-extrabold text-rose-950">वैवाहिक प्रोफ़ाइल पूरी तरह सुरक्षित है</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
+                                गोपनीयता सुरक्षा के कारण बिना आवेदन और बिना लॉगिन के कोई भी प्रोफ़ाइल नहीं देखी जा सकती। कृपया नीचे दिए गए विकल्प चुनें:
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <button id="btn-mat-gate-login" type="button" onclick="openMatrimonyLoginModal()"
+                                class="w-full py-3.5 px-4 rounded-2xl bg-rose-700 hover:bg-rose-800 active:scale-[0.98] text-white text-sm font-extrabold shadow-md flex items-center justify-center gap-2 transition">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                                    <polyline points="10 17 15 12 10 7"></polyline>
+                                    <line x1="15" y1="12" x2="3" y2="12"></line>
+                                </svg>
+                                <span>प्रोफ़ाइल लॉगिन</span>
+                            </button>
+                            <button id="btn-mat-gate-apply" type="button" onclick="openAddBiodataModal()"
+                                class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-extrabold shadow-md flex items-center justify-center gap-2 transition">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="8.5" cy="7" r="4"></circle>
+                                    <line x1="20" y1="8" x2="20" y2="14"></line>
+                                    <line x1="23" y1="11" x2="17" y2="11"></line>
+                                </svg>
+                                <span>आवेदन करें</span>
+                            </button>
+                        </div>
+                        <p class="text-[11px] font-semibold text-rose-800 bg-rose-50 border border-rose-200/80 rounded-xl px-3 py-2">
+                            आवेदन करने के बाद आपको प्रोफ़ाइल ID व PIN मिलेगी — एडमिन सत्यापन और लॉगिन के बाद ही प्रोफ़ाइल देख सकेंगे।
+                        </p>
+                    </div>
+
                     <!-- Privacy & Consent Info Banner -->
                     <div id="mat-privacy-banner" class="bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-2 shrink-0">
                         <div class="flex items-start gap-2.5">
@@ -9779,8 +9819,8 @@ try {
                                 }
                             </button>
                             <button type="button" onclick="logoutMatrimonyProfile()"
-                                class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
-                                बदलें
+                                class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
+                                लॉग आउट
                             </button>
                         </div>
                     </div>
@@ -9938,12 +9978,21 @@ try {
         function renderMatrimony() {
             const matOpen = !appData.matrimonyWindow || appData.matrimonyWindow.isOpen !== false;
             const isStaffView = isAdmin() || isSupportAdmin();
+            const activeBio = getActiveMatrimonyProfile();
+            const isApplicantLoggedIn = Boolean(activeBio);
+            const isPendingApplicant = Boolean(activeBio && activeBio.verificationStatus === 'pending');
+
             const viewEl = document.getElementById('view-matrimony');
             const scrollBody = document.getElementById('matrimony-scroll-body');
+            const accessGate = document.getElementById('mat-access-gate');
+            const gateApplyBtn = document.getElementById('btn-mat-gate-apply');
             const privacyBanner = document.getElementById('mat-privacy-banner');
+            const topControls = document.getElementById('mat-top-controls');
             const closedBanner = document.getElementById('mat-closed-banner');
             const reopenBtn = document.getElementById('btn-master-reopen-mat');
             const addBioBtn = document.getElementById('btn-add-biodata');
+            const ownPendingBanner = document.getElementById('mat-own-pending-banner');
+            const list = document.getElementById('matrimony-list');
 
             if (viewEl) {
                 viewEl.classList.toggle('subpage-fixed-layout', isStaffView);
@@ -9952,25 +10001,45 @@ try {
             if (scrollBody) {
                 scrollBody.classList.toggle('subpage-scroll-list', isStaffView);
             }
-            if (privacyBanner) privacyBanner.classList.toggle('hidden', isStaffView);
+
             if (closedBanner) closedBanner.classList.toggle('hidden', isStaffView || matOpen);
             if (reopenBtn) reopenBtn.classList.toggle('hidden', !(isMasterAdmin() && !matOpen));
-            if (addBioBtn) addBioBtn.classList.toggle('hidden', isStaffView || !matOpen);
+
+            // Strict Gate: Without applicant login (and not staff), show ONLY Login & Apply buttons — hide all profiles
+            if (!isStaffView && !isApplicantLoggedIn) {
+                if (accessGate) accessGate.classList.remove('hidden');
+                if (gateApplyBtn) gateApplyBtn.classList.toggle('hidden', !matOpen);
+                if (privacyBanner) privacyBanner.classList.add('hidden');
+                if (topControls) topControls.classList.add('hidden');
+                if (ownPendingBanner) ownPendingBanner.classList.add('hidden');
+                if (scrollBody) scrollBody.classList.add('hidden');
+                renderAdminPendingMatrimony();
+                if (list) list.innerHTML = '';
+                return;
+            }
+
+            if (accessGate) accessGate.classList.add('hidden');
+            if (scrollBody) scrollBody.classList.remove('hidden');
+            if (privacyBanner) privacyBanner.classList.toggle('hidden', isStaffView);
+            if (topControls) topControls.classList.toggle('hidden', !isStaffView && isPendingApplicant);
+            if (addBioBtn) addBioBtn.classList.toggle('hidden', isStaffView || !matOpen || isPendingApplicant);
 
             if (!isStaffView) {
                 renderMatrimonyActiveBar();
             }
             renderAdminPendingMatrimony();
 
-            const activeBio = getActiveMatrimonyProfile();
-            const ownPendingBanner = document.getElementById('mat-own-pending-banner');
-            ownPendingBanner.classList.toggle('hidden', isStaffView || !(activeBio && activeBio.verificationStatus === 'pending'));
+            if (ownPendingBanner) {
+                ownPendingBanner.classList.toggle('hidden', isStaffView || !isPendingApplicant);
+            }
 
             const q = (document.getElementById('matrimony-search').value || '').trim().toLowerCase();
             const filtered = appData.biodata.filter(b => {
                 const isVerified = b.verificationStatus !== 'pending';
                 const isOwn = activeMatrimonyProfileId && activeMatrimonyProfileId === b.id;
-                // Hide unverified profiles from public; Admin manages them in pending queue above
+                // Unverified logged-in applicant can ONLY see their own profile, never others
+                if (!isStaffView && isPendingApplicant) return Boolean(isOwn);
+                // Hide unverified profiles from non-staff; Admin manages them in pending queue above
                 if (!isVerified && !isOwn) return false;
                 const matchType = matrimonyFilter === 'all' || b.type === matrimonyFilter;
                 // Do NOT allow searching by private mobile/address unless user can see them
@@ -9981,7 +10050,6 @@ try {
                 return matchType && matchText;
             });
 
-            const list = document.getElementById('matrimony-list');
             if (filtered.length === 0) {
                 list.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">कोई वैवाहिक प्रोफ़ाइल नहीं मिली।</div>';
                 return;
@@ -10305,6 +10373,18 @@ try {
         function openBiodataModal(bioId) {
             const b = appData.biodata.find(x => x.id === bioId);
             if (!b) return;
+
+            const isStaffView = isAdmin() || isSupportAdmin();
+            const activeBio = getActiveMatrimonyProfile();
+            if (!isStaffView && !activeBio) {
+                showToast('प्रोफ़ाइल देखने के लिए कृपया पहले आवेदन करें और प्रोफ़ाइल लॉगिन करें');
+                openMatrimonyLoginModal();
+                return;
+            }
+            if (!isStaffView && activeBio && activeBio.verificationStatus === 'pending' && activeBio.id !== b.id) {
+                showToast('आपकी प्रोफ़ाइल अभी एडमिन सत्यापन हेतु लंबित है — सत्यापन के बाद ही अन्य प्रोफ़ाइल देख सकेंगे');
+                return;
+            }
 
             const unlocked = canViewConfidentialDetails(b);
             const isOwn = activeMatrimonyProfileId && activeMatrimonyProfileId === b.id;
@@ -11936,10 +12016,7 @@ try {
             };
 
             appData.biodata.unshift(newBio);
-            if (!adminAutoVerify) {
-                activeMatrimonyProfileId = newBio.id;
-                safeSessionSet('nykss_mat_profile_id', newBio.id);
-            }
+            // Do NOT auto-login after applying: applicant must log in with their ID & PIN to access profiles
             saveData();
             this.reset();
             clearAddBiodataPhoto();
