@@ -31,6 +31,13 @@
             if (window.AndroidDownloads && typeof window.AndroidDownloads.setThemeColor === 'function') {
                 try { window.AndroidDownloads.setThemeColor(THEME_META[id]); } catch (e) {}
             }
+            var savedLang = 'hi';
+            try {
+                var rawLang = localStorage.getItem('nykss_app_lang');
+                if (rawLang === 'en' || rawLang === 'hi') savedLang = rawLang;
+            } catch (e) {}
+            window.APP_LANG = savedLang;
+            document.documentElement.setAttribute('lang', savedLang);
         })();
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1621,10 +1628,18 @@ try {
             </div>
 
             <!-- Footer -->
-            <div class="text-center pb-4 space-y-1 shrink-0">
-                <button id="btn-google-cloud-signin" type="button" onclick="signInGoogleCloud()" class="hidden text-[11px] font-bold text-indigo-700 underline underline-offset-2 pt-0.5">Google क्लाउड सिंक जोड़ें</button>
-                <button id="btn-google-cloud-signout" type="button" onclick="signOutGoogleCloud()" class="hidden text-[11px] font-bold text-orange-700 underline underline-offset-2 pt-0.5">Google खाता बदलें / साइन-आउट</button>
-                <p class="text-[11px] text-slate-500 font-medium pt-1">Developed by Ravikant Likhar (Asst. Teacher)</p>
+            <div class="text-center pb-4 space-y-2 shrink-0">
+                <div id="landing-lang-switch" data-no-i18n="true" class="inline-flex items-center p-1 rounded-full bg-white border border-slate-200 shadow-sm gap-0.5">
+                    <button id="btn-landing-lang-hi" type="button" onclick="setAppLanguage('hi')"
+                        class="px-3.5 py-1 rounded-full text-[11.5px] font-extrabold transition">हिंदी</button>
+                    <button id="btn-landing-lang-en" type="button" onclick="setAppLanguage('en')"
+                        class="px-3.5 py-1 rounded-full text-[11.5px] font-extrabold transition">English</button>
+                </div>
+                <div class="space-y-1">
+                    <button id="btn-google-cloud-signin" type="button" onclick="signInGoogleCloud()" class="hidden text-[11px] font-bold text-indigo-700 underline underline-offset-2 pt-0.5">Google क्लाउड सिंक जोड़ें</button>
+                    <button id="btn-google-cloud-signout" type="button" onclick="signOutGoogleCloud()" class="hidden text-[11px] font-bold text-orange-700 underline underline-offset-2 pt-0.5">Google खाता बदलें / साइन-आउट</button>
+                    <p class="text-[11px] text-slate-500 font-medium pt-0.5" data-no-i18n="true">Developed by Ravikant Likhar (Asst. Teacher)</p>
+                </div>
             </div>
         </section>
 
@@ -1665,18 +1680,8 @@ try {
                         </div>
                     </div>
 
-                    <!-- Right Slot: Action Icons (Theme Palette, Custom Tab Actions & Guest Home Exit) -->
+                    <!-- Right Slot: Action Icons (Custom Tab Actions & Guest Home Exit) -->
                     <div class="flex items-center justify-end gap-1 shrink-0 z-10 min-w-[36px]">
-                        <button id="btn-header-theme" type="button" onclick="openThemeModal()" aria-label="रंग थीम बदलें" title="8-कलर थीम चुनें"
-                            class="w-9 h-9 rounded-full bg-black/15 hover:bg-black/25 active:scale-95 border border-white/30 flex items-center justify-center text-white shadow-sm transition">
-                            <svg class="w-4.5 h-4.5" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
-                                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
-                                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
-                                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
-                                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
-                            </svg>
-                        </button>
                         <button id="btn-header-edit-tab" type="button" onclick="openEditCurrentCustomTab()" title="टैब संपादित करें"
                             class="hidden p-1.5 rounded-full hover:bg-white/20 active:scale-95 transition">
                             <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -5274,6 +5279,14 @@ try {
                         <span>4-अंकीय ऐप PIN बदलें</span>
                         <span id="pm-pin-status-badge" class="px-2 py-0.5 rounded-full bg-orange-100 text-[#C2410C] text-[9.5px] font-extrabold">4-अंक</span>
                     </button>
+                    <button id="pm-btn-language" type="button" onclick="toggleAppLanguage()"
+                        class="w-full px-3 py-2.5 rounded-xl hover:bg-indigo-50 text-slate-800 flex items-center justify-between gap-2 text-left transition">
+                        <span class="flex items-center gap-2">
+                            <span aria-hidden="true">🌐</span>
+                            <span id="pm-lang-label">भाषा (हिंदी / English)</span>
+                        </span>
+                        <span id="pm-lang-badge" data-no-i18n="true" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-[10px] font-extrabold shrink-0">हिंदी</span>
+                    </button>
                     <button id="pm-btn-color-theme" type="button" onclick="closeProfileMenu(); openThemeModal()"
                         class="w-full px-3 py-2.5 rounded-xl hover:bg-teal-50 text-slate-800 flex items-center justify-between gap-2 text-left transition">
                         <span class="flex items-center gap-2">
@@ -5592,7 +5605,10 @@ try {
 
         function showToast(msg) {
             const box = document.getElementById('toast-box');
-            box.textContent = msg;
+            const displayMsg = (window.APP_LANG === 'en' && typeof window.translateUiText === 'function')
+                ? window.translateUiText(String(msg || ''))
+                : msg;
+            box.textContent = displayMsg;
             box.classList.remove('hidden');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
@@ -7653,7 +7669,7 @@ try {
             const supportMode = isSupportAdmin();
             const treasurerMode = isTreasurerAdmin();
             const memberMode = !adminMode && !supportMode;
-            const todayFormatted = new Date().toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+            const todayFormatted = new Date().toLocaleDateString(window.APP_LANG === 'en' ? 'en-IN' : 'hi-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
             const welcomeStripEl = document.getElementById('header-welcome-strip');
             const welcomeNameEl = document.getElementById('dash-welcome-name');
@@ -12389,9 +12405,9 @@ try {
                             `}
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[12.5px] font-extrabold text-slate-900 leading-tight truncate">${t.nameHi}</p>
-                            <p class="text-[10.5px] font-bold leading-tight truncate mt-0.5" style="color:${t.primary}">${t.nameEn}</p>
-                            <p class="text-[10px] font-medium text-slate-500 leading-snug mt-0.5 truncate">${t.tagline}</p>
+                            <p class="text-[12.5px] font-extrabold text-slate-900 leading-tight truncate">${window.APP_LANG === 'en' ? t.nameEn : t.nameHi}</p>
+                            <p class="text-[10.5px] font-bold leading-tight truncate mt-0.5" style="color:${t.primary}">${window.APP_LANG === 'en' ? t.nameHi : t.nameEn}</p>
+                            <p class="text-[10px] font-medium text-slate-500 leading-snug mt-0.5 truncate">${(window.APP_LANG === 'en' && typeof window.translateUiText === 'function') ? window.translateUiText(t.tagline) : t.tagline}</p>
                         </div>
                     </button>
                 `;
@@ -12402,15 +12418,15 @@ try {
             renderThemeModalGrid();
             const theme = getActiveColorThemeObj();
             const activeTitle = document.getElementById('theme-modal-active-title');
-            if (activeTitle) activeTitle.textContent = `${theme.nameHi} (${theme.nameEn})`;
+            if (activeTitle) activeTitle.textContent = window.APP_LANG === 'en' ? `${theme.nameEn} (${theme.nameHi})` : `${theme.nameHi} (${theme.nameEn})`;
             const activeSub = document.getElementById('theme-modal-active-sub');
-            if (activeSub) activeSub.textContent = theme.tagline;
+            if (activeSub) activeSub.textContent = (window.APP_LANG === 'en' && typeof window.translateUiText === 'function') ? window.translateUiText(theme.tagline) : theme.tagline;
             openModal('modal-theme');
         }
 
         function selectAppColorTheme(themeId) {
             const theme = applyColorTheme(themeId, true);
-            showToast(`${theme.nameHi} (${theme.nameEn}) थीम सक्रिय ✓`);
+            showToast(window.APP_LANG === 'en' ? `${theme.nameEn} theme activated ✓` : `${theme.nameHi} (${theme.nameEn}) थीम सक्रिय ✓`);
         }
 
         function applySavedTheme() {
@@ -15743,6 +15759,503 @@ try {
                     .catch(err => console.log('ServiceWorker registration failed: ', err));
             });
         }
+    </script>
+    <!-- BILINGUAL (HINDI / ENGLISH) LIVE TRANSLATION ENGINE -->
+    <script>
+        (function () {
+            const LANG_KEY = 'nykss_app_lang';
+            const TITLE_HI = 'युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.) - संगठन प्रबंधन एवं डिजिटल पोर्टल';
+            const TITLE_EN = 'Yuva Koshta Samaj Samiti, Metropolitan - Jhansi (U.P.) - Management & Digital Portal';
+
+            const I18N_HI_TO_EN = {
+                // Organization & Welcome
+                'युवा कोष्टा समाज समिति, महानगर - झाँसी (उ.प्र.)': 'Yuva Koshta Samaj Samiti, Metropolitan - Jhansi (U.P.)',
+                'रजिस्ट्रेशन संख्या - JHA/04043/2025-26': 'Registration No. - JHA/04043/2025-26',
+                'रजि. सं. JHA/04043/2025-26': 'Reg. No. JHA/04043/2025-26',
+                'संगठन प्रबंधन, सदस्यता शुल्क एवं समाज सेवा पोर्टल': 'Organization Management, Membership Fee & Community Service Portal',
+                'हमारी सेवाएं': 'Our Services',
+                'सदस्य/एडमिन लॉगिन': 'Member / Admin Login',
+                'समाज के लिए सार्वजनिक सेवाएँ': 'Public Services for Community',
+                'विवाह पंजीकरण (वैवाहिक परिचय)': 'Matrimony Registration',
+                'छात्र-छात्रा रजिस्ट्रेशन': 'Student Registration',
+                'छात्र छात्रा रजिस्ट्रेशन': 'Student Registration',
+                'सदस्यता के लिए आवेदन करें': 'Apply for Membership',
+                'संगठन सदस्य एवं पदाधिकारी पोर्टल': 'Member & Office Bearer Portal',
+                'सदस्यता शुल्क वेरिफिकेशन के बाद प्राप्त लॉगिन ID व पासवर्ड से प्रवेश करें': 'Sign in using the Login ID & Password issued after fee verification',
+                'लॉगिन ID या Gmail ID': 'Login ID or Gmail ID',
+                'पासवर्ड (Password)': 'Password',
+                'पासवर्ड भूल गए?': 'Forgot Password?',
+                'लॉगिन करें': 'Sign In',
+                'सदस्यता आवेदन की स्थिति जांचें:': 'Check Membership Application Status:',
+                'स्थिति देखें': 'Check Status',
+                'Google क्लाउड सिंक जोड़ें': 'Connect Google Cloud Sync',
+                'Google खाता बदलें / साइन-आउट': 'Switch Google Account / Sign Out',
+                'उदा. ykss0001 या admin': 'e.g. ykss0001 or admin',
+                'अपना पासवर्ड दर्ज करें': 'Enter your password',
+                'पासवर्ड दिखाएँ या छिपाएँ': 'Show or hide password',
+                'पंजीकृत 10 अंकों का मोबाइल': 'Registered 10-digit mobile number',
+                'मुख्य मेन्यू खोलें': 'Open Main Menu',
+                'मुख्य मेन्यू': 'Main Menu',
+                'मेन्यू बंद करें': 'Close Menu',
+                'वापस जाएँ': 'Go Back',
+                'होम पर वापस जाएँ': 'Back to Home',
+                'टैब संपादित करें': 'Edit Tab',
+                'टैब हटाएँ': 'Delete Tab',
+
+                // Dashboard
+                'मेरा सदस्यता सारांश': 'My Membership Summary',
+                'सदस्यता स्थिति': 'Membership Status',
+                'सक्रिय (वेरीफाई ✓)': 'Active (Verified ✓)',
+                'मेरा कुल शुल्क / सहयोग': 'My Total Fee / Contribution',
+                'समिति कोष वर्तमान अवशेष': 'Current Committee Fund Balance',
+                'आय-व्यय हिसाब देखें →': 'View Income-Expense Ledger →',
+                'समिति का सारांश': 'Committee Summary',
+                'कुल धनराशि': 'Total Fund',
+                'कुल सदस्य': 'Total Members',
+                'वैवाहिक पंजीयन': 'Matrimony Registration',
+                'छात्र रजिस्ट्रेशन': 'Student Registration',
+                'सदस्यता आवेदन': 'Membership Applications',
+                'बैंक खाता / UPI / QR बदलाव हेतु अध्यक्ष सहमति लंबित': 'President approval pending for Bank / UPI / QR update',
+                'जाँचें →': 'Review →',
+                'सदस्यों द्वारा जमा शुल्क वेरिफिकेशन लंबित है': 'Member fee payments awaiting verification',
+                '1-क्लिक में वेरीफाई कर आय-व्यय में जोड़ें': 'Verify in 1 click to add to ledger',
+                'वेरीफाई करें →': 'Verify →',
+                'सदस्यता शुल्क वेरिफिकेशन एवं ID जारी करना लंबित है': 'Membership fee verification & ID issuance pending',
+                'लंबित पासवर्ड रीसेट अनुरोध': 'Pending Password Reset Requests',
+                '1-क्लिक में नया अस्थायी पासवर्ड जारी करें': 'Issue a temporary password in 1 click',
+                'रीसेट करें →': 'Reset →',
+                'नए वैवाहिक बायोडाटा (आधार व दस्तावेज़) सत्यापन लंबित हैं': 'New matrimony profiles awaiting ID & document verification',
+                'प्रबंधन मॉड्यूल': 'Management Modules',
+                'सदस्य सेवाएँ': 'Member Services',
+                '+ नया टैब जोड़ें': '+ Add New Tab',
+                'सदस्यता शुल्क/ सहयोग सूचना (On/Off)': 'Membership Fee / Contribution Notice (On/Off)',
+                'बंद है': 'Closed',
+                'चालू है': 'Open',
+                'चालू ✓': 'Open ✓',
+                'चालू': 'On',
+                'बंद': 'Off',
+                'अभी बंद है': 'Currently Closed',
+                'पंजीकरण चालू है': 'Registration Open',
+                'सदस्यों हेतु शुल्क एवं सहयोग नोटिफिकेशन चालू / बंद करें': 'Turn fee & contribution notice On / Off for members',
+                'आय - व्यय': 'Income & Expense',
+                'आय-व्यय': 'Income & Expense',
+                'कोष हिसाब, रसीद, बैंक व बिल प्रबंधन': 'Fund ledger, receipts, bank & bill management',
+                'सदस्य विवरण / शुल्क भुगतान': 'Members / Fee Payments',
+                'सभी सदस्य, लाइव शुल्क स्थिति (जमा / बकाया) व रसीद': 'All members, live fee status (Paid / Due) & receipts',
+                'वार्षिक प्रतिभा सम्मान एवं छात्रवृत्ति सूची': 'Annual merit award & scholarship list',
+                'वर-वधू बायोडाटा, आधार सत्यापन व संपर्क प्रबंधन': 'Bride/groom biodata, ID verification & contacts',
+                'गैलरी': 'Gallery',
+                'कार्यक्रमों की फ़ोटो अपलोड व प्रबंधन करें': 'Upload & manage event photos',
+                'आवश्यक सूचना': 'Important Notices',
+                'बैठक, उत्सव व आधिकारिक घोषणाएँ प्रकाशित करें': 'Publish meetings, events & official announcements',
+                'संगठन के पदाधिकारी': 'Office Bearers',
+                'कार्यकारिणी पदाधिकारी एवं संपर्क विवरण': 'Executive committee members & contact info',
+                'अति आवश्यक सूचना': 'Urgent Notice',
+                'मेरा सदस्यता शुल्क विवरण': 'My Membership Fee History',
+                'मेरे द्वारा जमा कुल शुल्क, रसीदें व समय-वार विवरण': 'My total paid fees, receipts & history',
+                'शुल्क जमा': 'Pay Fee',
+                'कोषाध्यक्ष / एडमिन द्वारा नोटिफिकेशन चालू होने पर सक्रिय होगा': 'Will activate when Treasurer / Admin turns fee notice ON',
+                'समिति की बैठकें, उत्सव व आधिकारिक घोषणाएँ': 'Committee meetings, events & official announcements',
+                'समिति के कार्यक्रमों एवं आयोजनों की फ़ोटो': 'Photos from committee programs & events',
+                'समिति के विशेष (कस्टम) टैब': 'Special custom tabs',
+                'सदस्य पासवर्ड रीसेट डेस्क': 'Member Password Reset Desk',
+                'लंबित अनुरोध व पंजीकृत सदस्यों का 1-क्लिक पासवर्ड रीसेट': '1-click reset for pending requests & members',
+                'हेल्पडेस्क': 'Helpdesk',
+                'लंबित पासवर्ड रीसेट अनुरोध (सदस्य)': 'Pending Password Reset Requests (Members)',
+                'सदस्य खोजें व पासवर्ड रीसेट करें': 'Search Member & Reset Password',
+                'ताज़ा सूचना': 'Latest Notice',
+                'सदस्य का नाम, S.N., लॉगिन ID या मोबाइल नंबर खोजें...': 'Search name, S.N., Login ID or mobile...',
+                'सार्वजनिक सेवा': 'Public Service',
+                'मास्टर एडमिन (समिति नियंत्रण)': 'Master Admin (Committee Control)',
+
+                // Side Drawer & Settings
+                'सार्वजनिक सेवाएं': 'Public Services',
+                'सदस्य S.N. सेटिंग': 'Member S.N. Settings',
+                'समिति प्रबंधन': 'Committee Management',
+                'एडमिन / ID प्रबंधन': 'Admin / ID Management',
+                'कार्यालय पता अपडेट': 'Update Office Address',
+                'ऑडिट लॉग': 'Audit Log',
+                '💰 कोष / कैश इन अकाउंट एडिट': '💰 Edit Fund / Cash in Account',
+                '₹0 / एडिट': '₹0 / Edit',
+                'सुपर एडमिन ट्रांसफर': 'Super Admin Transfer',
+                '📥 पूरा बैकअप डाउनलोड (.json)': '📥 Download Full Backup (.json)',
+                '📤 बैकअप रीस्टोर करें (.json)': '📤 Restore Backup (.json)',
+                '📊 Excel (CSV) डाउनलोड करें': '📊 Download Excel (CSV)',
+                'मेरा व्यक्तिगत खाता': 'My Personal Account',
+                'मेरा शुल्क / सहयोग जमा करें': 'Pay My Fee / Contribution',
+                'सेटिंग': 'Settings',
+                'भाषा (हिंदी / English)': 'Language (Hindi / English)',
+                'पासवर्ड रीसेट / बदलें': 'Reset / Change Password',
+                '4-अंकीय ऐप PIN बदलें': 'Change 4-Digit App PIN',
+                '4-अंक': '4-Digit',
+                'रंग थीम (8 कलर पैक)': 'Color Theme (8-Color Pack)',
+                'थीम (डार्क / लाइट)': 'Appearance (Dark / Light)',
+                'लाइट': 'Light',
+                'डार्क': 'Dark',
+                'डार्क थीम सक्रिय 🌙': 'Dark theme enabled 🌙',
+                'लाइट थीम सक्रिय ☀️': 'Light theme enabled ☀️',
+                '📊 ऐप प्रेजेंटेशन (PDF / स्लाइड्स)': '📊 App Presentation (PDF / Slides)',
+                '10 स्लाइड': '10 Slides',
+                '☁️ क्लाउड सिंक अभी करें': '☁️ Sync Cloud Now',
+                'सिंक': 'Sync',
+                'Google क्लाउड साइन-आउट': 'Google Cloud Sign Out',
+                'लॉग आउट करें': 'Log Out',
+                'लॉग आउट': 'Log Out',
+                'प्रोफ़ाइल फ़ोटो देखें': 'View Profile Photo',
+                'प्रोफ़ाइल फ़ोटो (DP) बदलें': 'Change Profile Photo (DP)',
+                'प्रोफ़ाइल फ़ोटो': 'Profile Photo',
+                'प्रोफ़ाइल फ़ोटो व्यूअर': 'Profile Photo Viewer',
+                'नई DP चुनें': 'Choose New DP',
+                'DP हटाएँ': 'Remove DP',
+                'क्या आप अपनी प्रोफ़ाइल फ़ोटो (DP) हटाना चाहते हैं?': 'Remove your profile photo (DP)?',
+
+                // Theme Modal & 8 Color Themes
+                'ऐप रंग थीम चुनें': 'Choose App Color Theme',
+                '8-कलर प्रीमियम 3D डायनामिक थीम पैक': '8-Color Premium 3D Dynamic Theme Pack',
+                'सक्रिय थीम (Active Theme)': 'Active Theme',
+                'लाइव ✓': 'Live ✓',
+                'पूर्ण ✓ (Done)': 'Done ✓',
+                'शाही पन्ना': 'Royal Emerald',
+                'रॉयल नीलम': 'Royal Indigo',
+                'शाही जामुनी': 'Royal Violet',
+                'समुद्री नीला': 'Ocean Blue',
+                'वन हरित': 'Forest Jade',
+                'सूर्यास्त केसर': 'Sunset Amber',
+                'रूबी रोज़': 'Ruby Rose',
+                'ऑर्किड मजेंटा': 'Orchid Magenta',
+                'क्लासिक टील और स्लेट': 'Classic Teal & Slate',
+                'गहरा सफायर और नेवी': 'Deep Sapphire & Navy',
+                'रॉयल वॉयलेट और प्लम': 'Royal Violet & Plum',
+                'गहरा ओशन और आइस ब्लू': 'Deep Ocean & Ice Blue',
+                'लश एमरल्ड और पाइन': 'Lush Emerald & Pine',
+                'वॉर्म कॉपर और एस्प्रेसो': 'Warm Copper & Espresso',
+                'ज्वेल क्रिमसन और वाइन': 'Jewel Crimson & Wine',
+                'फ्यूशिया और ऑबर्जिन': 'Fuchsia & Aubergine',
+
+                // Matrimony Gate & Module
+                'वैवाहिक प्रोफ़ाइल पूरी तरह सुरक्षित है': 'Matrimony Profiles Are Protected',
+                'गोपनीयता सुरक्षा के कारण बिना आवेदन और बिना लॉगिन के कोई भी प्रोफ़ाइल नहीं देखी जा सकती। कृपया नीचे दिए गए विकल्प चुनें:': 'For privacy protection, no profiles can be viewed without applying and logging in. Please choose an option below:',
+                'प्रोफ़ाइल लॉगिन': 'Profile Login',
+                'आवेदन करें': 'Apply Now',
+                'वैवाहिक प्रोफ़ाइल लॉगिन': 'Matrimony Profile Login',
+                'संपर्क रिक्वेस्ट भेजने व अनुमति देने हेतु अपनी प्रोफ़ाइल चुनें': 'Log in to manage your profile & contact requests',
+                'प्रोफ़ाइल ID या पंजीकृत मोबाइल नंबर *': 'Profile ID or Registered Mobile *',
+                '4 अंकों का गोपनीय PIN *': '4-Digit Secret PIN *',
+                'प्रोफ़ाइल में प्रवेश करें': 'Enter Profile',
+                'नए हैं? पहले "+ बायोडाटा जोड़ें" से अपना पंजीकरण करें।': 'New? Register first via Apply Now.',
+                'वर (लड़का)': 'Groom (Male)',
+                'वधू (लड़की)': 'Bride (Female)',
+                'सभी': 'All',
+                '+ बायोडाटा जोड़ें': '+ Add Biodata',
+                'संपर्क रिक्वेस्ट एवं अनुमति बॉक्स': 'Contact Requests & Permissions',
+                'आयी हुई रिक्वेस्ट': 'Received Requests',
+                'भेजी गई रिक्वेस्ट': 'Sent Requests',
+                'संपर्क नंबर एवं पता हेतु रिक्वेस्ट': 'Request Contact & Address',
+                'दूसरे पक्ष के लिए संक्षिप्त संदेश (वैकल्पिक)': 'Short message (optional)',
+                'रिक्वेस्ट भेजें': 'Send Request',
+                'वैवाहिक पंजीकरण सफल ✓': 'Matrimony Registration Successful ✓',
+                'वैवाहिक परिचय पत्र (बायोडाटा)': 'Matrimony Biodata Card',
+                'बायोडाटा प्रिंट / PDF': 'Print / PDF Biodata',
+                'अपलोड दस्तावेज़ (केवल एडमिन)': 'Uploaded Documents (Admin Only)',
+                'लंबित वैवाहिक सत्यापन (आधार व दस्तावेज़ जाँच)': 'Pending Matrimony Verifications (ID & Docs)',
+                'सत्यापन करने के बाद ही ये प्रोफ़ाइल सार्वजनिक सूची में दिखेंगी।': 'Profiles appear only after admin verification.',
+                '⏳ आपकी प्रोफ़ाइल एडमिन सत्यापन हेतु लंबित है': '⏳ Your profile is pending admin verification',
+                'सक्रिय प्रोफ़ाइल': 'Active Profile',
+                'लॉग आउट करने के बाद ही दूसरी प्रोफ़ाइल खोल सकेंगे': 'Log out to switch profile',
+                'पूरा बायोडाटा देखें': 'View Full Biodata',
+                'संपर्क रिक्वेस्ट भेजें': 'Send Contact Request',
+                'मोबाइल नंबर एवं पूरा पता गोपनीय है (अनुमति के बाद दिखेगा)': 'Mobile & address are private (shown after approval)',
+                'नाम, प्रोफ़ाइल ID, शिक्षा, गोत्र, जॉब या पिता का नाम खोजें...': 'Search name, ID, education, gotra, job or father...',
+
+                // Membership / Fees / Accounts / Common
+                'नया सदस्यता आवेदन अभी बंद है': 'New Membership Applications Currently Closed',
+                'चरण 1: संगठन के खाते में सदस्यता शुल्क जमा करें': 'Step 1: Deposit Membership Fee into Committee Account',
+                'चरण 2: आवेदन एवं भुगतान विवरण भरें': 'Step 2: Fill Application & Payment Details',
+                'सदस्यता श्रेणी चुनें': 'Select Membership Category',
+                'पुराना सदस्य': 'Existing Member',
+                'नया सदस्य': 'New Member',
+                'सदस्य क्रमांक (S.N.)': 'Member Serial No. (S.N.)',
+                'पूरा नाम': 'Full Name',
+                'मोबाइल (10 अंक) *': 'Mobile (10 digits) *',
+                'जमा शुल्क (₹) *': 'Fee Paid (₹) *',
+                'शहर / पता (मोहल्ला)': 'City / Address',
+                'भुगतान माध्यम *': 'Payment Mode *',
+                'भुगतान का माध्यम *': 'Payment Mode *',
+                'बैंक ट्रांसफर': 'Bank Transfer',
+                'नकद': 'Cash',
+                'ट्रांज़ैक्शन / UTR क्र.': 'Transaction / UTR No.',
+                'ट्रांज़ैक्शन / UTR क्र. *': 'Transaction / UTR No. *',
+                'पेमेंट स्लिप / स्क्रीनशॉट अपलोड करें': 'Upload Payment Slip / Screenshot',
+                'पेमेंट स्लिप संलग्न ✓': 'Payment Slip Attached ✓',
+                'सदस्यता शुल्क विवरण एवं आवेदन भेजें': 'Submit Fee Details & Application',
+                'अभिलेख / प्रविष्टियाँ': 'Records / Entries',
+                '+ प्रविष्टि जोड़ें': '+ Add Entry',
+                'वार्षिक सदस्यता शुल्क ट्रैकर': 'Annual Membership Fee Tracker',
+                'जमा बनाम बकाया सूची': 'Paid vs Due List',
+                'मेरे जमा शुल्क का इतिहास': 'My Fee Payment History',
+                '+ फ़ोटो अपलोड करें': '+ Upload Photo',
+                '+ नई सूचना': '+ New Notice',
+                '+ पदाधिकारी जोड़ें': '+ Add Office Bearer',
+                'समिति की नवीनतम घोषणाएँ एवं बैठकें': 'Latest Committee Notices & Meetings',
+                'समिति पदाधिकारी प्रबंधन': 'Office Bearers Management',
+                'सदस्य शुल्क जमा नोटिफिकेशन': 'Member Fee Collection Notice',
+                'शुल्क नोटिफिकेशन चालू करें (ON)': 'Turn Fee Notice ON',
+                'निर्धारित सदस्यता शुल्क राशि (₹)': 'Default Fee Amount (₹)',
+                'सदस्यों के लिए नोटिस संदेश': 'Notice Message for Members',
+                'नोटिफिकेशन भेजें': 'Send Notification',
+                'WhatsApp ग्रुप भेजें': 'Share to WhatsApp Group',
+                'शुल्क जमा विंडो अभी बंद है': 'Fee Collection Window is Closed',
+                'समिति का आधिकारिक UPI एवं बैंक खाता': 'Official Committee UPI & Bank Account',
+                'बैंक खाता संख्या एवं IFSC': 'Bank Account No. & IFSC',
+                'शुल्क का प्रकार *': 'Fee Type *',
+                'वार्षिक सदस्यता शुल्क': 'Annual Membership Fee',
+                'राशि (₹) *': 'Amount (₹) *',
+                'अमाउंट (₹) *': 'Amount (₹) *',
+                'पेमेंट ट्रांसफर स्क्रीनशॉट अपलोड करें': 'Upload Payment Screenshot',
+                'स्क्रीनशॉट संलग्न ✓': 'Screenshot Attached ✓',
+                'भुगतान विवरण वेरिफिकेशन हेतु भेजें ✓': 'Submit Payment for Verification ✓',
+                'मेरे लंबित भुगतान (कोषाध्यक्ष सत्यापन प्रतीक्षारत)': 'My Pending Payments (Awaiting Verification)',
+                'केवल मास्टर एडमिन': 'Master Admin Only',
+                'कोष / कैश इन अकाउंट मैनुअल एडिट': 'Manual Edit: Fund / Cash in Account',
+                'वित्तीय वर्ष *': 'Financial Year *',
+                'निश्चित दिनांक *': 'As-of Date *',
+                'बैंक खाते में (Cash in Account ₹) *': 'Bank Account (Cash in Account ₹) *',
+                'नकद हाथ में (Cash in Hand ₹)': 'Cash in Hand (₹)',
+                'कुल प्रारंभिक कोष (बैंक + नकद)': 'Total Opening Fund (Bank + Cash)',
+                'विवरण / रिमार्क (वैकल्पिक)': 'Description / Remarks (Optional)',
+                'कैश इन अकाउंट सहेजें ✓': 'Save Cash in Account ✓',
+                'कुल कोष ₹0 रीसेट करें': 'Reset Total Fund to ₹0',
+                '1. प्राप्त सदस्यता शुल्क PDF': '1. Membership Fees PDF',
+                '2. कुल व्यय (खर्च) PDF': '2. Total Expenses PDF',
+                '3. संपूर्ण वार्षिक आय-व्यय PDF': '3. Full Annual Income-Expense PDF',
+                'प्रारंभिक अवशेष': 'Opening Balance',
+                '+ प्राप्त सदस्यता शुल्क': '+ Membership Fees Received',
+                '+ प्राप्त अन्य सहयोग': '+ Other Contributions Received',
+                '− हुए कुल खर्च': '− Total Expenses',
+                'वर्तमान शुद्ध अवशेष': 'Current Net Balance',
+                'WhatsApp पर भेजें': 'Share on WhatsApp',
+                'प्रिंट / A4 PDF': 'Print / A4 PDF',
+                'पावती प्रिंट / PDF': 'Print / PDF Receipt',
+                'मुख्य कार्यालय पता अपडेट करें': 'Update Main Office Address',
+                'मुख्य कार्यालय का पूरा पता *': 'Full Office Address *',
+                'पता अपडेट करें': 'Update Address',
+                'सदस्य S.N. संपादित करें': 'Edit Member S.N.',
+                'स्वतः अगला नया S.N. भरें': 'Auto-fill Next S.N.',
+                'S.N. सेव करें ✓': 'Save S.N. ✓',
+                'S.N. सेटिंग सेव करें': 'Save S.N. Settings',
+                'नया पदाधिकारी जोड़ें': 'Add New Office Bearer',
+                'पदाधिकारी सहेजें ✓': 'Save Office Bearer ✓',
+                'पदनाम नियुक्त करें / बदलें': 'Assign / Change Designation',
+                'पदनाम सेव करें ✓': 'Save Designation ✓',
+                'ID एवं एडमिन प्रबंधन (मास्टर कंट्रोल)': 'ID & Admin Management (Master Control)',
+                'पासवर्ड अपडेट करें': 'Update Password',
+                'वर्तमान पासवर्ड *': 'Current Password *',
+                'नए पासवर्ड की पुष्टि *': 'Confirm New Password *',
+                'पासवर्ड रीसेट सहायता': 'Password Reset Help',
+                'नई प्रविष्टि जोड़ें': 'Add New Entry',
+                'नया कस्टम टैब जोड़ें': 'Add Custom Tab',
+                'टैब सहेजें': 'Save Tab',
+                'प्रकाशित करें': 'Publish',
+                'कॉपी': 'Copy',
+                'हटाएँ': 'Delete',
+                'रद्द करें': 'Cancel',
+                'रद्द': 'Cancel',
+                'बंद करें': 'Close',
+                'पुष्टि करें': 'Confirm',
+                'हाँ, जारी रखें': 'Yes, Continue',
+                'सहेजें': 'Save',
+                'बाद में': 'Later',
+                'डाउनलोड करें ↓': 'Download ↓',
+                'पूरा विवरण कॉपी करें': 'Copy Full Details',
+                'प्रकार:': 'Type:',
+                'नाम:': 'Name:',
+                'विवरण / मद:': 'Details / Purpose:',
+                'भुगतान माध्यम:': 'Payment Mode:',
+                'ट्रांज़ैक्शन / UTR क्र.:': 'Transaction / UTR No.:',
+                'मिलान स्थिति:': 'Verification Status:',
+                'कुल धनराशि:': 'Total Amount:',
+                'सदस्य का नाम *': 'Member Name *',
+                'किस मद में खर्च *': 'Expense Category *',
+                'दिनांक (रसीद अनुसार) *': 'Date (Per Receipt) *',
+                'बिल फ़ोटो चुनें': 'Select Bill Photo',
+                'छात्र रजिस्ट्रेशन विंडो सेटिंग सहेजी गई ✓': 'Student registration window settings saved ✓',
+                'डार्क मोड सक्रिय': 'Dark mode enabled',
+                'लाइट मोड सक्रिय': 'Light mode enabled'
+            };
+
+            function translateUiText(raw) {
+                if (typeof raw !== 'string') return raw;
+                const trimmed = raw.trim();
+                if (!trimmed) return raw;
+                let translated = I18N_HI_TO_EN[trimmed];
+                if (!translated) {
+                    // Safe dynamic pattern translations
+                    let m;
+                    if ((m = trimmed.match(/^(\d+)\s*फ़ोटो$/))) translated = `${m[1]} Photos`;
+                    else if ((m = trimmed.match(/^(\d+)\s*लंबित$/))) translated = `${m[1]} Pending`;
+                    else if ((m = trimmed.match(/^(\d+)\s*रसीद$/))) translated = `${m[1]} Receipt${m[1] === '1' ? '' : 's'}`;
+                    else if ((m = trimmed.match(/^(\d+)\s*स्लाइड$/))) translated = `${m[1]} Slides`;
+                    else if ((m = trimmed.match(/^(\d+)\s*नए$/))) translated = `${m[1]} New`;
+                    else if ((m = trimmed.match(/^(\d+)\s*बकाया$/))) translated = `${m[1]} Due`;
+                    else if ((m = trimmed.match(/^(.+)\s+कॉपी हो गया$/))) translated = `${I18N_HI_TO_EN[m[1]] || m[1]} copied`;
+                    else if ((m = trimmed.match(/^भाषा बदली गई:/))) translated = trimmed;
+                    else if ((m = trimmed.match(/^([^(]+?)\s*\(([^)]+)\)\s*थीम सक्रिय ✓$/))) translated = `${m[2].trim()} theme activated ✓`;
+                }
+                if (!translated) return raw;
+                const lead = raw.match(/^\s*/)[0];
+                const trail = raw.match(/\s*$/)[0];
+                return lead + translated + trail;
+            }
+            window.translateUiText = translateUiText;
+
+            const origTextMap = new WeakMap();
+            const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'SVG', 'PATH', 'CIRCLE', 'LINE', 'POLYLINE', 'RECT']);
+            let isApplying = false;
+
+            function shouldSkipNode(node) {
+                let el = node.nodeType === 1 ? node : node.parentElement;
+                while (el) {
+                    if (SKIP_TAGS.has(el.tagName)) return true;
+                    if (el.hasAttribute && el.hasAttribute('data-no-i18n')) return true;
+                    if (el.id === 'pm-user-name' || el.id === 'dash-welcome-name') return true;
+                    el = el.parentElement;
+                }
+                return false;
+            }
+
+            function processTextNode(node, lang) {
+                if (!node || node.nodeType !== 3 || shouldSkipNode(node)) return;
+                const current = node.nodeValue || '';
+                if (!origTextMap.has(node)) {
+                    if (!/[\u0900-\u097F]/.test(current)) return;
+                    origTextMap.set(node, current);
+                } else if (lang === 'en' && /[\u0900-\u097F]/.test(current)) {
+                    // JS updated this text node to a fresh Hindi string
+                    origTextMap.set(node, current);
+                }
+                const orig = origTextMap.get(node);
+                const next = lang === 'en' ? translateUiText(orig) : orig;
+                if (current !== next) node.nodeValue = next;
+            }
+
+            function processElementAttrs(el, lang) {
+                if (!el || el.nodeType !== 1 || el.hasAttribute('data-no-i18n')) return;
+                ['placeholder', 'title', 'aria-label'].forEach(attr => {
+                    if (!el.hasAttribute(attr)) return;
+                    const dataKey = 'data-i18n-orig-' + attr;
+                    const cur = el.getAttribute(attr) || '';
+                    if (!el.hasAttribute(dataKey)) {
+                        if (!/[\u0900-\u097F]/.test(cur)) return;
+                        el.setAttribute(dataKey, cur);
+                    } else if (lang === 'en' && /[\u0900-\u097F]/.test(cur)) {
+                        el.setAttribute(dataKey, cur);
+                    }
+                    const orig = el.getAttribute(dataKey) || '';
+                    const next = lang === 'en' ? translateUiText(orig) : orig;
+                    if (cur !== next) el.setAttribute(attr, next);
+                });
+            }
+
+            function applyDomTranslation(root, lang) {
+                if (!root || isApplying) return;
+                isApplying = true;
+                try {
+                    if (root.nodeType === 3) {
+                        processTextNode(root, lang);
+                    } else if (root.nodeType === 1) {
+                        processElementAttrs(root, lang);
+                        const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+                        let n;
+                        while ((n = walker.nextNode())) {
+                            if (n.nodeType === 3) processTextNode(n, lang);
+                            else if (n.nodeType === 1) processElementAttrs(n, lang);
+                        }
+                    }
+                } finally {
+                    isApplying = false;
+                }
+            }
+
+            function syncLanguageUI(lang) {
+                const isEn = lang === 'en';
+                const pmBadge = document.getElementById('pm-lang-badge');
+                if (pmBadge) pmBadge.textContent = isEn ? 'English' : 'हिंदी';
+
+                const btnHi = document.getElementById('btn-landing-lang-hi');
+                const btnEn = document.getElementById('btn-landing-lang-en');
+                if (btnHi && btnEn) {
+                    if (isEn) {
+                        btnEn.className = 'px-3.5 py-1 rounded-full text-[11.5px] font-extrabold transition text-white shadow-sm';
+                        btnEn.style.backgroundColor = 'var(--theme-primary, #0f766e)';
+                        btnHi.className = 'px-3.5 py-1 rounded-full text-[11.5px] font-extrabold transition text-slate-600 hover:text-slate-900';
+                        btnHi.style.backgroundColor = 'transparent';
+                    } else {
+                        btnHi.className = 'px-3.5 py-1 rounded-full text-[11.5px] font-extrabold transition text-white shadow-sm';
+                        btnHi.style.backgroundColor = 'var(--theme-primary, #0f766e)';
+                        btnEn.className = 'px-3.5 py-1 rounded-full text-[11.5px] font-extrabold transition text-slate-600 hover:text-slate-900';
+                        btnEn.style.backgroundColor = 'transparent';
+                    }
+                }
+                document.title = isEn ? TITLE_EN : TITLE_HI;
+            }
+
+            function setAppLanguage(lang, silent) {
+                const next = lang === 'en' ? 'en' : 'hi';
+                window.APP_LANG = next;
+                try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+                document.documentElement.setAttribute('lang', next);
+                syncLanguageUI(next);
+                if (document.body) applyDomTranslation(document.body, next);
+                if (typeof renderThemeModalGrid === 'function') renderThemeModalGrid();
+                if (typeof renderDashboard === 'function' && typeof currentUser !== 'undefined' && currentUser) {
+                    try { renderDashboard(); } catch (e) {}
+                    if (next === 'en' && document.body) applyDomTranslation(document.body, 'en');
+                }
+                if (!silent && typeof showToast === 'function') {
+                    showToast(next === 'en' ? 'Language switched to English ✓' : 'भाषा हिंदी चुनी गई ✓');
+                }
+            }
+            window.setAppLanguage = setAppLanguage;
+
+            window.toggleAppLanguage = function () {
+                setAppLanguage(window.APP_LANG === 'en' ? 'hi' : 'en', false);
+            };
+
+            let observerTimer = null;
+            const pendingRoots = new Set();
+            const observer = new MutationObserver(mutations => {
+                if (isApplying || window.APP_LANG !== 'en') return;
+                for (const m of mutations) {
+                    if (m.type === 'characterData' && m.target) pendingRoots.add(m.target);
+                    else if (m.type === 'childList' && m.addedNodes && m.addedNodes.length) {
+                        for (const added of m.addedNodes) pendingRoots.add(added);
+                    }
+                }
+                if (pendingRoots.size && !observerTimer) {
+                    observerTimer = setTimeout(() => {
+                        observerTimer = null;
+                        const roots = Array.from(pendingRoots);
+                        pendingRoots.clear();
+                        if (window.APP_LANG === 'en') {
+                            for (const r of roots) applyDomTranslation(r, 'en');
+                        }
+                    }, 30);
+                }
+            });
+
+            function initI18n() {
+                const saved = window.APP_LANG === 'en' ? 'en' : 'hi';
+                syncLanguageUI(saved);
+                if (saved === 'en') applyDomTranslation(document.body, 'en');
+                observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initI18n);
+            } else {
+                initI18n();
+            }
+        })();
     </script>
     <!-- WHATSAPP-STYLE FULLSCREEN BLACK PROFILE DP VIEWER (ALWAYS ABOVE SIDE DRAWER) -->
     <div id="dp-fullscreen-viewer" role="dialog" aria-modal="true" aria-label="प्रोफ़ाइल फ़ोटो व्यूअर"
